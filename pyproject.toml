@@ -21,16 +21,18 @@ classifiers = [
 ]
 urls = { Donate = "https://www.patreon.com/integrated", Homepage = "https://github.com/hunterhogan/astToolFactory", Repository = "https://github.com/hunterhogan/astToolFactory.git" }
 dependencies = [
-  "astToolkit==0.14.1",
-  "hunterMakesPy>=0.10.0",
+  "PyGithub",
+  "astToolkit==0.14.3",
+  "hunterMakesPy>=0.11.1",
+  "ipykernel",
   "polars>=2.0.0",
+  "polars-mcp",
+  "pytest",
+  "pytest-cov",
+  "pytest-xdist",
   "tomli",
   "typeshed_client",
 ]
-
-[dependency-groups]
-development = ["PyGithub", "ipykernel", "pytest-cov"]
-testing = ["pytest", "pytest-xdist"]
 
 [build-system]
 requires = ["setuptools>=77.0.1"]
@@ -162,7 +164,7 @@ ignore = [
 preview = true
 select = ["ALL"]
 extend-select = ["missing-terminal-punctuation", "undocumented-param", "undocumented-public-init"]
-task-tags = ["DEVELOPMENT", "FailEarly", "NOTE", "SEMIOTICS", "TODO"]
+task-tags = ["DEVELOPMENT", "NOTE", "SEMIOTICS", "TODO"]
 # === OK_EDIT: path-sync hunterhogan ===
 
 # === DO_NOT_EDIT: path-sync hunterhogan ===
