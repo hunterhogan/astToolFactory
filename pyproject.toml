@@ -77,6 +77,7 @@ site-packages-path = ["typings/"]  # https://github.com/pyrefly-org/pyrefly/issu
 [tool.pyrefly.errors]
 bad-return = "warn"
 invalid-yield = "warn"
+unnecessary-type-conversion = false
 # === OK_EDIT: path-sync hunterhogan ===
 
 [tool.pytest]

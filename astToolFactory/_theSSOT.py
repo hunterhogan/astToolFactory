@@ -40,7 +40,6 @@ pathPackage : Path
 
 #-------- define `ManufacturedPackageSettings` as a subclass of `PackageSettings` --------
 
-# NOTE Reminder: `PackageSettings` has default values, so all fields in this subclass must have defaults.
 @dataclasses.dataclass(slots=True)
 class ManufacturedPackageSettings(PackageSettings):
 	astSuperClasses: dict[str, str] = dataclasses.field(default_factory=dict[str, str])

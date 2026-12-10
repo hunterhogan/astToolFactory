@@ -27,13 +27,6 @@ if TYPE_CHECKING:
 	from collections.abc import Sequence
 	from typing import Any
 
-# NOTE These are Global identifiers used by multiple functions to simplify using the `_makeGuardVersion` function.
-# If the separate functions converge enough, I can combine them into one function and remove this suboptimal system.
-dictionaryGuardVersion: dict[int, GuardIfThen] = {}
-ast_stmt: ast.stmt | None = None
-guardVersion: int = 0
-versionMinorMinimum: int = 0
-# END global identifiers
 """makeTool*
 list4ClassDefBody
 for customTuple in getElements*
@@ -46,28 +39,23 @@ What if getElements* always returned the same dataclass with the same attributes
 Then, I could pass the dataclass around more easily.
 """
 
-def _makeNestedGuardVersions() -> None:
+def _makeNestedGuardVersions(ast_stmt: ast.stmt, guardVersion: int, versionMinorMinimum: int, dictionaryGuardVersion: dict[int, GuardIfThen]) -> list[ast.stmt]:
 	"""Construct version guard."""
-	global ast_stmt, guardVersion, versionMinorMinimum  # ruff:ignore[global-variable-not-assigned, global-statement]
-	orElse: ast.stmt | None = None
-	if versionMinorMinimum >= settingsManufacturing.pythonMinimumVersionMinor:
-		test: ast.Compare = Make.Compare(
-			Make.Attribute(Make.Name("sys"), "version_info"),
-			ops=[Make.GtE()],
-			comparators=[Make.Tuple([Make.Constant(3), Make.Constant(int(versionMinorMinimum))])],
-		)
-		body: list[ast.stmt] = [raiseIfNone(ast_stmt)]
-		dictionaryGuardVersion[versionMinorMinimum] = GuardIfThen(test=test, body=body)
+	orElse: list[ast.stmt] = []
+	if settingsManufacturing.pythonMinimumVersionMinor <= versionMinorMinimum:
+		dictionaryGuardVersion[versionMinorMinimum] = GuardIfThen(
+			test=Make.Compare(Make.Attribute(Make.Name("sys"), "version_info"), ops=[Make.GtE()]
+				, comparators=[Make.Tuple([Make.Constant(3), Make.Constant(versionMinorMinimum)])])
+			, body=[ast_stmt])
 	else:
-		orElse = ast_stmt
+		orElse = [ast_stmt]
 
-	if guardVersion > 1:
-		ast_stmt = None
-	else:
-		for test_body in [dictionaryGuardVersion[version] for version in sorted(dictionaryGuardVersion)]:
-			orElse = Make.If(**test_body, orElse=[orElse] if orElse else [])
-		ast_stmt = raiseIfNone(orElse)
-		dictionaryGuardVersion.clear()
+	if 1 < guardVersion:
+		return []
+	for guardIfThen in reversed(dictionaryGuardVersion.values()):
+		orElse = [Make.If(guardIfThen['test'], guardIfThen['body'], orElse=orElse)]
+	dictionaryGuardVersion.clear()
+	return orElse
 
 def _makeSimpleGuardVersion(list_ast_stmt: Sequence[ast.stmt], versionMinorMinimum: int) -> ast.stmt:
 	return Make.If(Make.Compare(Make.Attribute(Make.Name("sys"), "version_info"), ops=[Make.GtE()]
@@ -84,13 +72,13 @@ def make_astTypes(identifierModule: str, **keywordArguments: Any) -> None:
 	**keywordArguments : Any
 		Override `ManufacturedPackageSettings`.
 	"""
-	global ast_stmt, guardVersion, versionMinorMinimum  # ruff:ignore[global-statement]
 	astModuleStub: ast.Module = parsePathFilename2astModule(raiseIfNone(typeshed_client.get_stub_file('ast'
 		, search_context=typeshed_client.get_search_context(typeshed=settingsManufacturing.pathRoot_typeshed))))
 	ast_expr: ast.expr = raiseIfNone(NodeTourist(
 		Be.AnnAssign.targetIs(IfThis.isNameIdentifier('_ConstantValue')), DOT.value
 	).captureLastMatch(astModuleStub))
 	list4ModuleBody: list[ast.stmt] = []
+	dictionaryGuardVersion: dict[int, GuardIfThen] = {}
 	list4ModuleImports: list[ast.stmt] = [
 		Make.ImportFrom('__future__', [Make.alias('annotations')])
 		, Make.ImportFrom("types", [Make.alias("EllipsisType")])
@@ -99,12 +87,12 @@ def make_astTypes(identifierModule: str, **keywordArguments: Any) -> None:
 		, Make.Import("sys")
 	]
 
-	for identifierTypeAlias, list4TypeAlias_value, guardVersion, versionMinorMinimum in getElementsTypeAlias(**keywordArguments):  # ruff:ignore[unused-loop-control-variable]
-		ast_stmt = Make.TypeAlias(Make.Name(identifierTypeAlias, Make.Store()), type_params=[], value=Make.BitOr.join(list4TypeAlias_value))
+	for identifierTypeAlias, list4TypeAlias_value, guardVersion, versionMinorMinimum in getElementsTypeAlias(**keywordArguments):
+		ast_stmt: ast.stmt = Make.TypeAlias(Make.Name(identifierTypeAlias, Make.Store()), type_params=[], value=Make.BitOr.join(list4TypeAlias_value))
 
 		if guardVersion:
-			_makeNestedGuardVersions()
-		if ast_stmt is not None:  # pyright: ignore[reportUnnecessaryComparison]
+			list4ModuleBody.extend(_makeNestedGuardVersions(ast_stmt, guardVersion, versionMinorMinimum, dictionaryGuardVersion))
+		else:
 			list4ModuleBody.append(ast_stmt)
 
 	astModule: ast.Module = Make.Module([
@@ -189,8 +177,8 @@ def makeToolDOT(identifierToolClass: str, **keywordArguments: Any) -> None:
 	**keywordArguments : Any
 		Override `ManufacturedPackageSettings`.
 	"""
-	global ast_stmt, guardVersion, versionMinorMinimum  # ruff:ignore[global-statement]
 	list4ClassDefBody: list[ast.stmt] = [docstrings[settingsManufacturing.identifiers[identifierToolClass]][settingsManufacturing.identifiers[identifierToolClass]]]
+	dictionaryGuardVersion: dict[int, GuardIfThen] = {}
 	list4TypeCheckingBody: list[ast.stmt] = [
 		Make.ImportFrom(f"{settingsManufacturing.identifierPackage}.{settingsManufacturing.identifiers['types']}", [Make.alias('*')]),
 		Make.ImportFrom('collections.abc', [Make.alias('Sequence')]),
@@ -239,7 +227,7 @@ def makeToolDOT(identifierToolClass: str, **keywordArguments: Any) -> None:
 						caseInsensitiveSort.insert(index, checkMe)
 						list_ast_expr.insert(index, ast_expr)
 
-		ast_stmt = Make.FunctionDef(attribute
+		ast_stmt: ast.stmt = Make.FunctionDef(attribute
 				, Make.arguments(list_arg=[Make.arg("node", annotation=Make.Name(identifierTypeOfNode))])
 				, body=body
 				, decorator_list=decorator_list
@@ -247,8 +235,8 @@ def makeToolDOT(identifierToolClass: str, **keywordArguments: Any) -> None:
 		)
 
 		if guardVersion:
-			_makeNestedGuardVersions()
-		if ast_stmt is not None:  # pyright: ignore[reportUnnecessaryComparison]
+			list4ClassDefBody.extend(_makeNestedGuardVersions(ast_stmt, guardVersion, versionMinorMinimum, dictionaryGuardVersion))
+		else:
 			list4ClassDefBody.append(ast_stmt)
 
 	list4ModuleBody: list[ast.stmt] = [
@@ -309,12 +297,12 @@ def makeToolGrab(identifierToolClass: str, **keywordArguments: Any) -> None:
 	**keywordArguments : Any
 		Override `ManufacturedPackageSettings`.
 	"""
-	global ast_stmt, guardVersion, versionMinorMinimum  # ruff:ignore[global-statement]
 	list4ClassDefBody: list[ast.stmt] = [
 		docstrings[settingsManufacturing.identifiers[identifierToolClass]][settingsManufacturing.identifiers[identifierToolClass]]
 		, FunctionDefGrab_andDoAllOf
 		, FunctionDefGrab_index
 		]
+	dictionaryGuardVersion: dict[int, GuardIfThen] = {}
 	list4TypeCheckingBody: list[ast.stmt] = [
 		Make.ImportFrom(f"{settingsManufacturing.identifierPackage}.{settingsManufacturing.identifiers['types']}", [Make.alias('*')]),
 		Make.ImportFrom('collections.abc', [Make.alias('Callable'), Make.alias('Sequence')]),
@@ -336,7 +324,7 @@ def makeToolGrab(identifierToolClass: str, **keywordArguments: Any) -> None:
 		type_params: list[ast.type_param] | None = None
 # DEVELOPMENT Make.TypeVar, name = type_astSuperClasses?, bound = type_astSuperClasses_ast_expr?. But, only for some functions. Maybe crossref with dictionary_astSuperClasses.
 
-		ast_stmt = Make.FunctionDef(attribute + "Attribute"
+		ast_stmt: ast.stmt = Make.FunctionDef(attribute + "Attribute"
 			, Make.arguments(list_arg=[Make.arg("action", annotation=Make.BitOr.join([Make.Subscript(Make.Name("Callable"), Make.Tuple([Make.List([ast_expr]), ast_expr])) for ast_expr in list_ast_expr]))])
 			, body=[makeDocstringGrab(attribute, ast_exprReturns, lookupFieldTypes[attribute, versionMinorMinimum])
 				, Make.FunctionDef("workhorse"
@@ -352,8 +340,8 @@ def makeToolGrab(identifierToolClass: str, **keywordArguments: Any) -> None:
 			, type_params=type_params)
 
 		if guardVersion:
-			_makeNestedGuardVersions()
-		if ast_stmt is not None:  # pyright: ignore[reportUnnecessaryComparison]
+			list4ClassDefBody.extend(_makeNestedGuardVersions(ast_stmt, guardVersion, versionMinorMinimum, dictionaryGuardVersion))
+		else:
 			list4ClassDefBody.append(ast_stmt)
 
 	list4ModuleBody: list[ast.stmt] = [
@@ -374,12 +362,12 @@ def makeToolMake(identifierToolClass: str, **keywordArguments: Any) -> None:
 	**keywordArguments : Any
 		Override `ManufacturedPackageSettings`.
 	"""
-	global ast_stmt, guardVersion, versionMinorMinimum  # ruff:ignore[global-statement]
 	list4ModuleBody: list[ast.stmt] = [
 		Make.ImportFrom('typing', [Make.alias('TYPE_CHECKING')])
 		, Make.Import("ast")
 		, Make.Import("warnings")
 	]
+	dictionaryGuardVersion: dict[int, GuardIfThen] = {}
 	list4TypeCheckingBody: list[ast.stmt] = [
 		Make.ImportFrom('collections.abc', [Make.alias('Iterable'), Make.alias('Sequence')])
 		, Make.ImportFrom('hunterMakesPy', [Make.alias('identifierDotAttribute')])
@@ -394,7 +382,7 @@ def makeToolMake(identifierToolClass: str, **keywordArguments: Any) -> None:
 		, FunctionDef_operatorJoinMethod]
 
 	for (ClassDefIdentifier, listFunctionDef_args, kwarg_annotationIdentifier, defaults, classAs_astAttribute, overloadDefinition,
-		listCall_keyword, guardVersion, versionMinorMinimum) in getElementsMake(identifierToolClass, **keywordArguments):  # ruff:ignore[unused-loop-control-variable]
+		listCall_keyword, guardVersion, versionMinorMinimum) in getElementsMake(identifierToolClass, **keywordArguments):
 		# Bypass the manufacture of the tool by using a prefabricated tool from the annex.
 		if ClassDefIdentifier in [subclass.__name__ for subclass in ast.boolop.__subclasses__()]:
 			list4ClassDefBody.append(
@@ -434,16 +422,16 @@ def makeToolMake(identifierToolClass: str, **keywordArguments: Any) -> None:
 			body = [docstrings[settingsManufacturing.identifiers[identifierToolClass]][ClassDefIdentifier]
 				, Make.Return(Make.Call(classAs_astAttribute, list_keyword=listCall_keyword))]
 
-		ast_stmt = Make.FunctionDef(ClassDefIdentifier
+		ast_stmt: ast.stmt = Make.FunctionDef(ClassDefIdentifier
 			, Make.arguments(list_arg=listFunctionDef_args, kwarg=kwarg, defaults=defaults)
 			, body=body
 			, decorator_list=decorator_list
 			, returns=classAs_astAttribute)
 
 		if guardVersion:
-			_makeNestedGuardVersions()
+			list4ClassDefBody.extend(_makeNestedGuardVersions(ast_stmt, guardVersion, versionMinorMinimum, dictionaryGuardVersion))
 			list4ModuleBody.append(Make.Import("sys"))
-		if ast_stmt is not None:  # pyright: ignore[reportUnnecessaryComparison]
+		else:
 			list4ClassDefBody.append(ast_stmt)
 
 	writeClass(identifierToolClass, list4ClassDefBody, [

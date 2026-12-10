@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 from astToolFactory import settingsManufacturing
-from astToolFactory.documentation import (aDocument, diminutive2etymology, Docstring, docstrings, make1docstring,
-    map2PythonDelimiters, map2PythonKeywords, map2PythonOperators)
+from astToolFactory.documentation import (
+	aDocument, diminutive2etymology, Docstring, docstrings, make1docstring, map2PythonDelimiters, map2PythonKeywords, map2PythonOperators)
 from astToolkit import Make
 import ast
 
@@ -1478,7 +1478,7 @@ for subclass in ast.operator.__subclasses__():
     identifierClass = subclass.__name__
     etymology = diminutive2etymology.get(identifierClass)
     nameOperator = f'`ast.{identifierClass}`'
-    if etymology:
+    if etymology is not None:
         nameOperator += f' ({etymology})'
     listDocstring.append(Docstring(f"{identifierToolClass}.{identifierClass}"
         , aDocument(f"Make an {nameOperator} operator for `{map2PythonOperators[identifierClass]}`.", AIgenerated=False)
