@@ -39,7 +39,9 @@ def _indentDocstring(astExpr: ast.Expr) -> ast.Expr:
 	return astExpr
 
 def writeModule(astModule: ast.Module, identifierModule: str) -> None:
-	"""Write an AST module to disk, handling type ignores and formatting.
+	"""Write an AST module as formatted Python source.
+
+	(AI generated docstring)
 
 	Parameters
 	----------
@@ -47,14 +49,23 @@ def writeModule(astModule: ast.Module, identifierModule: str) -> None:
 		The AST module to write.
 	identifierModule : str
 		The stem for the module file.
+
+	Type Ignore Comments
+	--------------------
+	The initial `ast.unparse` can drop input directives. CPython emits a directive from
+	`ast.Module.type_ignores` only when its `lineno` matches a supported statement's starting
+	line. See `Make.TypeIgnore` for the supported statements.
+
+	For the generated Make module, directives are added using line numbers from the source
+	after docstring formatting. The writer converts the resulting comments to Pyright and Ruff
+	directives.
 	"""
 	ast.fix_missing_locations(astModule)
 	# The first unparse establishes the column of each docstring in the generated source.
 	astModule = ast.parse(ast.unparse(astModule), type_comments=True)
 	pythonSource: str = ast.unparse(NodeChanger(Be.Expr, _indentDocstring).visit(astModule))
-# TODO https://github.com/hunterhogan/astToolFactory/issues/3
 	if "Grab" in identifierModule:
-		pythonSource = "# ruff: noqa: B009, B010\n" + pythonSource
+		pythonSource = "#ruff: file-ignore[get-attr-with-constant, set-attr-with-constant]\n" + pythonSource
 
 	if "Make" in identifierModule:
 
@@ -74,11 +85,11 @@ def writeModule(astModule: ast.Module, identifierModule: str) -> None:
 		astModule.type_ignores.extend(listTypeIgnore)
 		ast.fix_missing_locations(astModule)
 		pythonSource = ast.unparse(astModule)
-		pythonSource = "# ruff: noqa: A002\n" + pythonSource
+		pythonSource = "#ruff: file-ignore[builtin-argument-shadowing]\n" + pythonSource
 		pythonSource = regex.sub(r"(?m)^([ ]+def (?:keyword|MatchClass)\(.*) # type: ignore(?=\[)"
 			, r"\1 # pyright: ignore", pythonSource)
-		pythonSource = regex.sub(r"(?m)^([ ]+def MatchSingleton\(.*) # type: ignore(?=FBT001$)"
-			, r"\1 # noqa: ", pythonSource)
+		pythonSource = regex.sub(r"(?m)^( +)(def MatchSingleton\(.*) # type: ignoreFBT001$"
+			, r"\1# ruff: ignore[boolean-type-hint-positional-argument]\n\1\2", pythonSource)
 	pathFilenameModule: PurePosixPath = PurePosixPath(settingsManufacturing.pathPackage, identifierModule + settingsManufacturing.fileExtension)
 	writePython(pythonSource, pathFilenameModule, settings={
 		'autoflake': {

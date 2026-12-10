@@ -1003,8 +1003,9 @@ listDocstring.append(Docstring(f"{identifierToolClass}.mod", aDocument(f"Create 
 
 listDocstring.append(Docstring(f"{identifierToolClass}.Module"
     , aDocument("Make an `ast.Module` for a sequence of top-level statements.")
-    , aDocument("An `ast.Module` represents source compiled in `exec` mode. You can also store the module's "
-        "`# type: ignore` comments.")
+    , aDocument("An `ast.Module` represents source compiled in `exec` mode. You can store the module's "
+        "`# type: ignore` directives in `type_ignores`. Pass the full module to `ast.unparse` to include those "
+        "directives in the generated source. See `Make.TypeIgnore` for supported statements and line matching.")
     , Parameters={"body": aDocument(f"Top-level statements in source order (`ast.stmt`, {diminutive2etymology['stmt']}).", "Sequence[ast.stmt]")
         , "type_ignores": aDocument(f"({diminutive2etymology['type_ignores']}) Line-specific "
             f"`ast.TypeIgnore` ({diminutive2etymology['TypeIgnore']}) directives for `# type: ignore` comments.", "list[ast.TypeIgnore] = []")}
@@ -1320,24 +1321,37 @@ listDocstring.append(Docstring(f"{identifierToolClass}.TypeAlias"
 
 listDocstring.append(Docstring(f"{identifierToolClass}.TypeIgnore"
     , aDocument(f"Make an `ast.TypeIgnore` ({diminutive2etymology['TypeIgnore']}) directive.")
-    , aDocument(f"Add an `ast.TypeIgnore` ({diminutive2etymology['TypeIgnore']}) to `Make.Module` to record an "
-        "ignore directive at a specific source line.")
-    , Parameters={"lineno": aDocument(f"({diminutive2etymology['lineno']}) One-based source line of the directive.", "int")
+    , aDocument("Pass the directive in `Make.Module(..., type_ignores=[...])` or append it to an existing "
+        "module's `type_ignores` list. To collect directives from existing source, parse it with "
+        "`ast.parse(..., type_comments=True)` [1].")
+    , Parameters={"lineno": aDocument(f"({diminutive2etymology['lineno']}) One-based source line of the directive. "
+            "To emit the directive, use the `lineno` of the statement it applies to.", "int")
         , "tag": aDocument("Text following `ignore`, such as `'[assignment]'`. Use `''` for an unqualified ignore.", "str")}
     , Returns={"typeIgnoreDirective": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a type checker ignore comment.", "ast.TypeIgnore")}
-    , categories={"Examples": aDocument("Creates AST equivalent to # type: ignore (on line 42).\n"
+    , categories={"Unparsing Type Ignores": aDocument("CPython's `ast.unparse` reads directives from `ast.Module.type_ignores` "
+            "and matches each directive's `lineno` to the statement's starting `lineno` [2]. It emits them on `ast.Assign`, "
+            "`ast.FunctionDef`, `ast.AsyncFunctionDef`, `ast.For`, `ast.AsyncFor`, `ast.With`, and `ast.AsyncWith`. "
+            "A directive with no matching supported statement is dropped. This includes standalone comments, comments on "
+            "imports or annotated assignments, and comments on later lines of a multiline statement.\n\n"
+            "Assign matching line numbers when building a tree. `ast.fix_missing_locations` fills missing positions "
+            "with inherited values. It leaves existing directive line numbers in place. If you transform a tree, keep "
+            "the directive's line number in sync with its statement. For generated code, you can unparse and reparse the "
+            "module to establish line numbers before adding new directives. Add unsupported comments to the emitted text "
+            "when you need to preserve them.")
+        , "Examples": aDocument("Attach a tagged directive to the generated `keyword` definition.\n"
             "    ```python\n"
             "    from astToolkit import Make\n"
+            "    import ast\n"
             "\n"
-            "    simpleIgnore = Make.TypeIgnore(42, '')\n"
-            "    ```\n"
-            "\n"
-            "Creates AST equivalent to # type: ignore[assignment] (on line 15).\n"
-            "    ```python\n"
-            "    from astToolkit import Make\n"
-            "\n"
-            "    taggedIgnore = Make.TypeIgnore(15, '[assignment]')\n"
-            "    ```")}
+            "    astModule = ast.parse('def keyword():\\n    pass\\n', type_comments=True)\n"
+            "    astModule.type_ignores.append(Make.TypeIgnore(1, '[reportInconsistentOverload]'))\n"
+            "    print(ast.unparse(astModule))\n"
+            "    ```\n\n"
+            "The output starts with `def keyword(): # type: ignore[reportInconsistentOverload]`.")
+        , "References": aDocument("[1] Python documentation, `ast.TypeIgnore`.\n"
+            "    https://docs.python.org/3.14/library/ast.html#ast.TypeIgnore\n"
+            "[2] CPython source, `get_type_comment` and `visit_Module`.\n"
+            "    https://github.com/python/cpython/blob/3.14/Lib/_ast_unparse.py#L158-L192")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.TypeVar"

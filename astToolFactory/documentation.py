@@ -16,8 +16,6 @@ import dataclasses
 import itertools
 import textwrap
 
-# 31337 H4XØR
-
 docstrings: dict[str, dict[str, ast.Expr]] = defaultdict(lambda: defaultdict(lambda: Make.Expr(Make.Constant(''))))
 
 docstringWarning = Make.Expr(Make.Constant("""Automatically generated file, so changes may be overwritten."""))
@@ -60,8 +58,6 @@ for astClass in [
 		'subclasses': subclassList,
 		'parentClass': parentClass,
 	}
-
-# https://github.com/hunterhogan/astToolFactory/issues/4
 
 @dataclass(slots=True)
 class aDocument:

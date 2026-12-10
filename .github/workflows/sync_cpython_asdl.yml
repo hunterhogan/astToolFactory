@@ -2,7 +2,7 @@ name: Sync CPython ASDL Files
 
 on:
   schedule:
-    - cron: '0 3 * * 1'
+    - cron: '17 3 1 * *'
   workflow_dispatch:
 
 permissions:
@@ -21,25 +21,13 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Check three-week interval
-        id: interval
-        run: |
-          anchor=$(date -u -d '2026-10-26' +%s)
-          today=$(date -u +%s)
-          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]] || (( (today - anchor) / 604800 % 3 == 0 )); then
-            echo "due=true" >> "$GITHUB_OUTPUT"
-          fi
-
       - uses: actions/checkout@v7
-        if: steps.interval.outputs.due == 'true'
 
       - uses: actions/setup-python@v7
-        if: steps.interval.outputs.due == 'true'
         with:
           python-version: '3.x'
 
       - name: Install and run sync_cpython_asdl
-        if: steps.interval.outputs.due == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
