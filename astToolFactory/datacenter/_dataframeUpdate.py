@@ -23,8 +23,8 @@ from annotationlib import Format, get_annotations
 from ast import (
 	alias, arg, arguments, Attribute, boolop, cmpop, comprehension, ExceptHandler, expr, expr_context, Interpolation, keyword, match_case,
 	Name, operator, pattern, stmt, Subscript, TemplateStr, type_param, TypeIgnore, unaryop, withitem)
-from astToolFactory import Column__ClassDefIdentifier_attribute, column__value, noMinimum, settingsManufacturing, settingsPackage
-from astToolFactory.cpython import getDictionary_match_args
+from astToolFactory import column__value, noMinimum, settingsManufacturing, settingsPackage
+from astToolFactory.cpython import read_asdl
 from astToolFactory.datacenter._dataframeUpdateAnnex import (
 	_columns, attributeRename__, attributeType__ClassDefIdentifier_attribute, defaultValue__,
 	dictionary_defaultValue_ast_arg_Call_keyword_orElse, move2keywordArguments__)
@@ -38,7 +38,6 @@ from astToolkit.ohWow import pythonCode2ast_expr
 from functools import cache
 from hunterMakesPy import raiseIfNone
 from itertools import repeat
-from operator import attrgetter
 from typing import cast, TYPE_CHECKING, TypeIs
 import ast
 import builtins
@@ -46,18 +45,15 @@ import polars
 import typeshed_client
 
 if TYPE_CHECKING:
-	from astToolFactory import Column__attribute, SelectorSpecification
-	from collections.abc import Callable, Mapping
+	from astToolFactory import Column__attribute, Column__ClassDefIdentifier_attribute, SelectorSpecification
+	from collections.abc import Mapping
 	from pathlib import Path
 	from polars.datatypes import DataTypeClass
 
-# TODO `Make.Break`, `Make.Continue`, and `Make.Pass` are missing `**keywordArguments: Unpack[ast_attributes]`.
-
-#======== HARDCODED values. TODO: eliminate ======================
-
-_attributeTypeVarHARDCODED: str = '_EndPositionT'
-
 #======== ast Functions ==========================================
+
+def _amIDeprecated(astClassDef: ast.ClassDef) -> bool:
+	return any(map(IfThis.isCallIdentifier('deprecated'), astClassDef.decorator_list))
 
 @cache
 def _get_astModule_astStub() -> ast.Module:
@@ -79,6 +75,23 @@ def _get_astModule_astStub() -> ast.Module:
 	"""
 	ImaSearchContext: typeshed_client.SearchContext = typeshed_client.get_search_context(typeshed=settingsManufacturing.pathRoot_typeshed)
 	return parsePathFilename2astModule(raiseIfNone(typeshed_client.get_stub_file('ast', search_context=ImaSearchContext)))
+
+def _getAnnotations(astClassDef: ast.ClassDef) -> list[dict[str, str]]:
+	boxOfAnnAssign: list[ast.AnnAssign] = []
+	NodeTourist[ast.AnnAssign, ast.AnnAssign](Be.AnnAssign.targetIs(Be.Name), Then.appendTo(boxOfAnnAssign)).visit(astClassDef)
+	return list(map(_makeAnnotation, boxOfAnnAssign))
+
+def _getTypeEndPosition(astClassDef: ast.ClassDef, typeEndPositionDefault: str) -> str | None:
+	match NodeTourist[ast.Subscript, ast.expr](IfThis.isSubscriptIdentifier('Unpack'), DOT.slice).captureLastMatch(astClassDef):
+		case ast.Subscript(slice=typeEndPosition):
+			return ast.unparse(typeEndPosition)
+		case ast.Name():
+			return typeEndPositionDefault
+		case _:
+			return None
+
+def _isName_astClass(node: ast.AST) -> TypeIs[ast.Name]:
+	return Be.Name(node) and (node.id in vars(ast) and isinstance(getattr(ast, node.id), type) and issubclass(getattr(ast, node.id), ast.AST))  # pyrefly: ignore[missing-attribute] https://github.com/pyrefly-org/pyrefly/issues/5809
 
 def _make_astAttribute(ClassDefIdentifier: str) -> ast.expr:
 	"""Construct an `ast.Attribute` expression for a class name.
@@ -131,47 +144,16 @@ def _make_keywordOrList(attributePROXY: dict[str, str | bool | ast.expr]) -> ast
 		keywordValue = Make.Or.join([keywordValue, cast('ast.expr', attributePROXY['orElse'])])
 	return Make.keyword(cast('str', attributePROXY['attribute']), keywordValue)
 
-def _makeDictionaryAnnotations(astClassDef: ast.ClassDef) -> dict[str, str]:
-	"""Extract attribute type annotations from a class definition.
+def _makeAnnotation(astAnnAssign: ast.AnnAssign) -> dict[str, str]:
+	return {
+		'attribute': ast.unparse(astAnnAssign.target),
+		'attributeType': ast.unparse(
+			NodeChanger[ast.Name, ast.expr](IfThis.isNameIdentifier('_ConstantValue'), Then.replaceWith(Make.Name('ast_ConstantValue'))).visit(
+				NodeChanger[ast.Name, ast.expr](_isName_astClass, _qualify_astName).visit(astAnnAssign.annotation))),
+	}
 
-	(AI generated docstring)
-
-	Parses a `ClassDef` node (typically `_Attributes` from the stub file) to
-	extract variable annotations (`AnnAssign`). It also resolves `TypeVar`
-	defaults to concrete types to ensure the extracted types are usable.
-
-	Parameters
-	----------
-	astClassDef : ast.ClassDef
-		The class definition node to parse.
-
-	Returns
-	-------
-	dictionary_Attributes : dict[str, str]
-		A dictionary mapping attribute names to their unparsed type strings.
-
-	"""
-	dictionary_Attributes: dict[str, str] = {}
-
-	namespace: str = 'typing_extensions'
-	identifier: str = 'TypeVar'
-	ast_keyword: ast.keyword = raiseIfNone(NodeTourist[ast.Call, ast.keyword | None](
-		findThis=Be.Call.funcIs(IfThis.isAttributeNamespaceIdentifier(namespace, identifier))
-		, doThat=NodeTourist[ast.keyword, ast.keyword](
-			findThis=IfThis.is_keywordIdentifier('default')
-			, doThat=cast('Callable[[ast.keyword], ast.keyword]', Then.extractIt)
-		).captureLastMatch
-	).captureLastMatch(_get_astModule_astStub()))
-
-	_attributeTypeVar_default: str = ast.unparse(ast_keyword.value)  # ruff: ignore[used-dummy-variable]
-
-	boxOfAnnAssign: list[ast.AnnAssign] = []
-	NodeTourist[ast.AnnAssign, ast.AnnAssign](Be.AnnAssign.targetIs(Be.Name), Then.appendTo(boxOfAnnAssign)).visit(astClassDef)
-
-	for astAnnAssign in boxOfAnnAssign:
-		dictionary_Attributes.setdefault(ast.unparse(DOT.target(astAnnAssign))
-			, ast.unparse(DOT.annotation(astAnnAssign)).replace(_attributeTypeVarHARDCODED, _attributeTypeVar_default))
-	return dictionary_Attributes
+def _qualify_astName(astName: ast.Name) -> ast.expr:
+	return _make_astAttribute(astName.id)
 
 #======== Dataframe functions =========================================
 
@@ -189,177 +171,86 @@ def _getDataFromInterpreter() -> polars.DataFrame:
 		.collect())
 
 def _getDataFromPythonFiles(dataframe: polars.DataFrame) -> polars.DataFrame:
-	"""Populate the dataframe with AST structure extracted from the `ast.pyi` stub and from low-level ASDL files.
+	"""I use this to expand the dataframe to one row for each field and each attribute of each AST class.
 
 	(AI generated docstring)
 
-	This function parses the official `ast.pyi` stub file to establish the
-	Single Source of Truth for AST class definitions. It identifies every
-	class, its fields (via `match_args`), and its attributes (via the
-	shadowy `_Attributes` TypedDict mechanism).
+	`Python.asdl` from each Python version defines the fields of each AST class, which are its
+	`match_args`, and the attributes of each AST class, such as `lineno`, which are its `_attributes`.
+	See `astToolFactory.cpython.read_asdl`. The typeshed stub `ast.pyi` supplies the type annotation
+	of each field and each attribute, and the deprecation status of each class that `Python.asdl`
+	does not define.
 
-	See also `getDictionary_match_args` for extracting `match_args` from ASDL files.
+	The stub annotates each attribute in the `TypedDict` `_Attributes`, which is generic in the type
+	of the end positions, `end_lineno` and `end_col_offset`. The constructor of each class states
+	that type, as in `Unpack[_Attributes[int]]`, or uses the default of the type variable, as in
+	`Unpack[_Attributes]`. A class without its own constructor in the stub, such as `Pass`, uses the
+	constructor of its `base`. The annotation of each attribute therefore matches the constructor that
+	the class gets in `ast.pyi`.
 
-	The function creates two types of rows for each class.
-	1. `_field` is defined in `match_args` and represents a primary AST field.
-	2. `_attribute` is defined via `_Attributes` and represents metadata like line numbers.
+	The dataframe gets three kinds of rows for each class and version, identified by `attributeKind`.
+	1. `No` is one row for the class itself.
+	2. `_field` is one row for each field in `match_args`.
+	3. `_attribute` is one row for each attribute in `_attributes`.
 
 	Parameters
 	----------
 	dataframe : polars.DataFrame
-		The initial dataframe containing `ClassDefIdentifier`s and versions.
+		One row for each AST class in each Python version, with `ClassDefIdentifier`, `base`, and the
+		version columns from `_getDataFromInterpreter`.
 
 	Returns
 	-------
 	dataframe : polars.DataFrame
-		The dataframe expanded with rows for every field and attribute of
-		every AST class, populated with type information and deprecation status.
+		The dataframe expanded with the columns `deprecated`, `match_args`, `attributeKind`, `attribute`,
+		and `attributeType`.
 
 	"""
-	def amIDeprecated(ClassDefIdentifier: str) -> bool:
-		"""Determine if an AST class is marked with the `@deprecated` decorator.
+	astModule_astStub: ast.Module = _get_astModule_astStub()
+	dictionaryClassDef: dict[str, ast.ClassDef] = makeDictionaryClassDef(astModule_astStub)
+	identifierTypeVar: str = ast.unparse(raiseIfNone(NodeTourist[ast.Subscript, ast.expr](
+		IfThis.isSubscriptIdentifier('Generic'), DOT.slice).captureLastMatch(dictionaryClassDef['_Attributes'])))
+	typeEndPositionDefault: str = ast.unparse(raiseIfNone(NodeTourist[ast.Assign, ast.expr | None](
+		IfThis.isAssignAndTargets0Is(IfThis.isNameIdentifier(identifierTypeVar))
+		, NodeTourist[ast.keyword, ast.expr](IfThis.is_keywordIdentifier('default'), DOT.value).captureLastMatch
+	).captureLastMatch(astModule_astStub)))
 
-		(AI generated docstring)
+	dataframeStub: polars.LazyFrame = polars.LazyFrame([
+		polars.Series('ClassDefIdentifier', list(dictionaryClassDef), dtype=polars.String)
+		, polars.Series('deprecated', map(_amIDeprecated, dictionaryClassDef.values()), dtype=polars.Boolean)
+		, polars.Series('typeEndPosition', map(_getTypeEndPosition, dictionaryClassDef.values(), repeat(typeEndPositionDefault))
+			, dtype=polars.String)
+		, polars.Series('annotations', map(_getAnnotations, dictionaryClassDef.values())
+			, dtype=polars.List(polars.Struct({'attribute': polars.String, 'attributeType': polars.String})))
+	])
+	dataframeAnnotations: polars.LazyFrame = (dataframeStub.select('ClassDefIdentifier', 'annotations')
+		.explode('annotations', empty_as_null=False, keep_nulls=False).unnest('annotations')
+		.unique(subset=['ClassDefIdentifier', 'attribute'], keep='last', maintain_order=True)
+		# https://github.com/python/cpython/issues/143661
+		.with_columns(polars.col('attributeType').str.replace_all('builtins.str', 'str', literal=True)))
 
-		Parameters
-		----------
-		ClassDefIdentifier : str
-			The name of the class to inspect.
-
-		Returns
-		-------
-		isDeprecated : bool
-			`True` if the class definition in the stub file has a decorator
-			named `deprecated`, `False` otherwise.
-
-		"""
-		return bool(NodeTourist(IfThis.isCallIdentifier('deprecated'), doThat=Then.extractIt).captureLastMatch(dictionaryClassDef[ClassDefIdentifier]))
-
-
-	def getThe_Attributes(ClassDefIdentifier: str) -> dict[str, str]:
-		"""Extract the subset of `_Attributes` that a specific class adopts.
-
-		(AI generated docstring)
-
-		In the stub file, classes do not list `lineno` or `end_col_offset` directly.
-		Instead, they inherit from a generic that unpacks a TypedDict named
-		`_Attributes`. This function parses that unpacking logic.
-
-		Parameters
-		----------
-		ClassDefIdentifier : str
-			The name of the class to inspect.
-
-		Returns
-		-------
-		the_Attributes : dict[str, str]
-			A dictionary mapping attribute names (e.g., `lineno`) to their
-			type strings, containing only those attributes applicable to this class.
-
-		"""
-		the_Attributes: dict[str, str] = {}
-		_attribute_ast_expr: ast.expr | None = NodeTourist[ast.Subscript, ast.Name](  # ruff: ignore[used-dummy-variable]
-			findThis=Be.Subscript.valueIs(IfThis.isNameIdentifier('Unpack'))
-			, doThat=Then.extractIt(DOT.slice)
-		).captureLastMatch(dictionaryClassDef[ClassDefIdentifier])
-
-		if _attribute_ast_expr:
-			_EndPositionT: ast.expr | None = NodeTourist[ast.Subscript, ast.expr](findThis=Be.Subscript, doThat=Then.extractIt(DOT.slice)).captureLastMatch(_attribute_ast_expr)  # ruff: ignore[used-dummy-variable]
-			if _EndPositionT:
-				the_Attributes = dict.fromkeys(dictionary_Attributes, ast.unparse(_EndPositionT))
-			else:
-				the_Attributes = dictionary_Attributes
-		return the_Attributes
-
-
-	def get_attributeType(dddataframeee: dict[str, str]) -> str:
-		"""Resolve the type annotation of a field from the stub file.
-
-		(AI generated docstring)
-
-		This function acts as a resolver that goes back to the `ClassDef` in the
-		parsed stub to find the specific `AnnAssign` for a field found in
-		`match_args`. It qualifies AST classes with `ast` and replaces the
-		private typeshed constant-value alias with `ast_ConstantValue`.
-
-		Parameters
-		----------
-		dddataframeee : dict[str, str]
-			The class identifier and attribute name whose annotation is required.
-
-		Returns
-		-------
-		attributeType : str
-			The string representation of the type annotation for the field.
-
-		"""
-		def findThis(node: ast.AST) -> TypeIs[Name]:
-			return Be.Name(node) and (node.id == '_ConstantValue'  # pyrefly: ignore[missing-attribute] https://github.com/pyrefly-org/pyrefly/issues/5809
-				or (node.id in vars(ast) and isinstance(getattr(ast, node.id), type) and issubclass(getattr(ast, node.id), ast.AST)))
-
-		def doThat(node: ast.Name) -> ast.expr:
-			if node.id == '_ConstantValue':
-				return Make.Name('ast_ConstantValue')
-			return Make.Attribute(Make.Name('ast'), node.id)
-		dddataframeee['attributeType'] = ast.unparse(NodeChanger[ast.Name, ast.expr](findThis, doThat).visit(raiseIfNone(NodeTourist[ast.AnnAssign, ast.expr](
-				findThis=Be.AnnAssign.targetIs(IfThis.isNameIdentifier(dddataframeee['attribute']))
-				, doThat=Then.extractIt(DOT.annotation)
-				).captureLastMatch(dictionaryClassDef[dddataframeee['ClassDefIdentifier']]))))
-
-		dddataframeee['attributeType'] = dddataframeee['attributeType'].replace('builtins.str', 'str')
-# https://github.com/python/cpython/issues/143661
-
-		return dddataframeee['attributeType']
-
-	dictionaryClassDef: dict[str, ast.ClassDef] = makeDictionaryClassDef(_get_astModule_astStub())
-	dictionary_Attributes: dict[str, str] = _makeDictionaryAnnotations(dictionaryClassDef['_Attributes'])
-	dataframeClass: polars.LazyFrame = polars.DataFrame({
-		'ClassDefIdentifier': list(dictionaryClassDef),
-		'deprecated': list(map(amIDeprecated, dictionaryClassDef)),
-	}).lazy()
-	dictionary_match_args = getDictionary_match_args()
-	dataframe_match_args: polars.LazyFrame = polars.DataFrame(list(dictionary_match_args),
-		schema=['ClassDefIdentifier', 'versionMinorPythonInterpreter', 'deprecated'], orient='row'
-	).lazy().with_columns(polars.Series('match_args', dictionary_match_args.values(), dtype=polars.List(polars.String)))
-	dataframe_match_args = dataframe_match_args.rename({'deprecated': 'deprecatedASDL'})
-	dataframe = (dataframe.lazy().join(dataframeClass, on='ClassDefIdentifier', how='left', maintain_order='left')
-		.join(dataframe_match_args, on=['ClassDefIdentifier', 'versionMinorPythonInterpreter'], how='left', maintain_order='left')
-		.with_columns(polars.coalesce('deprecatedASDL', 'deprecated').alias('deprecated'),
-			polars.col('match_args').fill_null(polars.lit([], dtype=polars.List(polars.String))))
-		.drop('deprecatedASDL')
-		.collect())
-	"""NOTE deprecated classes are not defined in asdl and they do not have match_args in ast.pyi. The match_args values in the dataframe
-	for deprecated classes were created manually. If the dataframe were reset or eliminated, there is not currently a process to
-	recreate the match_args for deprecated classes."""
-
-	attributeType__ClassDefIdentifier_attribute: dict[Column__ClassDefIdentifier_attribute, column__value] = {
-		Column__ClassDefIdentifier_attribute(ClassDefIdentifier, attribute)
-		: column__value(column='attributeType', value=attributeType)
-			for ClassDefIdentifier in dataframe['ClassDefIdentifier'].unique(maintain_order=True)
-				for attribute, attributeType in getThe_Attributes(ClassDefIdentifier).items()
-	}
-	dataframeAttributes: polars.LazyFrame = polars.DataFrame(list(attributeType__ClassDefIdentifier_attribute),
-		schema=['ClassDefIdentifier', 'attribute'], orient='row'
-	).lazy().with_columns(polars.Series('attributeTypeMetadata',
-		map(attrgetter('value'), attributeType__ClassDefIdentifier_attribute.values()), dtype=polars.String))
-	dataframeFields: polars.DataFrame = (dataframe.lazy().select('ClassDefIdentifier', polars.col('match_args').alias('attribute'))
-		.explode('attribute', empty_as_null=False).unique(maintain_order=True).collect())
-	dataframeFields = dataframeFields.lazy().with_columns(polars.Series('attributeTypeField',
-		map(get_attributeType, dataframeFields.to_dicts()), dtype=polars.String)).collect()
 	return (dataframe.lazy()
-		.join(dataframeAttributes.group_by('ClassDefIdentifier').agg(polars.col('attribute').alias('attributes')),
-			on='ClassDefIdentifier', how='left', maintain_order='left')
-		.join(polars.LazyFrame({'attributeKind': ['No', '_field', '_attribute']}), how='cross', maintain_order='left')
-		.with_columns(polars.when(polars.col('attributeKind') == '_field').then(polars.col('match_args'))
-			.when(polars.col('attributeKind') == '_attribute').then(polars.col('attributes'))
-			.otherwise(polars.lit(['No'])).alias('attribute'))
+		.join(dataframeStub.select('ClassDefIdentifier', 'deprecated', 'typeEndPosition'), on='ClassDefIdentifier', how='left', maintain_order='left')
+		.join(dataframeStub.select('ClassDefIdentifier', 'typeEndPosition'), left_on='base', right_on='ClassDefIdentifier', how='left'
+			, suffix='Base', maintain_order='left')
+		.join(read_asdl().lazy(), on=['ClassDefIdentifier', 'versionMinorPythonInterpreter'], how='left', maintain_order='left')
+		.with_columns(polars.col('deprecated') & polars.col('match_args').is_null()
+			, polars.col('match_args').fill_null(polars.lit([], dtype=polars.List(polars.String)))
+			, polars.coalesce('typeEndPosition', 'typeEndPositionBase').alias('typeEndPosition')
+			, polars.lit(['No']).alias('No')
+			, polars.col('match_args').alias('_field')
+			, polars.col('_attributes').alias('_attribute'))
+		.unpivot(on=['No', '_field', '_attribute'], index=[*dataframe.columns, 'deprecated', 'match_args', 'typeEndPosition']
+			, variable_name='attributeKind', value_name='attribute')
 		.explode('attribute', empty_as_null=False, keep_nulls=False)
-		.join(dataframeFields.lazy(), on=['ClassDefIdentifier', 'attribute'], how='left', maintain_order='left')
-		.join(dataframeAttributes, on=['ClassDefIdentifier', 'attribute'], how='left', maintain_order='left')
-		.with_columns(polars.when(polars.col('attributeKind') == '_field').then(polars.col('attributeTypeField'))
-			.when(polars.col('attributeKind') == '_attribute').then(polars.col('attributeTypeMetadata'))
+		.join(dataframeAnnotations, on=['ClassDefIdentifier', 'attribute'], how='left', maintain_order='left')
+		.join(dataframeAnnotations.filter(polars.col('ClassDefIdentifier') == '_Attributes').drop('ClassDefIdentifier')
+			, on='attribute', how='left', suffix='_Attributes', maintain_order='left')
+		.with_columns(polars.when(polars.col('attributeKind') == '_field').then(polars.col('attributeType'))
+			.when(polars.col('attributeKind') == '_attribute')
+				.then(polars.col('attributeType_Attributes').str.replace(identifierTypeVar, polars.col('typeEndPosition'), literal=True))
 			.otherwise(polars.lit('No')).alias('attributeType'))
-		.drop('attributes', 'attributeTypeField', 'attributeTypeMetadata')
+		.drop('typeEndPosition', 'attributeType_Attributes')
 		.collect())
 
 def _fixMutable_defaultValue(dataframe: polars.DataFrame) -> polars.DataFrame:

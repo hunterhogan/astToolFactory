@@ -1,10 +1,43 @@
 from __future__ import annotations
 
-from typing import NamedTuple, TYPE_CHECKING, TypedDict, TypeVar
+from typing import NamedTuple, Protocol, runtime_checkable, TYPE_CHECKING, TypedDict, TypeVar
 
 if TYPE_CHECKING:
+	from collections.abc import Sequence
 	from typing import Any, NotRequired
 	import ast
+
+class asdlConstructorProtocol(Protocol):
+	name: str
+	fields: Sequence[asdlFieldProtocol]
+
+class asdlFieldProtocol(Protocol):
+	name: str
+
+class asdlParsedProtocol(Protocol):
+	"""Protocol for parsed ASDL structures.
+
+	(AI generated docstring)
+
+	Defines the interface for parsed ASDL structures that contain type definitions.
+	The parsed structure provides access to the ASDL definitions through the `dfns` attribute.
+
+	"""
+
+	dfns: Sequence[asdlTypeProtocol]
+
+class asdlProductProtocol(Protocol):
+	fields: Sequence[asdlFieldProtocol]
+	attributes: Sequence[asdlFieldProtocol]
+
+@runtime_checkable
+class asdlSumProtocol(Protocol):
+	types: Sequence[asdlConstructorProtocol]
+	attributes: Sequence[asdlFieldProtocol]
+
+class asdlTypeProtocol(Protocol):
+	name: str
+	value: asdlProductProtocol | asdlSumProtocol
 
 """# NOTE How to construct an identifier:
 	Use the actual column names, case sensitive.

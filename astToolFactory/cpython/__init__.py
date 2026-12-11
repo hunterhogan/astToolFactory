@@ -1,9 +1,9 @@
-"""CPython AST `__match_args__` extraction across Python versions.
+"""CPython AST `__match_args__` and `_attributes` extraction across Python versions.
 
-This module provides access to functionality for extracting `__match_args__` tuples
+This module provides access to functionality for extracting `__match_args__` and `_attributes` tuples
 from Python.asdl files across multiple Python versions.
 
 """
 from __future__ import annotations
 
-from .get_match_args import getDictionary_match_args as getDictionary_match_args
+from astToolFactory.cpython._read_asdl import read_asdl as read_asdl
