@@ -21,8 +21,8 @@ def check_asdl() -> None:
 		message: str = f"I could not find any `data/3.*/` directories under `{Path.cwd()}`."
 		raise FileNotFoundError(message)
 
-	githubToken: str | None = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
-	if githubToken:
+	githubToken: str | None = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN') or None
+	if githubToken is not None:
 		githubClient: Github = Github(auth=Auth.Token(githubToken))
 	else:
 		githubClient: Github = Github()
@@ -35,7 +35,7 @@ def check_asdl() -> None:
 		listPathRelativeFilenamesWritten.extend(filesUpdated)
 		listPathRelativeFilenamesDeleted.extend(filesDeleted)
 
-	if githubToken and 'GITHUB_REPOSITORY' in os.environ:
+	if githubToken is not None and 'GITHUB_REPOSITORY' in os.environ:
 		GitHubActionPushFiles(githubClient.get_repo(os.environ['GITHUB_REPOSITORY']), listPathRelativeFilenamesWritten, listPathRelativeFilenamesDeleted)
 
 def checkBranch(repositoryCpython: Repository, pathRelative_asdl: Path) -> tuple[list[PurePosixPath], list[PurePosixPath]]:
