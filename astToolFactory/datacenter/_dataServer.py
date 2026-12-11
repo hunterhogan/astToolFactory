@@ -7,7 +7,8 @@ This module provides a set of functions to interact with the data source, allowi
 from __future__ import annotations
 
 from astToolFactory import noMinimum, settingsManufacturing
-from astToolFactory.filesystem import gatherObjects, readDataframe
+from astToolFactory.datacenter._dataStructures import gatherObjects
+from astToolFactory.filesystem import readDataframe
 from typing import Any, cast, TYPE_CHECKING
 import polars
 

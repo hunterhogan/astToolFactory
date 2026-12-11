@@ -1,7 +1,6 @@
 """Manufacture all tools and write the generated modules."""
 from __future__ import annotations
 
-from astToolFactory import settingsManufacturing
 from astToolFactory.factory._make import make_astTypes
 from astToolFactory.factory._prefabricated import astModule_theSSOT
 from astToolFactory.factory._tools import makeToolBe, makeToolDOT, makeToolGrab, makeToolMake
@@ -22,21 +21,18 @@ def write_theSSOT(identifierModule: str) -> None:
 	"""
 	writeModule(astModule_theSSOT, identifierModule)
 
-def manufactureTools(settingsManufacturing: ManufacturedPackageSettings) -> None:
+def manufactureTools(settings: ManufacturedPackageSettings) -> None:
 	"""Manufacture all tools and write generated modules.
 
 	Parameters
 	----------
-	settingsManufacturing : ManufacturedPackageSettings
+	settings : ManufacturedPackageSettings
 			Settings `object` containing identifiers for tool generation.
 	"""
-	makeToolBe(settingsManufacturing.identifiers['Be'])
-	makeToolDOT(settingsManufacturing.identifiers['DOT'])
+	makeToolBe(settings.identifiers['Be'])
+	makeToolDOT(settings.identifiers['DOT'])
 	makeToolDump()
-	makeToolGrab(settingsManufacturing.identifiers['Grab'])
-	makeToolMake(settingsManufacturing.identifiers['Make'])
-	write_theSSOT(settingsManufacturing.identifiers['SSOT'])
-	make_astTypes(settingsManufacturing.identifiers['types'])
-
-if __name__ == "__main__":
-	manufactureTools(settingsManufacturing)
+	makeToolGrab(settings.identifiers['Grab'])
+	makeToolMake(settings.identifiers['Make'])
+	write_theSSOT(settings.identifiers['SSOT'])
+	make_astTypes(settings.identifiers['types'])

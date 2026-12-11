@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from astToolkit import Make
 from collections import defaultdict
+from inspect import cleandoc
 from typing import TYPE_CHECKING
 import textwrap
 
@@ -13,10 +14,14 @@ docstrings: dict[str, dict[str, ast.Expr]] = defaultdict(lambda: defaultdict(lam
 
 docstringWarning: ast.Expr = Make.Expr(Make.Constant("""Automatically generated file, so changes may be overwritten."""))
 
-def make1docstring(data: Docstring, ImaIndent: str = ' ' * 4, firstIndent: int = 0, lineWidth: int = 120) -> str:
+def indentDocstring(astConstant: ast.Constant) -> ast.Constant:
+	if isinstance(astConstant.value, str) and '\n' in (docstring := cleandoc(astConstant.value)):
+		indentation: str = ' ' * astConstant.col_offset
+		astConstant.value = textwrap.indent(docstring, indentation).lstrip() + '\n' + indentation
+	return astConstant
+
+def make1docstring(data: Docstring, ImaIndent: str = ' ' * 4, lineWidth: int = 120) -> str:
 	"""Make a docstring from a Docstring dataclass."""
-	indentTo: str = ImaIndent * firstIndent
-	lineWidth -= len(indentTo)
 	paragraph = textwrap.TextWrapper(width=lineWidth
 		, expand_tabs=True, tabsize=4, break_long_words=False, break_on_hyphens=False)
 	paragraphParameter = textwrap.TextWrapper(width=lineWidth, initial_indent=ImaIndent
@@ -49,7 +54,4 @@ def make1docstring(data: Docstring, ImaIndent: str = ' ' * 4, firstIndent: int =
 				docstring += '\n' + description.description
 			else:
 				docstring += '\n' + '\n\n'.join(map(paragraph.fill, description.description.split('\n\n')))
-	if len(docstring.splitlines()) > 1:
-		summary, _, description = docstring.partition('\n')
-		docstring = summary + '\n' + textwrap.indent(description, indentTo) + '\n' + indentTo
 	return docstring

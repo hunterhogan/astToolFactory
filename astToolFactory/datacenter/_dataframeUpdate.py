@@ -28,7 +28,8 @@ from astToolFactory.cpython import getDictionary_match_args
 from astToolFactory.datacenter._dataframeUpdateAnnex import (
 	_columns, attributeRename__, attributeType__ClassDefIdentifier_attribute, defaultValue__,
 	dictionary_defaultValue_ast_arg_Call_keyword_orElse, move2keywordArguments__)
-from astToolFactory.filesystem import gatherObjects, writeDataframe
+from astToolFactory.datacenter._dataStructures import gatherObjects
+from astToolFactory.filesystem import writeDataframe
 from astToolkit import (
 	ast_attributes, ast_attributes_int, ast_attributes_type_comment, Be, DOT, IfThis, Make, NodeChanger, NodeTourist, Then)
 from astToolkit.changeDef import makeDictionaryClassDef

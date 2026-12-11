@@ -4,7 +4,6 @@
 
 from __future__ import annotations
 
-inclusive: int = 1
 noMinimum: int = -1
 
 #======== Centralized dictionaries =======

@@ -4,8 +4,7 @@
 from __future__ import annotations
 
 from astToolFactory._semiotics import (
-	dictionary_astSuperClasses as dictionary_astSuperClasses, dictionaryIdentifiers as dictionaryIdentifiers, inclusive as inclusive,
-	noMinimum as noMinimum)
+	dictionary_astSuperClasses as dictionary_astSuperClasses, dictionaryIdentifiers as dictionaryIdentifiers, noMinimum as noMinimum)
 
 # isort: split
 from astToolFactory._theTypes import (

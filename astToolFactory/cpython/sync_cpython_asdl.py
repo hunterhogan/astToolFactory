@@ -1,4 +1,3 @@
-# ruff: file-ignore[undocumented-public-module, undocumented-public-function]
 from __future__ import annotations
 
 from github import Auth, Github

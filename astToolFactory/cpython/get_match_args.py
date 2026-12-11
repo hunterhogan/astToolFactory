@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from astToolFactory import inclusive, settingsManufacturing, settingsPackage
+from astToolFactory import settingsManufacturing, settingsPackage
+from hunterMakesPy import inclusive
 from hunterMakesPy.kitFilesystem import importPathFilename2Identifier
-from pprint import pprint
+from pprint import pformat
 from typing import Any, Literal, Protocol, TYPE_CHECKING
 import sys
 
@@ -159,7 +160,7 @@ def main() -> None:
 
 	sys.stdout.write("# Unified AST class __match_args__ extracted from Python.asdl across versions\n")
 	sys.stdout.write("dictionaryMatchArguments_byClassByVersion = ")
-	pprint(dictionaryByClass, stream=sys.stdout, width=120, sort_dicts=True)  # ruff: ignore[p-print]
+	sys.stdout.write(pformat(dictionaryByClass, width=120, sort_dicts=True) + "\n")
 
 if __name__ == "__main__":
 	main()

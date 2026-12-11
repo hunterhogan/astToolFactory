@@ -46,7 +46,7 @@ class ManufacturedPackageSettings(PackageSettings):
 	identifiers: dict[str, str] = dataclasses.field(default_factory=dict[str, str])
 	includeDeprecated: bool = False
 	keywordArgumentsIdentifier: str = 'keywordArguments'
-	pathFilenameDataframeAST: Path = dataclasses.field(default=settingsPackage.pathPackage / 'dataframeAST.pkl')
+	pathFilenameDataframeAST: Path = dataclasses.field(default=settingsPackage.pathPackage / 'dataframeAST.parquet')
 	pathRoot_typeshed: Path = Path('/clones', 'typeshed', 'stdlib')
 	pythonMinimumVersionMinor: int = noMinimum
 	versionMinor_astMinimumSupported: int = noMinimum
@@ -57,7 +57,7 @@ class ManufacturedPackageSettings(PackageSettings):
 pathRootPackageToManufacture: Path = pathRootPackageToManufactureHARDCODED
 
 PackageToManufactureIdentifier: str = 'astToolkit'
-pathFilenameDataframeAST: Path = settingsPackage.pathPackage / 'datacenter' / '_dataframeAST.pkl'
+pathFilenameDataframeAST: Path = settingsPackage.pathPackage / 'datacenter' / '_dataframeAST.parquet'
 pathPackageToManufacture: Path = Path(pathRootPackageToManufacture, PackageToManufactureIdentifier, PackageToManufactureIdentifier).resolve()
 pathRoot_typeshed: Path = Path('/clones', 'typeshed', 'stdlib')
 versionMinorTypeshed_astMinimumSupported: int = versionMinorTypeshed_astMinimumSupportedHARDCODED
@@ -99,7 +99,7 @@ includeDeprecated : bool = False
 keywordArgumentsIdentifier : str = "keywordArguments"
     The identifier to use for keyword arguments.
 pathFilenameDataframeAST : Path
-    Path to the pickle file containing the AST dataframe.
+    Path to the Parquet file containing the AST dataframe.
 pythonMinimumVersionMinor : int
     The minimum supported Python minor version.
 versionMinor_astMinimumSupported : int
