@@ -35,7 +35,6 @@ from astToolkit import (
 from astToolkit.changeDef import makeDictionaryClassDef
 from astToolkit.filesystem import parsePathFilename2astModule
 from astToolkit.ohWow import pythonCode2ast_expr
-from collections.abc import Mapping
 from functools import cache
 from hunterMakesPy import raiseIfNone
 from itertools import repeat
@@ -48,7 +47,7 @@ import typeshed_client
 
 if TYPE_CHECKING:
 	from astToolFactory import Column__attribute, SelectorSpecification
-	from collections.abc import Callable
+	from collections.abc import Callable, Mapping
 	from pathlib import Path
 	from polars.datatypes import DataTypeClass
 
@@ -166,15 +165,12 @@ def _makeDictionaryAnnotations(astClassDef: ast.ClassDef) -> dict[str, str]:
 
 	_attributeTypeVar_default: str = ast.unparse(ast_keyword.value)  # ruff: ignore[used-dummy-variable]
 
-	NodeTourist[ast.AnnAssign, Mapping[str, str]](findThis=Be.AnnAssign.targetIs(Be.Name)
-		, doThat=Then.updateKeyValueIn(key=lambda node: cast('ast.Name', node.target).id
-			, value=lambda node: ast.unparse(node.annotation)
-			, dictionary=dictionary_Attributes)
-	).visit(astClassDef)
+	boxOfAnnAssign: list[ast.AnnAssign] = []
+	NodeTourist[ast.AnnAssign, ast.AnnAssign](Be.AnnAssign.targetIs(Be.Name), Then.appendTo(boxOfAnnAssign)).visit(astClassDef)
 
-	for _attribute in dictionary_Attributes:  # ruff: ignore[used-dummy-variable]
-		_attributeTypeVar: str = _attributeTypeVarHARDCODED  # ruff: ignore[used-dummy-variable]
-		dictionary_Attributes[_attribute] = dictionary_Attributes[_attribute].replace(_attributeTypeVar, _attributeTypeVar_default)
+	for astAnnAssign in boxOfAnnAssign:
+		dictionary_Attributes.setdefault(ast.unparse(DOT.target(astAnnAssign))
+			, ast.unparse(DOT.annotation(astAnnAssign)).replace(_attributeTypeVarHARDCODED, _attributeTypeVar_default))
 	return dictionary_Attributes
 
 #======== Dataframe functions =========================================
@@ -298,7 +294,7 @@ def _getDataFromPythonFiles(dataframe: polars.DataFrame) -> polars.DataFrame:
 
 		"""
 		def findThis(node: ast.AST) -> TypeIs[Name]:
-			return Be.Name(node) and (node.id == '_ConstantValue'
+			return Be.Name(node) and (node.id == '_ConstantValue'  # pyrefly: ignore[missing-attribute] https://github.com/pyrefly-org/pyrefly/issues/5809
 				or (node.id in vars(ast) and isinstance(getattr(ast, node.id), type) and issubclass(getattr(ast, node.id), ast.AST)))
 
 		def doThat(node: ast.Name) -> ast.expr:
