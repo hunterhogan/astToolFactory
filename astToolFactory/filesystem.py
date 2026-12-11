@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 	from pathlib import Path
 
 def readDataframe(pathFilename: Path) -> polars.DataFrame:
-	# ruff: ignore[suspicious-pickle-usage]  #=SIN= polars formats can't read `object` columns directly.
+	#ruff: ignore[suspicious-pickle-usage]  #=SIN= polars formats can't read `object` columns directly.
 	return polars.read_parquet(pathFilename).with_columns(selectors.binary().map_elements(pickle.loads, return_dtype=polars.Object))
 
 def writeDataframe(dataframe: polars.DataFrame, pathFilename: Path) -> None:
@@ -45,7 +45,7 @@ def writeModule(astModule: ast.Module, identifierModule: str) -> None:
 	directives.
 	"""
 	ast.fix_missing_locations(astModule)
-	astModule = ast.parse(ast.unparse(astModule), type_comments=True)
+	astModule: ast.Module = ast.parse(ast.unparse(astModule), type_comments=True)
 	NodeChanger(Be.Expr.valueIs(Be.Constant), Grab.valueAttribute(indentDocstring)).visit(astModule)
 	if "Make" in identifierModule:
 		astModule.type_ignores.extend([
