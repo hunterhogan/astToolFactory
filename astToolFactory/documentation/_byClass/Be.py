@@ -4,15 +4,16 @@ from __future__ import annotations
 from astToolFactory import settingsManufacturing
 from astToolFactory.documentation import docstrings
 from astToolFactory.documentation._lookups import (
-	diminutive2etymology, dictionary_astClasses, lookupPythonDelimiters, lookupPythonKeywords, lookupPythonOperators)
+	dictionary_astClasses, diminutive2etymology, lookupPythonDelimiters, lookupPythonKeywords, lookupPythonOperators)
 from astToolkit import Make
+from itertools import starmap
 from textwrap import fill
 from typing import TYPE_CHECKING
+import ast
 
 if TYPE_CHECKING:
 	from collections.abc import Sequence
 	from hunterMakesPy import identifierDotAttribute
-	import ast
 
 identifierToolClass: str = 'Be'
 identifierClass = identifierMethod = settingsManufacturing.identifiers[identifierToolClass]
@@ -78,14 +79,17 @@ docstrings[identifierClass][identifierMethod] = Make.Expr(Make.Constant(
 """
     ClassDefIdentifier: str = 'For'
 """
-def makeDocstringBe(ClassDefIdentifier: str, boxOfAttributes: Sequence[str]) -> ast.Expr:
+def _describeField(attribute: str, annotation: ast.expr, _versionMinorMinimum: int) -> str:
+    return f"`{attribute} : {ast.unparse(annotation)}`"
+
+def makeDocstringBe(ClassDefIdentifier: str, listTupleAttributes: Sequence[tuple[str, ast.expr, int]]) -> ast.Expr:
     astClassInfo = dictionary_astClasses.get(ClassDefIdentifier)
     matchesClasses: list[identifierDotAttribute] = [f"`ast.{ClassDefIdentifier}`"]
     if astClassInfo is not None:
         matchesClasses = astClassInfo['matchesClasses']
 
     ImaDocstring: str = f"`{identifierToolClass}.{ClassDefIdentifier}`"
-    if (etymology := diminutive2etymology.get(ClassDefIdentifier, None)):
+    if (etymology := diminutive2etymology.get(ClassDefIdentifier, '')):
         ImaDocstring += f", {etymology},"
 
     ImaDocstring += " matches"
@@ -96,9 +100,9 @@ def makeDocstringBe(ClassDefIdentifier: str, boxOfAttributes: Sequence[str]) -> 
     ImaDocstring += f" `class` {' | '.join(matchesClasses)}.\n"
 
     indexConjunction: int = (
-        bool(associatedDelimiters := lookupPythonDelimiters.get(ClassDefIdentifier, None))
-        + bool(associatedKeywords := lookupPythonKeywords.get(ClassDefIdentifier, None))
-        + bool(associatedOperators := lookupPythonOperators.get(ClassDefIdentifier, None))
+        bool(associatedDelimiters := lookupPythonDelimiters.get(ClassDefIdentifier, ''))
+        + bool(associatedKeywords := lookupPythonKeywords.get(ClassDefIdentifier, ''))
+        + bool(associatedOperators := lookupPythonOperators.get(ClassDefIdentifier, ''))
     )
 
     two = 2
@@ -127,12 +131,13 @@ def makeDocstringBe(ClassDefIdentifier: str, boxOfAttributes: Sequence[str]) -> 
 
     """Not to be confused with"""
 
-    if len(boxOfAttributes) == 1:
-        descriptionAttributes: str = f"Its AST field is `{boxOfAttributes[0]}`."
-    elif boxOfAttributes:
-        descriptionAttributes = f"Its AST fields are {', '.join(f'`{attribute}`' for attribute in boxOfAttributes)}."
+    if len(listTupleAttributes) == 1:
+        descriptionAttributes: str = fill(f"Its AST field is {_describeField(*listTupleAttributes[0])}."
+            , width=settingsManufacturing.docstringWidthBe)
+    elif listTupleAttributes:
+        descriptionAttributes = "Its AST fields are\n- " + '\n- '.join(starmap(_describeField, listTupleAttributes))
     else:
         descriptionAttributes = "It has no AST fields."
 
-    ImaDocstring += '\n\n' + fill(descriptionAttributes, width=94)
+    ImaDocstring += '\n\n' + descriptionAttributes
     return Make.Expr(Make.Constant(ImaDocstring))

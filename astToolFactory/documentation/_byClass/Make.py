@@ -5,8 +5,7 @@ from astToolFactory import settingsManufacturing
 from astToolFactory.documentation import docstrings
 from astToolFactory.documentation._beDRY import make1docstring
 from astToolFactory.documentation._dataBaskets import aDocument, Docstring
-from astToolFactory.documentation._lookups import (
-	diminutive2etymology, lookupPythonDelimiters, lookupPythonKeywords, lookupPythonOperators)
+from astToolFactory.documentation._lookups import diminutive2etymology, lookupPythonDelimiters, lookupPythonKeywords, lookupPythonOperators
 from astToolkit import Make
 import ast
 
@@ -1490,7 +1489,7 @@ for subclass in ast.operator.__subclasses__():
 
 for data in listDocstring:
     docstrings[identifierToolClass][data.identifier.removeprefix(f"{identifierToolClass}.")] = Make.Expr(
-        Make.Constant(make1docstring(data, lineWidth=94)))
+        Make.Constant(make1docstring(data, lineWidth=settingsManufacturing.docstringWidthMakeBody)))
 del listDocstring
 
 data = Docstring(identifierToolClass
@@ -1518,7 +1517,7 @@ data = Docstring(identifierToolClass
         a named `lineno` ({diminutive2etymology['lineno']}) field.""", AIgenerated=False)}
 )
 docstrings[identifierToolClass][identifierToolClass] = Make.Expr(
-    Make.Constant(make1docstring(data, lineWidth=98)))
+    Make.Constant(make1docstring(data, lineWidth=settingsManufacturing.docstringWidthMake)))
 del data
 
 data = Docstring(settingsManufacturing.identifiers['boolopJoinMethod']
@@ -1534,7 +1533,7 @@ data = Docstring(settingsManufacturing.identifiers['boolopJoinMethod']
         "the original operand for a single input, or an empty string literal for an empty input.", 'ast.expr')}
 )
 docstrings[identifierToolClass][settingsManufacturing.identifiers['boolopJoinMethod']] = Make.Expr(
-    Make.Constant(make1docstring(data, lineWidth=94)))
+    Make.Constant(make1docstring(data, lineWidth=settingsManufacturing.docstringWidthMakeBody)))
 del data
 
 data = Docstring('join_boolop'
@@ -1561,7 +1560,7 @@ data = Docstring('join_boolop'
     ```""", AIgenerated=False)}
 )
 docstrings[identifierToolClass]['join_boolop'] = Make.Expr(
-    Make.Constant(make1docstring(data, lineWidth=90)))
+    Make.Constant(make1docstring(data, lineWidth=settingsManufacturing.docstringWidthMakeJoin)))
 del data
 
 data = Docstring('_operatorJoinMethod'
@@ -1577,7 +1576,7 @@ data = Docstring('_operatorJoinMethod'
         'ast.expr')}
 )
 docstrings[identifierToolClass]['_operatorJoinMethod'] = Make.Expr(
-    Make.Constant(make1docstring(data, lineWidth=94)))
+    Make.Constant(make1docstring(data, lineWidth=settingsManufacturing.docstringWidthMakeBody)))
 del data
 
 data = Docstring('join_operator'
@@ -1606,5 +1605,5 @@ data = Docstring('join_operator'
     ```""", AIgenerated=False)}
 )
 docstrings[identifierToolClass]['join_operator'] = Make.Expr(
-    Make.Constant(make1docstring(data, lineWidth=90)))
+    Make.Constant(make1docstring(data, lineWidth=settingsManufacturing.docstringWidthMakeJoin)))
 del data

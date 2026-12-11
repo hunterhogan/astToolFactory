@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from astToolFactory import settingsManufacturing
 from astToolkit import Make
 from collections import defaultdict
 from inspect import cleandoc
@@ -20,12 +21,12 @@ def indentDocstring(astConstant: ast.Constant) -> ast.Constant:
 		astConstant.value = textwrap.indent(docstring, indentation).lstrip() + '\n' + indentation
 	return astConstant
 
-def make1docstring(data: Docstring, ImaIndent: str = ' ' * 4, lineWidth: int = 120) -> str:
+def make1docstring(data: Docstring, ImaIndent: str = settingsManufacturing.docstringIndent, lineWidth: int = settingsManufacturing.docstringWidth) -> str:
 	"""Make a docstring from a Docstring dataclass."""
 	paragraph = textwrap.TextWrapper(width=lineWidth
-		, expand_tabs=True, tabsize=4, break_long_words=False, break_on_hyphens=False)
+		, expand_tabs=True, tabsize=settingsManufacturing.docstringTabSize, break_long_words=False, break_on_hyphens=False)
 	paragraphParameter = textwrap.TextWrapper(width=lineWidth, initial_indent=ImaIndent
-		, subsequent_indent=ImaIndent, expand_tabs=True, tabsize=4
+		, subsequent_indent=ImaIndent, expand_tabs=True, tabsize=settingsManufacturing.docstringTabSize
 		, break_long_words=False, break_on_hyphens=False)
 	docstring: str = f"{data.summary.description}"
 	if data.summary.AIgenerated:

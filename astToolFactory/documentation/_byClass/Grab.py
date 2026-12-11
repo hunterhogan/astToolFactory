@@ -40,4 +40,4 @@ def makeDocstringGrab(attribute: str, ast_exprReturns: ast.expr, boxOfFieldTypes
 		, {"workhorse": aDocument(f"A function that updates the node's `{attribute}` field in place and returns the same node."
 			, subtitle=ast.unparse(ast_exprReturns))}
 	)
-	return Make.Expr(Make.Constant(make1docstring(data, lineWidth=94)))
+	return Make.Expr(Make.Constant(make1docstring(data, lineWidth=settingsManufacturing.docstringWidthGrab)))

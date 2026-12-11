@@ -4,7 +4,7 @@ from __future__ import annotations
 from astToolFactory import (
 	astASTastAttribute, astAttribute_builtins_str, astName_overload, astName_staticmethod, GuardIfThen, keywordKeywordArguments4Call,
 	settingsManufacturing)
-from astToolFactory.datacenter import getAttributesBe, getElementsBe, getElementsDOT, getElementsGrab, getElementsMake, getFieldTypesGrab
+from astToolFactory.datacenter import getElementsBe, getElementsDOT, getElementsGrab, getElementsMake, getFieldTypesGrab
 from astToolFactory.documentation import docstrings, docstringWarning, makeDocstringBe, makeDocstringGrab
 from astToolFactory.factory._prefabricated import (
 	FunctionDef_boolopJoinMethod, FunctionDef_join_boolop, FunctionDef_join_operator, FunctionDef_operatorJoinMethod, FunctionDefBe_at,
@@ -59,10 +59,9 @@ def makeToolBe(identifierToolClass: str, **keywordArguments: Any) -> None:
 	"""Generate and write `class` `Be`."""
 	list4ClassDefBody: list[ast.stmt] = [docstrings[settingsManufacturing.identifiers[identifierToolClass]][settingsManufacturing.identifiers[identifierToolClass]]
 		, FunctionDefBe_at]
-	lookupAttributes = getAttributesBe(**keywordArguments)
 
 	for ClassDefIdentifier, versionMinorMinimum, classAs_astAttribute, listTupleAttributes in getElementsBe(identifierToolClass, **keywordArguments):
-		astExprDocstring: ast.Expr = makeDocstringBe(ClassDefIdentifier, lookupAttributes[ClassDefIdentifier, versionMinorMinimum])
+		astExprDocstring: ast.Expr = makeDocstringBe(ClassDefIdentifier, listTupleAttributes)
 		if not listTupleAttributes:
 			ast_stmt: ast.stmt = Make.FunctionDef(
 				ClassDefIdentifier
