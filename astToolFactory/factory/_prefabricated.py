@@ -87,7 +87,7 @@ FunctionDef_boolopJoinMethod: ast.stmt = Make.FunctionDef(settingsManufacturing.
 			]
 		, kwarg=Make.arg(settingsManufacturing.keywordArgumentsIdentifier, annotation=Make.Subscript(Make.Name('Unpack'), slice=Make.Name('ast_attributes')))
 	)
-	, body=[docstrings[settingsManufacturing.identifiers['Make']]['_boolopJoinMethod']
+	, body=[docstrings[settingsManufacturing.identifiers['Make']][settingsManufacturing.identifiers['boolopJoinMethod']]
 		, Make.AnnAssign(Make.Name('listExpressions', Make.Store())
 						, annotation=Make.Subscript(Make.Name('list'), slice=Make.Attribute(Make.Name('ast'), 'expr'))
 						, value=Make.Call(Make.Name('list'), listParameters=[Make.Name('expressions')])
@@ -113,7 +113,7 @@ FunctionDef_operatorJoinMethod: ast.stmt = Make.FunctionDef(settingsManufacturin
 	, Make.arguments(list_arg=[Make.arg('ast_operator', annotation=Make.Subscript(Make.Name('type'), slice=Make.Attribute(Make.Name('ast'), 'operator')))
 						, Make.arg('expressions', annotation=Make.Subscript(Make.Name('Iterable'), slice=Make.Attribute(Make.Name('ast'), 'expr')))]
 					, kwarg=Make.arg(settingsManufacturing.keywordArgumentsIdentifier, annotation=Make.Subscript(Make.Name('Unpack'), slice=Make.Name('ast_attributes'))))
-	, body=[docstrings[settingsManufacturing.identifiers['Make']]['_operatorJoinMethod']
+	, body=[docstrings[settingsManufacturing.identifiers['Make']][settingsManufacturing.identifiers['operatorJoinMethod']]
 		, Make.AnnAssign(Make.Name('listExpressions', Make.Store()), annotation=Make.Subscript(Make.Name('list'), slice=Make.Attribute(Make.Name('ast'), 'expr'))
 						, value=Make.Call(Make.Name('list'), listParameters=[Make.Name('expressions')]))
 		, Make.If(Make.UnaryOp(Make.Not(), Make.Name('listExpressions'))

@@ -1563,7 +1563,7 @@ docstrings[identifierToolClass]['join_boolop'] = Make.Expr(
     Make.Constant(make1docstring(data, lineWidth=settingsManufacturing.docstringWidthMakeJoin)))
 del data
 
-data = Docstring('_operatorJoinMethod'
+data = Docstring(settingsManufacturing.identifiers['operatorJoinMethod']
     , aDocument("I use this method to join expressions with a binary operator.")
     , aDocument(f"Operator classes such as `Make.Add` use this method to join expressions into left-associated "
         f"`ast.BinOp` ({diminutive2etymology['BinOp']}) operations.")
@@ -1575,7 +1575,7 @@ data = Docstring('_operatorJoinMethod'
         "more operands, the original operand for a single input, or an empty string literal for an empty input.",
         'ast.expr')}
 )
-docstrings[identifierToolClass]['_operatorJoinMethod'] = Make.Expr(
+docstrings[identifierToolClass][settingsManufacturing.identifiers['operatorJoinMethod']] = Make.Expr(
     Make.Constant(make1docstring(data, lineWidth=settingsManufacturing.docstringWidthMakeBody)))
 del data
 
