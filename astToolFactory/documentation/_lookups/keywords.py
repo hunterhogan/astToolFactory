@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-map2PythonKeywords: dict[str, str] = {
+lookupPythonKeywords: dict[str, str] = {
 'Add': '',
 'alias': '`as`',
 'And': '`and`',

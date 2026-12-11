@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 from astToolFactory import settingsManufacturing
-from astToolFactory.documentation import aDocument, dictionary_astClasses, diminutive2etymology, Docstring, docstrings, make1docstring
+from astToolFactory.documentation import docstrings
+from astToolFactory.documentation._beDRY import make1docstring
+from astToolFactory.documentation._dataBaskets import aDocument, Docstring
+from astToolFactory.documentation._lookups import diminutive2etymology, dictionary_astClasses
 from astToolkit import Make
 
 def formatSubclassesOxford(subclassList: list[str]) -> str:

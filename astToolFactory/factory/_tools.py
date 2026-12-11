@@ -1,27 +1,20 @@
-"""Module for manufacturing and writing ast tools and modules."""
+"""Manufacture the `ast` tool classes `Be`, `DOT`, `Grab`, and `Make`."""
 from __future__ import annotations
 
 from astToolFactory import (
 	astASTastAttribute, astAttribute_builtins_str, astName_overload, astName_staticmethod, GuardIfThen, keywordKeywordArguments4Call,
-	ManufacturedPackageSettings, settingsManufacturing)
-from astToolFactory._documentationAnnex.Be import makeDocstringBe
-from astToolFactory._documentationAnnex.Grab import makeDocstringGrab
-from astToolFactory.datacenter import (
-	getAttributesBe, getElementsBe, getElementsDOT, getElementsGrab, getElementsMake, getElementsTypeAlias, getFieldTypesGrab)
-from astToolFactory.documentation import docstrings, docstringWarning
-from astToolFactory.factoryAnnex import (
-	astModule_theSSOT, FunctionDef_boolopJoinMethod, FunctionDef_join_boolop, FunctionDef_join_operator, FunctionDef_operatorJoinMethod,
-	FunctionDefBe_at, FunctionDefGrab_andDoAllOf, FunctionDefGrab_index, ignoreAbstractClassWarning, keywordMake_Import_names,
-	list_argMake_Import, listHandmade_astTypes, listOverloads_keyword)
+	settingsManufacturing)
+from astToolFactory.datacenter import getAttributesBe, getElementsBe, getElementsDOT, getElementsGrab, getElementsMake, getFieldTypesGrab
+from astToolFactory.documentation import docstrings, docstringWarning, makeDocstringBe, makeDocstringGrab
+from astToolFactory.factory._prefabricated import (
+	FunctionDef_boolopJoinMethod, FunctionDef_join_boolop, FunctionDef_join_operator, FunctionDef_operatorJoinMethod, FunctionDefBe_at,
+	FunctionDefGrab_andDoAllOf, FunctionDefGrab_index, ignoreAbstractClassWarning, keywordMake_Import_names, list_argMake_Import,
+	listOverloads_keyword)
 from astToolFactory.filesystem import writeModule
-from astToolkit import Be, DOT, Grab, IfThis, Make, NodeChanger, NodeTourist, Then
-from astToolkit.changeDef import extractFunctionDef
-from astToolkit.filesystem import parseLogicalPath2astModule, parsePathFilename2astModule, write_astModule
+from astToolkit import IfThis, Make, NodeChanger, Then
 from astToolkit.ohWow import unjoinBinOP
-from hunterMakesPy import raiseIfNone
 from typing import TYPE_CHECKING
 import ast
-import typeshed_client
 
 if TYPE_CHECKING:
 	from collections.abc import Sequence
@@ -61,48 +54,6 @@ def _makeSimpleGuardVersion(list_ast_stmt: Sequence[ast.stmt], versionMinorMinim
 	return Make.If(Make.Compare(Make.Attribute(Make.Name("sys"), "version_info"), ops=[Make.GtE()]
 			, comparators=[Make.Tuple([Make.Constant(3), Make.Constant(int(versionMinorMinimum))])])
 		, body=list_ast_stmt)
-
-def make_astTypes(identifierModule: str, **keywordArguments: Any) -> None:
-	"""Generate and write the `ast` types module.
-
-	Parameters
-	----------
-	identifierModule : str
-		The logical identifier of the `ast` types module.
-	**keywordArguments : Any
-		Override `ManufacturedPackageSettings`.
-	"""
-	astModuleStub: ast.Module = parsePathFilename2astModule(raiseIfNone(typeshed_client.get_stub_file('ast'
-		, search_context=typeshed_client.get_search_context(typeshed=settingsManufacturing.pathRoot_typeshed))))
-	ast_expr: ast.expr = raiseIfNone(NodeTourist(
-		Be.AnnAssign.targetIs(IfThis.isNameIdentifier('_ConstantValue')), DOT.value
-	).captureLastMatch(astModuleStub))
-	list4ModuleBody: list[ast.stmt] = []
-	dictionaryGuardVersion: dict[int, GuardIfThen] = {}
-	list4ModuleImports: list[ast.stmt] = [
-		Make.ImportFrom('__future__', [Make.alias('annotations')])
-		, Make.ImportFrom("types", [Make.alias("EllipsisType")])
-		, Make.ImportFrom("typing", [Make.alias("Any"), Make.alias("TypeAlias", "typing_TypeAlias"), Make.alias("TypedDict"), Make.alias("TypeVar", "typing_TypeVar")])
-		, Make.Import("ast")
-		, Make.Import("sys")
-	]
-
-	for identifierTypeAlias, list4TypeAlias_value, guardVersion, versionMinorMinimum in getElementsTypeAlias(**keywordArguments):
-		ast_stmt: ast.stmt = Make.TypeAlias(Make.Name(identifierTypeAlias, Make.Store()), type_params=[], value=Make.BitOr.join(list4TypeAlias_value))
-
-		if guardVersion:
-			list4ModuleBody.extend(_makeNestedGuardVersions(ast_stmt, guardVersion, versionMinorMinimum, dictionaryGuardVersion))
-		else:
-			list4ModuleBody.append(ast_stmt)
-
-	astModule: ast.Module = Make.Module([
-		docstringWarning
-		, *list4ModuleImports
-		, Make.TypeAlias(Make.Name('ast_ConstantValue', Make.Store()), type_params=[], value=ast_expr)
-		, *listHandmade_astTypes
-		, *list4ModuleBody])
-
-	writeModule(astModule, identifierModule)
 
 def makeToolBe(identifierToolClass: str, **keywordArguments: Any) -> None:
 	"""Generate and write `class` `Be`."""
@@ -165,7 +116,7 @@ def makeToolBe(identifierToolClass: str, **keywordArguments: Any) -> None:
 		]),
 	]
 
-	writeClass(identifierToolClass, list4ClassDefBody, list4ModuleBody)
+	_writeClass(identifierToolClass, list4ClassDefBody, list4ModuleBody)
 
 def makeToolDOT(identifierToolClass: str, **keywordArguments: Any) -> None:
 	"""Generate and write the `DOT` tool class.
@@ -245,47 +196,7 @@ def makeToolDOT(identifierToolClass: str, **keywordArguments: Any) -> None:
 		Make.If(Make.Name('TYPE_CHECKING'), body=list4TypeCheckingBody),
 	]
 
-	writeClass(identifierToolClass, list4ClassDefBody, list4ModuleBody)
-
-def makeToolDump(identifierModule: str = '_tool_dump') -> None:
-	"""Transform ast.dump to print full attribute names, all empty items, and not default context."""
-	astModule: ast.Module = parseLogicalPath2astModule('ast')
-	astFunctionDef: ast.FunctionDef = raiseIfNone(extractFunctionDef(astModule, 'dump'))
-	astModuleStub: ast.Module = parsePathFilename2astModule(raiseIfNone(typeshed_client.get_stub_file('ast'
-		, search_context=typeshed_client.get_search_context(typeshed=settingsManufacturing.pathRoot_typeshed))))
-	dictionaryArguments: dict[str, ast.arg] = {}
-	NodeTourist(IfThis.isFunctionDefIdentifier('dump')
-		, NodeTourist(Be.arg, Then.updateKeyValueIn(DOT.arg, Then.extractIt, dictionaryArguments)).visit).visit(astModuleStub)
-	NodeChanger(Be.arguments, Grab.andDoAllOf([
-		Grab.argsAttribute(Then.replaceWith(list(map(dictionaryArguments.__getitem__
-			, map(DOT.arg, astFunctionDef.args.args)))))
-		, Grab.kwonlyargsAttribute(Then.replaceWith(list(map(dictionaryArguments.__getitem__
-			, map(DOT.arg, astFunctionDef.args.kwonlyargs)))))
-	])).visit(astFunctionDef.args)
-	NodeChanger(IfThis.isFunctionDefIdentifier('dump')
-		, Grab.returnsAttribute(Then.replaceWith(raiseIfNone(extractFunctionDef(astModuleStub, 'dump')).returns))
-	).visit(astFunctionDef)
-
-	NodeChanger(IfThis.isNameIdentifier('AST')
-		, Then.replaceWith(Make.Attribute(Make.Name('ast'), 'AST'))).visit(astFunctionDef)
-	NodeChanger(IfThis.isAssignAndTargets0Is(IfThis.isNameIdentifier('cls_name'))
-		, Grab.valueAttribute(Then.replaceWith(Make.JoinedStr([
-			Make.FormattedValue(Make.Attribute(Make.Name('t'), 'node'), -1)
-			, Make.Constant('ast.')
-			, Make.FormattedValue(Make.Attribute(Make.Name('cls'), '__name__'), -1)
-			, Make.FormattedValue(Make.Attribute(Make.Name('t'), 'reset'), -1)
-		])))).visit(astFunctionDef)
-
-	NodeChanger(Be.For.iterIs(IfThis.astIs(Make.Attribute(Make.Name('node'), '_fields')))
-		, NodeChanger(Be.If.testIs(Be.BoolOp.opIs(Be.And))
-			, NodeChanger(Be.BoolOp, Grab.valuesAttribute([
-				Make.UnaryOp(Make.Not(), Make.Name('show_empty'))].__add__)).visit).visit
-	).visit(astFunctionDef)
-	NodeChanger(Be.If.testIs(IfThis.astIs(Make.Call(Make.Name('isinstance'), [Make.Name('value'), Make.Name('Load')])))
-		, Then.removeIt).visit(astFunctionDef)
-
-	astModule.body = [Make.ImportFrom('__future__', [Make.alias('annotations')]), Make.Import('ast'), astFunctionDef]
-	write_astModule(astModule, settingsManufacturing.pathPackage / (identifierModule + settingsManufacturing.fileExtension))
+	_writeClass(identifierToolClass, list4ClassDefBody, list4ModuleBody)
 
 def makeToolGrab(identifierToolClass: str, **keywordArguments: Any) -> None:
 	"""Generate and write `class` `Grab`.
@@ -350,7 +261,7 @@ def makeToolGrab(identifierToolClass: str, **keywordArguments: Any) -> None:
 		Make.If(Make.Name('TYPE_CHECKING'), body=list4TypeCheckingBody),
 	]
 
-	writeClass(identifierToolClass, list4ClassDefBody, list4ModuleBody)
+	_writeClass(identifierToolClass, list4ClassDefBody, list4ModuleBody)
 
 def makeToolMake(identifierToolClass: str, **keywordArguments: Any) -> None:
 	"""Generate and write `class` `Make`.
@@ -434,23 +345,13 @@ def makeToolMake(identifierToolClass: str, **keywordArguments: Any) -> None:
 		else:
 			list4ClassDefBody.append(ast_stmt)
 
-	writeClass(identifierToolClass, list4ClassDefBody, [
+	_writeClass(identifierToolClass, list4ClassDefBody, [
 		*list4ModuleBody,
 		Make.If(Make.Name('TYPE_CHECKING'), body=list4TypeCheckingBody),
 		ignoreAbstractClassWarning,
 	])
 
-def write_theSSOT(identifierModule: str) -> None:
-	"""Write the SSOT module to disk.
-
-	Parameters
-	----------
-	identifierModule : str
-		The logical identifier of the SSOT module.
-	"""
-	writeModule(astModule_theSSOT, identifierModule)
-
-def writeClass(identifierClass: str, list4ClassDefBody: list[ast.stmt], list4ModuleBody: list[ast.stmt], identifierModulePrefix: str | None = '_tool') -> None:
+def _writeClass(identifierClass: str, list4ClassDefBody: list[ast.stmt], list4ModuleBody: list[ast.stmt], identifierModulePrefix: str | None = '_tool') -> None:
 	"""Write a class definition and its module to disk.
 
 	Parameters
@@ -474,22 +375,3 @@ def writeClass(identifierClass: str, list4ClassDefBody: list[ast.stmt], list4Mod
 		])
 		, identifierModule
 	)
-
-def manufactureTools(settingsManufacturing: ManufacturedPackageSettings) -> None:
-	"""Manufacture all tools and write generated modules.
-
-	Parameters
-	----------
-	settingsManufacturing : ManufacturedPackageSettings
-			Settings `object` containing identifiers for tool generation.
-	"""
-	makeToolBe(settingsManufacturing.identifiers['Be'])
-	makeToolDOT(settingsManufacturing.identifiers['DOT'])
-	makeToolDump()
-	makeToolGrab(settingsManufacturing.identifiers['Grab'])
-	makeToolMake(settingsManufacturing.identifiers['Make'])
-	write_theSSOT(settingsManufacturing.identifiers['SSOT'])
-	make_astTypes(settingsManufacturing.identifiers['types'])
-
-if __name__ == "__main__":
-	manufactureTools(settingsManufacturing)

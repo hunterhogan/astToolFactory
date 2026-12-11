@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-map2PythonDelimiters: dict[str, str] = {
+lookupPythonDelimiters: dict[str, str] = {
 'Add': '+=',
 'alias': '',
 'And': '',

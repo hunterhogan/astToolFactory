@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from astToolFactory import settingsManufacturing
-from astToolFactory.documentation import aDocument, Docstring, docstrings, make1docstring
+from astToolFactory.documentation import docstrings
+from astToolFactory.documentation._beDRY import make1docstring
+from astToolFactory.documentation._dataBaskets import aDocument, Docstring
 from astToolkit import Make
 from itertools import starmap
 import ast

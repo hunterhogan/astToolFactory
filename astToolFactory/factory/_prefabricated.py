@@ -132,13 +132,13 @@ FunctionDef_operatorJoinMethod: ast.stmt = Make.FunctionDef(settingsManufacturin
 	, decorator_list=[astName_staticmethod]
 	, returns=Make.Attribute(Make.Name('ast'), 'expr'))
 
-# `Make.Import` replaces the manufactured `names` parameter with `dotModule` and `asName`; "factory.py" appends the other manufactured parameters, such as `is_lazy`.
+# `Make.Import` replaces the manufactured `names` parameter with `dotModule` and `asName`; "_tools.py" appends the other manufactured parameters, such as `is_lazy`.
 list_argMake_Import: list[ast.arg] = [Make.arg('dotModule', annotation=Make.Name('identifierDotAttribute'))
 		, Make.arg('asName', annotation=Make.BitOr().join([Make.Name('str'), Make.Constant(None)]))]
 keywordMake_Import_names: ast.keyword = Make.keyword('names', Make.List([Make.Call(Make.Attribute(Make.Name('Make'), 'alias')
 	, listParameters=[Make.Name('dotModule'), Make.Name('asName')])]))
 
-ClassDefIdentifier: str = 'keyword'  # `ClassDefIdentifier` and not `FunctionDefIdentifier` to be consistent with `makeToolMake` in "factory.py".
+ClassDefIdentifier: str = 'keyword'  # `ClassDefIdentifier` and not `FunctionDefIdentifier` to be consistent with `makeToolMake` in "_tools.py".
 listOverloads_keyword: list[ast.stmt] = [
 	Make.FunctionDef(ClassDefIdentifier
 		, Make.arguments(list_arg=[Make.arg('Buffalo_buffalo_Buffalo_buffalo_buffalo_buffalo_Buffalo_buffalo'

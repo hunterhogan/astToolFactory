@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 from astToolFactory import settingsManufacturing
-from astToolFactory.documentation import (
-	dictionary_astClasses, diminutive2etymology, docstrings, map2PythonDelimiters, map2PythonKeywords, map2PythonOperators)
+from astToolFactory.documentation import docstrings
+from astToolFactory.documentation._lookups import (
+	diminutive2etymology, dictionary_astClasses, lookupPythonDelimiters, lookupPythonKeywords, lookupPythonOperators)
 from astToolkit import Make
 from textwrap import fill
 from typing import TYPE_CHECKING
@@ -95,9 +96,9 @@ def makeDocstringBe(ClassDefIdentifier: str, boxOfAttributes: Sequence[str]) -> 
     ImaDocstring += f" `class` {' | '.join(matchesClasses)}.\n"
 
     indexConjunction: int = (
-        bool(associatedDelimiters := map2PythonDelimiters.get(ClassDefIdentifier, None))
-        + bool(associatedKeywords := map2PythonKeywords.get(ClassDefIdentifier, None))
-        + bool(associatedOperators := map2PythonOperators.get(ClassDefIdentifier, None))
+        bool(associatedDelimiters := lookupPythonDelimiters.get(ClassDefIdentifier, None))
+        + bool(associatedKeywords := lookupPythonKeywords.get(ClassDefIdentifier, None))
+        + bool(associatedOperators := lookupPythonOperators.get(ClassDefIdentifier, None))
     )
 
     two = 2

@@ -22,7 +22,7 @@ from astToolFactory._theSSOT import (
 	settingsPackage as settingsPackage)
 
 # isort: split
-from astToolFactory._snippets import (
+from astToolFactory._prefabricated import (
 	astASTastAttribute as astASTastAttribute, astAttribute_builtins_str as astAttribute_builtins_str,
 	astName_classmethod as astName_classmethod, astName_overload as astName_overload, astName_staticmethod as astName_staticmethod,
 	astName_typing_TypeAlias as astName_typing_TypeAlias, astName_typing_TypeVar as astName_typing_TypeVar,

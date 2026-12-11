@@ -1,0 +1,7 @@
+from __future__ import annotations
+
+from astToolFactory.documentation._lookups.astClasses import dictionary_astClasses as dictionary_astClasses
+from astToolFactory.documentation._lookups.delimiters import lookupPythonDelimiters as lookupPythonDelimiters
+from astToolFactory.documentation._lookups.etymology import diminutive2etymology as diminutive2etymology
+from astToolFactory.documentation._lookups.keywords import lookupPythonKeywords as lookupPythonKeywords
+from astToolFactory.documentation._lookups.operators import lookupPythonOperators as lookupPythonOperators

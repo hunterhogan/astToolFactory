@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 from astToolFactory import settingsManufacturing
-from astToolFactory.documentation import (
-	aDocument, diminutive2etymology, Docstring, docstrings, make1docstring, map2PythonDelimiters, map2PythonKeywords, map2PythonOperators)
+from astToolFactory.documentation import docstrings
+from astToolFactory.documentation._beDRY import make1docstring
+from astToolFactory.documentation._dataBaskets import aDocument, Docstring
+from astToolFactory.documentation._lookups import (
+	diminutive2etymology, lookupPythonDelimiters, lookupPythonKeywords, lookupPythonOperators)
 from astToolkit import Make
 import ast
 
@@ -182,7 +185,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.AugAssign"
     , aDocument(f"Make an `ast.AugAssign` ({diminutive2etymology['AugAssign']}) for augmented assignment.")
     , aDocument(f"An `ast.AugAssign` ({diminutive2etymology['AugAssign']}) represents an operation such as "
         "`total += item`. Python evaluates the target once and assigns the operation's result back to it. "
-        f"Augmented assignment delimiters include `{map2PythonDelimiters['AugAssign'].replace(', ', '`, `')}`.")
+        f"Augmented assignment delimiters include `{lookupPythonDelimiters['AugAssign'].replace(', ', '`, `')}`.")
     , Parameters={"target": aDocument("One `ast.Name`, `ast.Attribute`, or `ast.Subscript` in `Make.Store()` context.", "ast.Name | ast.Attribute | ast.Subscript")
         , "op": aDocument(f"({diminutive2etymology['op']}) Binary operator for the augmented assignment. For example, "
             "`Make.Add()` represents the operation in `+=`.", "ast.operator")
@@ -422,7 +425,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.DictComp"
 listDocstring.append(Docstring(f"{identifierToolClass}.Eq"
     , aDocument(f"Make an `ast.Eq` ({diminutive2etymology['Eq']}) comparison operator.")
     , aDocument(f"Use `ast.Eq` ({diminutive2etymology['Eq']}) in the `ops` ({diminutive2etymology['ops']}) of "
-        f"`Make.Compare` to represent `{map2PythonOperators['Eq']}`.")
+        f"`Make.Compare` to represent `{lookupPythonOperators['Eq']}`.")
     , Returns={"equalityOperator": aDocument(f"The operator to put in `ast.Compare.ops` ({diminutive2etymology['ops']}).", "ast.Eq")}
 ))
 
@@ -585,14 +588,14 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Global"
 listDocstring.append(Docstring(f"{identifierToolClass}.Gt"
     , aDocument(f"Make an `ast.Gt` ({diminutive2etymology['Gt']}) comparison operator.")
     , aDocument(f"Use `ast.Gt` ({diminutive2etymology['Gt']}) in the `ops` ({diminutive2etymology['ops']}) of "
-        f"`Make.Compare` to represent `{map2PythonOperators['Gt']}`.")
+        f"`Make.Compare` to represent `{lookupPythonOperators['Gt']}`.")
     , Returns={"greaterThanOperator": aDocument(f"The operator to put in `ast.Compare.ops` ({diminutive2etymology['ops']}).", "ast.Gt")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.GtE"
     , aDocument(f"Make an `ast.GtE` ({diminutive2etymology['GtE']}) comparison operator.")
     , aDocument(f"Use `ast.GtE` ({diminutive2etymology['GtE']}) in the `ops` ({diminutive2etymology['ops']}) of "
-        f"`Make.Compare` to represent `{map2PythonOperators['GtE']}`.")
+        f"`Make.Compare` to represent `{lookupPythonOperators['GtE']}`.")
     , Returns={"greaterThanOrEqualOperator": aDocument(f"The operator to put in `ast.Compare.ops` ({diminutive2etymology['ops']}).", "ast.GtE")}
 ))
 
@@ -729,7 +732,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.ImportFrom"
 listDocstring.append(Docstring(f"{identifierToolClass}.In"
     , aDocument("Make an `ast.In` comparison operator.")
     , aDocument(f"Use `ast.In` in the `ops` ({diminutive2etymology['ops']}) of `Make.Compare` to represent "
-        f"{map2PythonKeywords['In']}. Python tests the left operand for membership in the right operand.")
+        f"{lookupPythonKeywords['In']}. Python tests the left operand for membership in the right operand.")
     , Returns={"membershipOperator": aDocument(f"The operator to put in `ast.Compare.ops` ({diminutive2etymology['ops']}).", "ast.In")}
 ))
 
@@ -772,7 +775,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Invert"
 
 listDocstring.append(Docstring(f"{identifierToolClass}.Is"
     , aDocument("'Is', meaning 'Is identical to', is the `object` representation of Python keyword '`is`'.", AIgenerated=False)
-    , aDocument(f"`ast.Is` is a subclass of `ast.cmpop` ({diminutive2etymology['cmpop']}). Use it in the `ops` ({diminutive2etymology['ops']}) of `Make.Compare` to represent {map2PythonKeywords['Is']}. Both operands must refer to the same object for the comparison to be true.\n"
+    , aDocument(f"`ast.Is` is a subclass of `ast.cmpop` ({diminutive2etymology['cmpop']}). Use it in the `ops` ({diminutive2etymology['ops']}) of `Make.Compare` to represent {lookupPythonKeywords['Is']}. Both operands must refer to the same object for the comparison to be true.\n"
         "\n"
         "What's the difference between equality and identity? The work of Jane Austen 'is Equal to' the work of Franz Kafka. The work of Mark Twain 'is Equal to' the work of Samuel Clemens. And Mark Twain 'Is identical to' Samuel Clemens because they are the same person.", AIgenerated=False)
     , Returns={"identityOperator": aDocument("The `is` operator for use in `ast.Compare`.", "ast.Is", AIgenerated=False)}
@@ -789,7 +792,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Is"
 listDocstring.append(Docstring(f"{identifierToolClass}.IsNot"
     , aDocument("Make an `ast.IsNot` operator for `is not`.")
     , aDocument(f"Use `ast.IsNot` in the `ops` ({diminutive2etymology['ops']}) of `Make.Compare` to represent "
-        f"{map2PythonKeywords['IsNot']}. Python evaluates `a is not b` as true when the operands refer to "
+        f"{lookupPythonKeywords['IsNot']}. Python evaluates `a is not b` as true when the operands refer to "
         "different objects. For example, `chicken is not None` checks whether `chicken` refers to an object "
         "other than the `None` singleton.")
     , Returns={"identityNegationOperator": aDocument("The identity comparison operator for use in `ast.Compare`.", "ast.IsNot")}
@@ -881,14 +884,14 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Load"
 listDocstring.append(Docstring(f"{identifierToolClass}.Lt"
     , aDocument(f"Make an `ast.Lt` ({diminutive2etymology['Lt']}) comparison operator.")
     , aDocument(f"Use `ast.Lt` ({diminutive2etymology['Lt']}) in the `ops` ({diminutive2etymology['ops']}) of "
-        f"`Make.Compare` to represent `{map2PythonOperators['Lt']}`.")
+        f"`Make.Compare` to represent `{lookupPythonOperators['Lt']}`.")
     , Returns={"lessThanOperator": aDocument(f"The operator to put in `ast.Compare.ops` ({diminutive2etymology['ops']}).", "ast.Lt")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.LtE"
     , aDocument(f"Make an `ast.LtE` ({diminutive2etymology['LtE']}) comparison operator.")
     , aDocument(f"Use `ast.LtE` ({diminutive2etymology['LtE']}) in the `ops` ({diminutive2etymology['ops']}) of "
-        f"`Make.Compare` to represent `{map2PythonOperators['LtE']}`.")
+        f"`Make.Compare` to represent `{lookupPythonOperators['LtE']}`.")
     , Returns={"lessThanOrEqualOperator": aDocument(f"The operator to put in `ast.Compare.ops` ({diminutive2etymology['ops']}).", "ast.LtE")}
 ))
 
@@ -1085,14 +1088,14 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Not"
 listDocstring.append(Docstring(f"{identifierToolClass}.NotEq"
     , aDocument(f"Make an `ast.NotEq` ({diminutive2etymology['NotEq']}) comparison operator.")
     , aDocument(f"Use `ast.NotEq` ({diminutive2etymology['NotEq']}) in the `ops` ({diminutive2etymology['ops']}) of "
-        f"`Make.Compare` to represent `{map2PythonOperators['NotEq']}`.")
+        f"`Make.Compare` to represent `{lookupPythonOperators['NotEq']}`.")
     , Returns={"inequalityOperator": aDocument(f"The operator to put in `ast.Compare.ops` ({diminutive2etymology['ops']}).", "ast.NotEq")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.NotIn"
     , aDocument(f"Make an `ast.NotIn` ({diminutive2etymology['NotIn']}) operator.")
     , aDocument(f"Use `ast.NotIn` ({diminutive2etymology['NotIn']}) in the `ops` ({diminutive2etymology['ops']}) of "
-        f"`Make.Compare` to represent {map2PythonKeywords['NotIn']}. Python tests the left operand for "
+        f"`Make.Compare` to represent {lookupPythonKeywords['NotIn']}. Python tests the left operand for "
         "membership in the right operand.")
     , Returns={"negativeMembershipOperator": aDocument(f"The operator to put in `ast.Compare.ops` ({diminutive2etymology['ops']}).", "ast.NotIn")}
 ))
@@ -1470,7 +1473,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.YieldFrom"
 for subclass in ast.boolop.__subclasses__():
     identifierClass = subclass.__name__
     listDocstring.append(Docstring(f"{identifierToolClass}.{identifierClass}"
-        , aDocument(f"Make an `ast.{identifierClass}` operator for {map2PythonKeywords[identifierClass]}.", AIgenerated=False)
+        , aDocument(f"Make an `ast.{identifierClass}` operator for {lookupPythonKeywords[identifierClass]}.", AIgenerated=False)
         , aDocument(f"This subclass of `ast.{identifierClass}` adds `join()`, which combines expressions into one "
             f"`ast.BoolOp` ({diminutive2etymology['BoolOp']}).", AIgenerated=False)))
 
@@ -1481,7 +1484,7 @@ for subclass in ast.operator.__subclasses__():
     if etymology is not None:
         nameOperator += f' ({etymology})'
     listDocstring.append(Docstring(f"{identifierToolClass}.{identifierClass}"
-        , aDocument(f"Make an {nameOperator} operator for `{map2PythonOperators[identifierClass]}`.", AIgenerated=False)
+        , aDocument(f"Make an {nameOperator} operator for `{lookupPythonOperators[identifierClass]}`.", AIgenerated=False)
         , aDocument(f"This subclass of {nameOperator} adds `join()`, which combines expressions into nested "
             f"`ast.BinOp` ({diminutive2etymology['BinOp']}) operations.", AIgenerated=False)))
 
