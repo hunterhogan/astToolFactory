@@ -1,3 +1,4 @@
+"""Make the modules."""
 from __future__ import annotations
 
 from astToolFactory import settingsManufacturing
