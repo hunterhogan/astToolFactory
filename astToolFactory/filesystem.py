@@ -16,15 +16,15 @@ if TYPE_CHECKING:
 	from pathlib import Path
 
 def readDataframe(pathFilename: Path) -> polars.DataFrame:
-	with pathFilename.open('rb') as file:
+	with pathFilename.open('rb') as streamReadBinary:
 		columns: dict[str, list[object]]
 		schema: polars.Schema
-		columns, schema = pickle.load(file)  # ruff: ignore[suspicious-pickle-usage]
+		columns, schema = pickle.load(streamReadBinary)  # ruff: ignore[suspicious-pickle-usage]
 	return polars.DataFrame(columns, schema=schema)
 
 def writeDataframe(dataframe: polars.DataFrame, pathFilename: Path) -> None:
-	with pathFilename.open('wb') as file:
-		pickle.dump((dataframe.to_dict(as_series=False), dataframe.schema), file)
+	with pathFilename.open('wb') as streamWriteBinary:
+		pickle.dump((dataframe.to_dict(as_series=False), dataframe.schema), streamWriteBinary)
 
 def gatherObjects(values: polars.Series, indices: polars.Series) -> polars.Series:
 	return polars.Series(values.name, map(polars.Series.to_list, map(values.gather, indices)), dtype=polars.Object)
@@ -65,7 +65,7 @@ def writeModule(astModule: ast.Module, identifierModule: str) -> None:
 	astModule = ast.parse(ast.unparse(astModule), type_comments=True)
 	pythonSource: str = ast.unparse(NodeChanger(Be.Expr, _indentDocstring).visit(astModule))
 	if "Grab" in identifierModule:
-		pythonSource = "#ruff: file-ignore[get-attr-with-constant, set-attr-with-constant]\n" + pythonSource
+		pythonSource = "#ruff: file-ignore[getattr-with-constant, setattr-with-constant]\n" + pythonSource
 
 	if "Make" in identifierModule:
 
@@ -85,7 +85,7 @@ def writeModule(astModule: ast.Module, identifierModule: str) -> None:
 		astModule.type_ignores.extend(listTypeIgnore)
 		ast.fix_missing_locations(astModule)
 		pythonSource = ast.unparse(astModule)
-		pythonSource = "#ruff: file-ignore[builtin-argument-shadowing]\n" + pythonSource
+		pythonSource = "#ruff: file-ignore[builtin-parameter-shadowing]\n" + pythonSource
 		pythonSource = regex.sub(r"(?m)^([ ]+def (?:keyword|MatchClass)\(.*) # type: ignore(?=\[)"
 			, r"\1 # pyright: ignore", pythonSource)
 		pythonSource = regex.sub(r"(?m)^( +)(def MatchSingleton\(.*) # type: ignoreFBT001$"
