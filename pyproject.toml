@@ -237,7 +237,7 @@ skip-magic-trailing-comma = true
 # === OK_EDIT: path-sync hunterhogan ===
 
 [tool.setuptools]
-package-data = { "*" = ["py.typed"] }
+package-data = { "*" = ["py.typed"], "astToolFactory.datacenter" = ["_dataframeAST.parquet", "probeInterpreter.csv"] }
 packages = { find = { include = ["astToolFactory*"], namespaces = false } }
 
 # === DO_NOT_EDIT: path-sync hunterhogan ===
@@ -271,3 +271,6 @@ truthiness-test-of-none-union = "warn"  # Might annoy you: flags `if value:` on 
 filenameCitationDOTcff = "CITATION.cff"
 pathFilenameCitationSSOT = "citations/CITATION.cff"
 addPyPIrelease = false
+
+[tool.wheelTest]
+filesExcluded = ["astToolFactory/datacenter/dataframeViewer.ipynb", "astToolFactory/datacenter/probeInterpreter.cmd"]
