@@ -17,15 +17,14 @@ from __future__ import annotations
 
 from astToolFactory import settingsManufacturing
 from astToolFactory.documentation import indentDocstring
-from astToolkit import Be, Grab, IfThis, Make, NodeChanger, NodeTourist, Then
-from hunterMakesPy import raiseIfNone
-from hunterMakesPy.kitFilesystem import settings_isortDEFAULT, writePython
+from astToolkit import Be, Grab, NodeChanger
+from astToolkit.filesystem import write_astModule
+from hunterMakesPy.kitFilesystem import writeStringToHere
 from polars import selectors
 from typing import TYPE_CHECKING
 import ast
 import pickle
 import polars
-import re as regex
 
 if TYPE_CHECKING:
 	from pathlib import Path
@@ -77,34 +76,21 @@ def writeModule(astModule: ast.Module, identifierModule: str) -> None:
 		The filename stem. The writer appends `settingsManufacturing.fileExtension` and writes
 		the file in `settingsManufacturing.pathPackage`.
 
-	Type Ignore Comments
+	Suppression Comments
 	--------------------
-	CPython's `ast.unparse` emits a directive from `ast.Module.type_ignores` only when its `lineno`
-	matches the `lineno` of a supported statement. See `Make.TypeIgnore` for the supported
-	statements. Reparsing assigns each statement the `lineno` of its line in the intermediate
-	source. Indenting docstrings preserves those AST line numbers.
-
-	When `identifierModule` contains `Make`, the writer converts `# type: ignore[...]` comments
-	on indented function definitions to `# pyright: ignore[...]` comments.
+	`ast.unparse` omits comments, so the writer puts each suppression at the top of the file, where it applies
+	to the whole module.
 	"""
+	comments: str = ''
 	ast.fix_missing_locations(astModule)
 	astModule: ast.Module = ast.parse(ast.unparse(astModule), type_comments=True)
 	NodeChanger(Be.Expr.valueIs(Be.Constant), Grab.valueAttribute(indentDocstring)).visit(astModule)
-	if "Make" in identifierModule:
-		astModule.type_ignores.extend([
-			Make.TypeIgnore(raiseIfNone(NodeTourist(IfThis.isFunctionDefIdentifier('keyword'), Then.extractIt).captureLastMatch(astModule)).lineno
-				, '[reportInconsistentOverload]')
-			, Make.TypeIgnore(raiseIfNone(NodeTourist(IfThis.isFunctionDefIdentifier('MatchClass'), Then.extractIt).captureLastMatch(astModule)).lineno
-				, '[reportSelfClsParameterName]')
-		])
-	pythonSource: str = ast.unparse(astModule)
+	pathFilename: Path = write_astModule(astModule, settingsManufacturing.pathPackage / (identifierModule + settingsManufacturing.fileExtension))
 
 	if "Grab" in identifierModule:
-		pythonSource = "#ruff: file-ignore[getattr-with-constant, setattr-with-constant]\n" + pythonSource
+		comments = "#ruff: file-ignore[getattr-with-constant, setattr-with-constant]\n"
 	if "Make" in identifierModule:
-		pythonSource = regex.sub(r"(?m)^( +def .*) # type: ignore(?=\[)", r"\1 # pyright: ignore", pythonSource)
-		pythonSource = regex.sub(r"(?m)^( +)(def MatchSingleton\()", r"\1# ruff: ignore[boolean-type-hint-positional-argument]\n\1\2", pythonSource)
-		pythonSource = "#ruff: file-ignore[builtin-parameter-shadowing]\n" + pythonSource
+		comments = ("#ruff: file-ignore[boolean-type-hint-positional-argument, builtin-parameter-shadowing]\n"
+			"# pyright: reportInconsistentOverload=false, reportSelfClsParameterName=false\n")
 
-	writePython(pythonSource, settingsManufacturing.pathPackage / (identifierModule + settingsManufacturing.fileExtension)
-		, settings={'isort': {**settings_isortDEFAULT, 'indent': '    '}})
+	writeStringToHere(comments + pathFilename.read_text(encoding='utf-8'), pathFilename)

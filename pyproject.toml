@@ -21,8 +21,9 @@ classifiers = [
 urls = { Donate = "https://www.patreon.com/integrated", Homepage = "https://github.com/hunterhogan/astToolFactory", Repository = "https://github.com/hunterhogan/astToolFactory.git" }
 dependencies = [
   "PyGithub",
-  "astToolkit==0.14.5",
-  "hunterMakesPy>=0.11.1",
+  "Z0Z_tools>=4.1.2",
+  "astToolkit==0.16.0",
+  "hunterMakesPy>=0.12.0",
   "ipykernel",
   "polars>=2.0.0",
   "polars-mcp",

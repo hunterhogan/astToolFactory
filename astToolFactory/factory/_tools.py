@@ -4,15 +4,18 @@ from __future__ import annotations
 from astToolFactory import (
 	astASTastAttribute, astAttribute_builtins_str, astName_overload, astName_staticmethod, GuardIfThen, keywordKeywordArguments4Call,
 	settingsManufacturing)
-from astToolFactory.datacenter import getElementsBe, getElementsDOT, getElementsGrab, getElementsMake, getFieldTypesGrab
+from astToolFactory.datacenter import (
+	getElementsBe, getElementsDOT, getElementsGrab, getElementsMake, getElementsTypeAlias, getFieldTypesGrab)
 from astToolFactory.documentation import docstrings, docstringWarning, makeDocstringBe, makeDocstringGrab
 from astToolFactory.factory._prefabricated import (
 	FunctionDef_boolopJoinMethod, FunctionDef_join_boolop, FunctionDef_join_operator, FunctionDef_operatorJoinMethod, FunctionDefBe_at,
 	FunctionDefGrab_andDoAllOf, FunctionDefGrab_index, ignoreAbstractClassWarning, keywordMake_Import_names, list_argMake_Import,
-	listOverloads_keyword)
+	listOverloads_keyword, typeVariables)
 from astToolFactory.filesystem import writeModule
 from astToolkit import IfThis, Make, NodeChanger, Then
 from astToolkit.ohWow import unjoinBinOP
+from humpy_cytoolz import compose
+from operator import itemgetter
 from typing import TYPE_CHECKING
 import ast
 
@@ -31,6 +34,17 @@ writeClass
 What if getElements* always returned the same dataclass with the same attributes, but not all attributes were populated?
 Then, I could pass the dataclass around more easily.
 """
+
+def _makeImportTypes(**keywordArguments: Any) -> ast.ImportFrom:
+	"""Import each identifier that the types module defines in every supported Python version.
+
+	(AI generated docstring)
+
+	The writer removes the imports that the generated module does not use.
+	"""
+	boxOfIdentifiers: dict[str, None] = dict.fromkeys(('ast_ConstantValue', *typeVariables, *map(itemgetter(0)
+		, filter(compose(settingsManufacturing.pythonMinimumVersionMinor.__ge__, itemgetter(3)), getElementsTypeAlias(**keywordArguments)))))
+	return Make.ImportFrom(f"{settingsManufacturing.identifierPackage}.{settingsManufacturing.identifiers['types']}", list(map(Make.alias, boxOfIdentifiers)))
 
 def _makeNestedGuardVersions(ast_stmt: ast.stmt, guardVersion: int, versionMinorMinimum: int, dictionaryGuardVersion: dict[int, GuardIfThen]) -> list[ast.stmt]:
 	"""Construct version guard."""
@@ -130,7 +144,7 @@ def makeToolDOT(identifierToolClass: str, **keywordArguments: Any) -> None:
 	list4ClassDefBody: list[ast.stmt] = [docstrings[settingsManufacturing.identifiers[identifierToolClass]][settingsManufacturing.identifiers[identifierToolClass]]]
 	dictionaryGuardVersion: dict[int, GuardIfThen] = {}
 	list4TypeCheckingBody: list[ast.stmt] = [
-		Make.ImportFrom(f"{settingsManufacturing.identifierPackage}.{settingsManufacturing.identifiers['types']}", [Make.alias('*')]),
+		_makeImportTypes(**keywordArguments),
 		Make.ImportFrom('collections.abc', [Make.alias('Sequence')]),
 		Make.Import('ast'),
 		Make.Import('builtins'),  # https://github.com/python/cpython/issues/143661
@@ -214,7 +228,7 @@ def makeToolGrab(identifierToolClass: str, **keywordArguments: Any) -> None:
 		]
 	dictionaryGuardVersion: dict[int, GuardIfThen] = {}
 	list4TypeCheckingBody: list[ast.stmt] = [
-		Make.ImportFrom(f"{settingsManufacturing.identifierPackage}.{settingsManufacturing.identifiers['types']}", [Make.alias('*')]),
+		_makeImportTypes(**keywordArguments),
 		Make.ImportFrom('collections.abc', [Make.alias('Callable'), Make.alias('Sequence')]),
 		Make.ImportFrom('typing', [Make.alias('Any')]),
 		Make.Import('ast'),

@@ -15,10 +15,14 @@ docstrings: dict[str, dict[str, ast.Expr]] = defaultdict(lambda: defaultdict(lam
 
 docstringWarning: ast.Expr = Make.Expr(Make.Constant("""Automatically generated file, so changes may be overwritten."""))
 
+def _indentationTabs(line: str) -> str:
+	lineText: str = line.lstrip(' ')
+	return '\t' * ((len(line) - len(lineText)) // len(settingsManufacturing.docstringIndent)) + lineText
+
 def indentDocstring(astConstant: ast.Constant) -> ast.Constant:
 	if isinstance(astConstant.value, str) and '\n' in (docstring := cleandoc(astConstant.value)):
 		indentation: str = ' ' * astConstant.col_offset
-		astConstant.value = textwrap.indent(docstring, indentation).lstrip() + '\n' + indentation
+		astConstant.value = '\n'.join(map(_indentationTabs, (textwrap.indent(docstring, indentation).lstrip() + '\n' + indentation).split('\n')))
 	return astConstant
 
 def make1docstring(data: Docstring, ImaIndent: str = settingsManufacturing.docstringIndent, lineWidth: int = settingsManufacturing.docstringWidth) -> str:
