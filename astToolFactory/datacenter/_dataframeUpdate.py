@@ -26,8 +26,7 @@ from ast import (
 from astToolFactory import column__value, noMinimum, settingsManufacturing, settingsPackage
 from astToolFactory.cpython import read_asdl
 from astToolFactory.datacenter._dataframeUpdateAnnex import (
-	_columns, attributeRename__, attributeType__ClassDefIdentifier_attribute, defaultValue__,
-	dictionary_defaultValue_ast_arg_Call_keyword_orElse, move2keywordArguments__)
+	_columns, attributeRename__, attributeType__ClassDefIdentifier_attribute, defaultValue__, move2keywordArguments__, orElse__)
 from astToolFactory.datacenter._dataStructures import gatherObjects
 from astToolFactory.filesystem import writeDataframe
 from astToolkit import (
@@ -38,14 +37,14 @@ from astToolkit.ohWow import pythonCode2ast_expr
 from functools import cache
 from hunterMakesPy import raiseIfNone
 from itertools import repeat
-from typing import cast, TYPE_CHECKING, TypeIs
+from typing import TYPE_CHECKING, TypeIs
 import ast
 import builtins
 import polars
 import typeshed_client
 
 if TYPE_CHECKING:
-	from astToolFactory import Column__attribute, Column__ClassDefIdentifier_attribute, SelectorSpecification
+	from astToolFactory import SelectorSpecification
 	from collections.abc import Mapping
 	from pathlib import Path
 	from polars.datatypes import DataTypeClass
@@ -113,36 +112,6 @@ def _make_astAttribute(ClassDefIdentifier: str) -> ast.expr:
 
 	"""
 	return Make.Attribute(Make.Name('ast'), ClassDefIdentifier)
-
-def _make_keywordOrList(attributePROXY: dict[str, str | bool | ast.expr]) -> ast.keyword:
-	"""Construct an `ast.keyword` for an argument with a default fallback.
-
-	(AI generated docstring)
-
-	Helper function for `_fixMutable_defaultValue`. It creates a keyword
-	argument node where the value is conditionally handled:
-	- If `list2Sequence` is `True`, it wraps the value in a `list()` call when the value is
-		not the sentinel.
-	- It uses an `orElse` expression (sentinel pattern) to handle defaults.
-
-	Parameters
-	----------
-	attributePROXY : dict[str, str | bool | ast.expr]
-		A dictionary containing details about the attribute ('attributeRename',
-		'list2Sequence', 'orElse', 'attribute').
-
-	Returns
-	-------
-	node : ast.keyword
-		The constructed keyword argument AST node.
-
-	"""
-	keywordValue: ast.expr = Make.Name(cast('str', attributePROXY['attributeRename']))
-	if attributePROXY['list2Sequence'] is True:
-		keywordValue = Make.IfExp(test=keywordValue, body=Make.Call(Make.Name('list'), [keywordValue]), orElse=cast('ast.expr', attributePROXY['orElse']))
-	else:
-		keywordValue = Make.Or.join([keywordValue, cast('ast.expr', attributePROXY['orElse'])])
-	return Make.keyword(cast('str', attributePROXY['attribute']), keywordValue)
 
 def _makeAnnotation(astAnnAssign: ast.AnnAssign) -> dict[str, str]:
 	return {
@@ -253,65 +222,6 @@ def _getDataFromPythonFiles(dataframe: polars.DataFrame) -> polars.DataFrame:
 		.drop('typeEndPosition', 'attributeType_Attributes')
 		.collect())
 
-def _fixMutable_defaultValue(dataframe: polars.DataFrame) -> polars.DataFrame:
-	"""Implement the sentinel pattern for mutable default values.
-
-	(AI generated docstring)
-
-	Python forbids mutable default arguments. This function identifies attributes
-	that require mutable defaults (like lists) and transforms them to use the
-	`None` sentinel pattern.
-
-	For matching attributes:
-	1. Sets the signature default to `None`.
-	2. Updates the type annotation to allow `None` (e.g., `list[X] | None`).
-	3. Updates the `ast_arg` node to reflect these changes.
-	4. Updates `Call_keyword` to use logic that swaps `None` for the mutable factory.
-
-	It uses `dictionary_defaultValue_ast_arg_Call_keyword_orElse` to look up
-	the appropriate factory expression (e.g., `[]`, `ast.Load()`).
-
-	Parameters
-	----------
-	dataframe : polars.DataFrame
-		The dataframe to transform.
-
-	Returns
-	-------
-	dataframe : polars.DataFrame
-		The dataframe with updated defaults and arguments for mutable types.
-
-	"""
-	dictionary: dict[Column__attribute | Column__ClassDefIdentifier_attribute, column__value] = dict(zip(
-		dictionary_defaultValue_ast_arg_Call_keyword_orElse,
-		map(column__value, repeat('orElse'), dictionary_defaultValue_ast_arg_Call_keyword_orElse.values()),
-		strict=True,
-	))
-	dataframe = dictionaryToUpdateDataframe(dictionary,
-		dataframe.lazy().with_columns(polars.lit(None, dtype=polars.Object).alias('orElse')).collect())
-	dataframeMutable: polars.DataFrame = (dataframe.lazy().with_row_index('rowIndex')
-		.filter(polars.col('orElse').is_not_null())
-		.with_columns((polars.when(polars.col('list2Sequence'))
-			.then(polars.col('attributeType').str.replace_all('list', 'Sequence', literal=True))
-			.otherwise(polars.col('attributeType')) + ' | None').alias('attributeType')).collect())
-	dataframeMutable = dataframeMutable.lazy().with_columns(polars.Series('type_ast_expr',
-		map(pythonCode2ast_expr, dataframeMutable['attributeType']), dtype=polars.Object)).collect()
-	dataframeMutable = dataframeMutable.lazy().with_columns(
-		polars.Series('ast_argMutable', map(Make.arg, dataframeMutable['attributeRename'], dataframeMutable['type_ast_expr'], strict=True), dtype=polars.Object),
-		polars.Series('Call_keywordMutable', map(_make_keywordOrList, dataframeMutable.to_dicts()), dtype=polars.Object),
-	).collect()
-	return (dataframe.lazy().with_row_index('rowIndex')
-		.join(dataframeMutable.lazy().select('rowIndex', 'ast_argMutable', 'Call_keywordMutable'),
-			on='rowIndex', how='left', maintain_order='left')
-		.with_columns(
-			polars.when(polars.col('orElse').is_not_null()).then(polars.lit(Make.Constant(None), allow_object=True))
-				.otherwise(polars.col('defaultValue')).alias('defaultValue'),
-			polars.when(polars.col('orElse').is_not_null()).then(polars.col('ast_argMutable'))
-				.otherwise(polars.col('ast_arg')).alias('ast_arg'),
-			polars.when(polars.col('orElse').is_not_null()).then(polars.col('Call_keywordMutable'))
-				.otherwise(polars.col('Call_keyword')).alias('Call_keyword'),
-		).drop('rowIndex', 'orElse', 'ast_argMutable', 'Call_keywordMutable').collect())
-
 def _makeColumn_ast_arg(dataframe: polars.DataFrame) -> polars.DataFrame:
 	"""Generate `ast.arg` nodes for function signatures using prepared types.
 
@@ -325,6 +235,9 @@ def _makeColumn_ast_arg(dataframe: polars.DataFrame) -> polars.DataFrame:
 	(created by `_makeColumn_type_ast_expr`) for the type annotation. This separation
 	ensures that complex type logic (like covariance and special string handling)
 	is resolved before this function simply assembles the components.
+
+	If an attribute has an `orElse` expression, its default value is `None`, so the
+	annotation also accepts `None`, as in `Sequence[ast.stmt] | None`.
 
 	If an attribute is marked `move2keywordArguments` (e.g., it belongs in a
 	`TypedDict` or is `Unpack`ed), no individual `ast.arg` is created.
@@ -347,11 +260,17 @@ def _makeColumn_ast_arg(dataframe: polars.DataFrame) -> polars.DataFrame:
 		the `type_ast_expr` used here.
 
 	"""
+	def make_ast_arg(attributeRename: str, type_ast_expr: ast.expr, orElse: ast.expr | None) -> ast.arg:
+		if orElse:
+			type_ast_expr = Make.BitOr.join([type_ast_expr, Make.Constant(None)])
+		return Make.arg(attributeRename, type_ast_expr)
+
 	dataframeArguments: polars.DataFrame = (dataframe.lazy().with_row_index('rowIndex')
 		.filter(polars.col('move2keywordArguments') == 'False')
-		.select('rowIndex', 'attributeRename', 'type_ast_expr').collect())
+		.select('rowIndex', 'attributeRename', 'type_ast_expr', 'orElse').collect())
 	dataframeArguments = dataframeArguments.lazy().with_columns(polars.Series('ast_arg',
-		map(Make.arg, dataframeArguments['attributeRename'], dataframeArguments['type_ast_expr'], strict=True), dtype=polars.Object)).collect()
+		map(make_ast_arg, dataframeArguments['attributeRename'], dataframeArguments['type_ast_expr'], dataframeArguments['orElse']
+			, strict=True), dtype=polars.Object)).collect()
 	return (dataframe.lazy().with_row_index('rowIndex').join(dataframeArguments.lazy().select('rowIndex', 'ast_arg'),
 		on='rowIndex', how='left', maintain_order='left').drop('rowIndex').collect())
 
@@ -469,7 +388,8 @@ def _makeColumnCall_keyword(dataframe: polars.DataFrame) -> polars.DataFrame:
 	This function constructs the keyword arguments used when instantiating
 	AST nodes. It handles normal fields and special cases like lists (which
 	may need to be explicitly cast to `list` if the input is a generic
-	Sequence).
+	Sequence). If an attribute has an `orElse` expression, the keyword value
+	replaces `None` with that expression.
 
 	Attributes marked with `move2keywordArguments` that are not 'Unpack'
 	are treated as keyword-only arguments using their default values.
@@ -477,7 +397,7 @@ def _makeColumnCall_keyword(dataframe: polars.DataFrame) -> polars.DataFrame:
 	Parameters
 	----------
 	dataframe : polars.DataFrame
-		The dataframe with `attributeRename`, `list2Sequence`, and `defaultValue`.
+		The dataframe with `attributeRename`, `list2Sequence`, `orElse`, and `defaultValue`.
 
 	Returns
 	-------
@@ -488,23 +408,27 @@ def _makeColumnCall_keyword(dataframe: polars.DataFrame) -> polars.DataFrame:
 	def make_ast_keywordWith_defaultValue(attribute: str, defaultValue: ast.expr) -> ast.keyword:
 		return Make.keyword(attribute, defaultValue)
 
-	def make_ast_keywordFrom_attributeRename(parameters: tuple[str, str, bool]) -> ast.keyword:
-		attribute, attributeRename, list2Sequence = parameters
+	def make_ast_keywordFrom_attributeRename(parameters: tuple[str, str, bool, ast.expr | None]) -> ast.keyword:
+		attribute, attributeRename, list2Sequence, orElse = parameters
 		keywordValue: ast.expr = Make.Name(attributeRename)
 		if list2Sequence:
 			keywordValue = Make.Call(Make.Name('list'), [keywordValue])
+			if orElse:
+				keywordValue = Make.IfExp(Make.Compare(Make.Name(attributeRename), [Make.IsNot()], [Make.Constant(None)]), keywordValue, orElse)
+		elif orElse:
+			keywordValue = Make.Or.join([keywordValue, orElse])
 		return Make.keyword(attribute, keywordValue)
 
 	dataframeKeywords: polars.DataFrame = (dataframe.lazy().with_row_index('rowIndex')
 		.filter(polars.col('attributeKind') == '_field', ~polars.col('move2keywordArguments').is_in(['No', 'Unpack']))
-		.select('rowIndex', 'attribute', 'attributeRename', 'list2Sequence', 'defaultValue', 'move2keywordArguments').collect())
+		.select('rowIndex', 'attribute', 'attributeRename', 'list2Sequence', 'orElse', 'defaultValue', 'move2keywordArguments').collect())
 	dataframeDefaults: polars.DataFrame = dataframeKeywords.lazy().filter(polars.col('move2keywordArguments') == 'True').collect()
 	dataframeNames: polars.DataFrame = dataframeKeywords.lazy().filter(polars.col('move2keywordArguments') != 'True').collect()
 	dataframeDefaults = dataframeDefaults.lazy().with_columns(polars.Series('Call_keyword_default',
 		map(make_ast_keywordWith_defaultValue, dataframeDefaults['attribute'], dataframeDefaults['defaultValue'], strict=True), dtype=polars.Object)).collect()
 	dataframeNames = dataframeNames.lazy().with_columns(polars.Series('Call_keyword_name',
 		map(make_ast_keywordFrom_attributeRename, zip(dataframeNames['attribute'], dataframeNames['attributeRename'],
-			dataframeNames['list2Sequence'], strict=True)), dtype=polars.Object)).collect()
+			dataframeNames['list2Sequence'], dataframeNames['orElse'], strict=True)), dtype=polars.Object)).collect()
 	return (dataframe.lazy().with_row_index('rowIndex')
 		.join(dataframeDefaults.lazy().select('rowIndex', 'Call_keyword_default'), on='rowIndex', how='left', maintain_order='left')
 		.join(dataframeNames.lazy().select('rowIndex', 'Call_keyword_name'), on='rowIndex', how='left', maintain_order='left')
@@ -819,11 +743,13 @@ def updateDataframe() -> None:
 	"""
 	dataframe: polars.DataFrame = _getDataFromPythonFiles(_getDataFromInterpreter())
 	dataframe = dataframe.lazy().with_columns(polars.col('attribute').alias('attributeRename'),
-		polars.lit('False').alias('move2keywordArguments'), polars.lit(None, dtype=polars.Object).alias('defaultValue')).collect()
+		polars.lit('False').alias('move2keywordArguments'), polars.lit(None, dtype=polars.Object).alias('defaultValue'),
+		polars.lit(None, dtype=polars.Object).alias('orElse')).collect()
 	dataframe = dictionaryToUpdateDataframe(attributeRename__, dataframe)
 	dataframe = dictionaryToUpdateDataframe(move2keywordArguments__, dataframe)
 	dataframe = dictionaryToUpdateDataframe(attributeType__ClassDefIdentifier_attribute, dataframe)
 	dataframe = dictionaryToUpdateDataframe(defaultValue__, dataframe)
+	dataframe = dictionaryToUpdateDataframe(orElse__, dataframe)
 	dataframe = _makeColumn_kwarg_annotationIdentifier(dataframe)
 	dataframe = dataframe.lazy().with_columns(polars.Series('classAs_astAttribute',
 		map(_make_astAttribute, dataframe['ClassDefIdentifier']), dtype=polars.Object)).collect()
@@ -848,7 +774,6 @@ def updateDataframe() -> None:
 	dataframe = _makeColumnsVersionMinimum(dataframe, ['ClassDefIdentifier', 'match_args'], 'versionMinorMinimum_match_args')
 	dataframe = _makeColumnsVersionMinimum(dataframe, ['ClassDefIdentifier'], 'versionMinorMinimumClass')
 	dataframe = _makeColumnCall_keyword(dataframe)
-	dataframe = _fixMutable_defaultValue(dataframe)
 	dataframe = dataframe.lazy().sort(polars.col('ClassDefIdentifier').str.to_lowercase(), 'versionMinorPythonInterpreter',
 		polars.col('attribute').str.to_lowercase(), descending=[False, True, False], maintain_order=True).collect()
 	# TODO Figure out overload for `Make`

@@ -75,12 +75,12 @@ Dictionaries in This Module
 	Overrides attribute types for specific class-attribute pairs.
 `defaultValue__`
 	Assigns default values (as `ast` nodes) to attributes.
-`dictionary_defaultValue_ast_arg_Call_keyword_orElse`
-	Maps attributes to their fallback expressions for keyword arguments.
 `kwarg_annotationIdentifier__`
 	Assigns the `TypedDict` identifier used for keyword arguments in generated signatures.
 `move2keywordArguments__`
 	Flags attributes that should become keyword-only arguments.
+`orElse__`
+	Assigns the expression that replaces `None` when the default value is mutable.
 
 See Also
 --------
@@ -94,10 +94,6 @@ from __future__ import annotations
 from astToolFactory import (
 	Column__attribute, Column__attributeKind, Column__attributeType_attribute, Column__ClassDefIdentifier_attribute, column__value)
 from astToolkit import Make
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-	import ast
 
 _columns: list[str] = [
 	# All persisted dataframe columns in their intended order, with one creator per
@@ -205,6 +201,61 @@ Applied via `dictionaryToUpdateDataframe`. See module docstring for the
 full system description.
 """
 
+orElse__: dict[Column__attribute | Column__ClassDefIdentifier_attribute, column__value] = {
+	Column__attribute('bases'): column__value('orElse', Make.List()),
+	Column__attribute('cases'): column__value('orElse', Make.List()),
+	Column__attribute('ctx'): column__value('orElse', Make.Call(Make.Attribute(Make.Name('ast'), 'Load'))),
+	Column__attribute('decorator_list'): column__value('orElse', Make.List()),
+	Column__attribute('defaults'): column__value('orElse', Make.List()),
+	Column__attribute('elts'): column__value('orElse', Make.List()),
+	Column__attribute('finalbody'): column__value('orElse', Make.List()),
+	Column__attribute('keywords'): column__value('orElse', Make.List()),
+	Column__attribute('kw_defaults'): column__value('orElse', Make.List()),
+	Column__attribute('kwd_attrs'): column__value('orElse', Make.List()),
+	Column__attribute('kwd_patterns'): column__value('orElse', Make.List()),
+	Column__attribute('kwonlyargs'): column__value('orElse', Make.List()),
+	Column__attribute('patterns'): column__value('orElse', Make.List()),
+	Column__attribute('posonlyargs'): column__value('orElse', Make.List()),
+	Column__attribute('type_ignores'): column__value('orElse', Make.List()),
+	Column__ClassDefIdentifier_attribute('arguments', 'args'): column__value('orElse', Make.List()),
+	Column__ClassDefIdentifier_attribute('AsyncFor', 'orelse'): column__value('orElse', Make.List()),
+	Column__ClassDefIdentifier_attribute('AsyncFunctionDef', 'args'): column__value('orElse', Make.Call(Make.Attribute(Make.Name('ast'), 'arguments'))),
+	Column__ClassDefIdentifier_attribute('AsyncFunctionDef', 'body'): column__value('orElse', Make.List()),
+	Column__ClassDefIdentifier_attribute('AsyncFunctionDef', 'type_params'): column__value('orElse', Make.List()),
+	Column__ClassDefIdentifier_attribute('Call', 'args'): column__value('orElse', Make.List()),
+	Column__ClassDefIdentifier_attribute('ClassDef', 'body'): column__value('orElse', Make.List()),
+	Column__ClassDefIdentifier_attribute('ClassDef', 'type_params'): column__value('orElse', Make.List()),
+	Column__ClassDefIdentifier_attribute('Dict', 'keys'): column__value('orElse', Make.List()),
+	Column__ClassDefIdentifier_attribute('Dict', 'values'): column__value('orElse', Make.List()),
+	Column__ClassDefIdentifier_attribute('ExceptHandler', 'body'): column__value('orElse', Make.List()),
+	Column__ClassDefIdentifier_attribute('For', 'orelse'): column__value('orElse', Make.List()),
+	Column__ClassDefIdentifier_attribute('FunctionDef', 'args'): column__value('orElse', Make.Call(Make.Attribute(Make.Name('ast'), 'arguments'))),
+	Column__ClassDefIdentifier_attribute('FunctionDef', 'body'): column__value('orElse', Make.List()),
+	Column__ClassDefIdentifier_attribute('FunctionDef', 'type_params'): column__value('orElse', Make.List()),
+	Column__ClassDefIdentifier_attribute('If', 'orelse'): column__value('orElse', Make.List()),
+	Column__ClassDefIdentifier_attribute('Import', 'names'): column__value('orElse', Make.List()),
+	Column__ClassDefIdentifier_attribute('match_case', 'body'): column__value('orElse', Make.List()),
+	Column__ClassDefIdentifier_attribute('MatchMapping', 'keys'): column__value('orElse', Make.List()),
+	Column__ClassDefIdentifier_attribute('Try', 'orelse'): column__value('orElse', Make.List()),
+	Column__ClassDefIdentifier_attribute('TryStar', 'orelse'): column__value('orElse', Make.List()),
+	Column__ClassDefIdentifier_attribute('While', 'orelse'): column__value('orElse', Make.List()),
+}
+"""Selector-to-assignment dictionary for the `orElse` column.
+
+Python shares one mutable default value among all calls, so the generated
+signature uses the default value `None`, and the generated body replaces `None`
+with the `orElse` expression. An attribute without an `orElse` value has an
+immutable default value or no default value.
+
+`orElse` affects three columns.
+- `defaultValue` is `None`: `defaultValue__` reuses these selectors.
+- `ast_arg` accepts `None`: `_makeColumn_ast_arg` adds `| None` to the annotation.
+- `Call_keyword` replaces `None`: `_makeColumnCall_keyword` adds the `orElse` expression.
+
+Applied via `dictionaryToUpdateDataframe`. See module docstring for the
+full system description.
+"""
+
 defaultValue__: dict[Column__attribute | Column__attributeType_attribute | Column__ClassDefIdentifier_attribute, column__value] = {
 	Column__attribute('asname'): column__value('defaultValue', Make.Constant(None)),
 	Column__attribute('bound'): column__value('defaultValue', Make.Constant(None)),
@@ -241,67 +292,17 @@ defaultValue__: dict[Column__attribute | Column__attributeType_attribute | Colum
 	Column__ClassDefIdentifier_attribute('MatchStar', 'name'): column__value('defaultValue', Make.Constant(None)),
 	Column__ClassDefIdentifier_attribute('Return', 'value'): column__value('defaultValue', Make.Constant(None)),
 	Column__ClassDefIdentifier_attribute('Yield', 'value'): column__value('defaultValue', Make.Constant(None)),
+	**dict.fromkeys(orElse__, column__value('defaultValue', Make.Constant(None))),
 }
 """Selector-to-assignment dictionary for the `defaultValue` column.
 
 Keys are selector specifications of varying specificity, by `attribute` alone, by
 (`attributeType`, `attribute`), or by (`ClassDefIdentifier`, `attribute`).
 Values are `ast` node expressions representing the default value for code
-generation.
+generation. Every selector in `orElse__` assigns `None`.
 
 Applied via `dictionaryToUpdateDataframe`. See module docstring for the
 full system description.
-"""
-
-dictionary_defaultValue_ast_arg_Call_keyword_orElse: dict[Column__attribute | Column__ClassDefIdentifier_attribute, ast.expr] = {
-	Column__attribute('bases'): Make.List(),
-	Column__attribute('cases'): Make.List(),
-	Column__attribute('ctx'): Make.Call(Make.Attribute(Make.Name('ast'), 'Load')),
-	Column__attribute('decorator_list'): Make.List(),
-	Column__attribute('defaults'): Make.List(),
-	Column__attribute('elts'): Make.List(),
-	Column__attribute('finalbody'): Make.List(),
-	Column__attribute('keywords'): Make.List(),
-	Column__attribute('kw_defaults'): Make.List(),
-	Column__attribute('kwd_attrs'): Make.List(),
-	Column__attribute('kwd_patterns'): Make.List(),
-	Column__attribute('kwonlyargs'): Make.List(),
-	Column__attribute('patterns'): Make.List(),
-	Column__attribute('posonlyargs'): Make.List(),
-	Column__attribute('type_ignores'): Make.List(),
-	Column__ClassDefIdentifier_attribute('arguments', 'args'): Make.List(),
-	Column__ClassDefIdentifier_attribute('AsyncFor', 'orelse'): Make.List(),
-	Column__ClassDefIdentifier_attribute('AsyncFunctionDef', 'args'): Make.Call(Make.Attribute(Make.Name('ast'), 'arguments')),
-	Column__ClassDefIdentifier_attribute('AsyncFunctionDef', 'body'): Make.List(),
-	Column__ClassDefIdentifier_attribute('AsyncFunctionDef', 'type_params'): Make.List(),
-	Column__ClassDefIdentifier_attribute('Call', 'args'): Make.List(),
-	Column__ClassDefIdentifier_attribute('ClassDef', 'body'): Make.List(),
-	Column__ClassDefIdentifier_attribute('ClassDef', 'type_params'): Make.List(),
-	Column__ClassDefIdentifier_attribute('Dict', 'keys'): Make.List(),
-	Column__ClassDefIdentifier_attribute('Dict', 'values'): Make.List(),
-	Column__ClassDefIdentifier_attribute('ExceptHandler', 'body'): Make.List(),
-	Column__ClassDefIdentifier_attribute('For', 'orelse'): Make.List(),
-	Column__ClassDefIdentifier_attribute('FunctionDef', 'args'): Make.Call(Make.Attribute(Make.Name('ast'), 'arguments')),
-	Column__ClassDefIdentifier_attribute('FunctionDef', 'body'): Make.List(),
-	Column__ClassDefIdentifier_attribute('FunctionDef', 'type_params'): Make.List(),
-	Column__ClassDefIdentifier_attribute('If', 'orelse'): Make.List(),
-	Column__ClassDefIdentifier_attribute('Import', 'names'): Make.List(),
-	Column__ClassDefIdentifier_attribute('match_case', 'body'): Make.List(),
-	Column__ClassDefIdentifier_attribute('MatchMapping', 'keys'): Make.List(),
-	Column__ClassDefIdentifier_attribute('Try', 'orelse'): Make.List(),
-	Column__ClassDefIdentifier_attribute('TryStar', 'orelse'): Make.List(),
-	Column__ClassDefIdentifier_attribute('While', 'orelse'): Make.List(),
-}
-"""Maps selector specifications to fallback `ast.expr` nodes for mutable default handling.
-
-When an attribute has a mutable default (like an empty list), the generated
-code must use a sentinel pattern: accept `None` and replace with the mutable
-value at runtime. This dictionary provides the `orElse` expression used in
-that pattern.
-
-Unlike other dictionaries here, this one is NOT applied via
-`dictionaryToUpdateDataframe`. Instead, `_fixMutable_defaultValue` uses it
-directly. See module docstring for the full system description.
 """
 
 move2keywordArguments__: dict[Column__attribute | Column__attributeKind, column__value] = {

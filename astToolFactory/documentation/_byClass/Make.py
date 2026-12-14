@@ -1339,21 +1339,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.TypeIgnore"
             "with inherited values. It leaves existing directive line numbers in place. If you transform a tree, keep "
             "the directive's line number in sync with its statement. For generated code, you can unparse and reparse the "
             "module to establish line numbers before adding new directives. Add unsupported comments to the emitted text "
-            "when you need to preserve them.")
-        , "Examples": aDocument("Attach a tagged directive to the generated `keyword` definition.\n"
-            "    ```python\n"
-            "    from astToolkit import Make\n"
-            "    import ast\n"
-            "\n"
-            "    astModule = ast.parse('def keyword():\\n    pass\\n', type_comments=True)\n"
-            "    astModule.type_ignores.append(Make.TypeIgnore(1, '[reportInconsistentOverload]'))\n"
-            "    print(ast.unparse(astModule))\n"
-            "    ```\n\n"
-            "The output starts with `def keyword(): # type: ignore[reportInconsistentOverload]`.")
-        , "References": aDocument("[1] Python documentation, `ast.TypeIgnore`.\n"
-            "    https://docs.python.org/3.14/library/ast.html#ast.TypeIgnore\n"
-            "[2] CPython source, `get_type_comment` and `visit_Module`.\n"
-            "    https://github.com/python/cpython/blob/3.14/Lib/_ast_unparse.py#L158-L192")}
+            "when you need to preserve them.")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.TypeVar"

@@ -90,7 +90,6 @@ def writeModule(astModule: ast.Module, identifierModule: str) -> None:
 	if "Grab" in identifierModule:
 		comments = "#ruff: file-ignore[getattr-with-constant, setattr-with-constant]\n"
 	if "Make" in identifierModule:
-		comments = ("#ruff: file-ignore[boolean-type-hint-positional-argument, builtin-parameter-shadowing]\n"
-			"# pyright: reportInconsistentOverload=false, reportSelfClsParameterName=false\n")
+		comments = ("#ruff: file-ignore[boolean-annotated-positional-parameter, builtin-parameter-shadowing]\n")
 
 	writeStringToHere(comments + pathFilename.read_text(encoding='utf-8'), pathFilename)
