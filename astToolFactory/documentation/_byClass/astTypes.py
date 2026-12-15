@@ -5,7 +5,7 @@ from astToolFactory import settingsManufacturing
 from astToolFactory.documentation import docstrings
 from astToolFactory.documentation._beDRY import make1docstring
 from astToolFactory.documentation._dataBaskets import aDocument, Docstring
-from astToolFactory.documentation._lookups import diminutive2etymology, dictionary_astClasses
+from astToolFactory.documentation._lookups import dictionary_astClasses, diminutive2etymology
 from astToolkit import Make
 
 def formatSubclassesOxford(subclassList: list[str]) -> str:
@@ -233,6 +233,38 @@ listDocstring.append(Docstring(identifier
 		f"This `covariant` `TypeVar` is bound to `ast.{bound}`, representing type parameters in generic classes and functions, and its subclasses, {subclassesFormatted}.")
 ))
 del bound, astClassInfo, subclassesFormatted, identifier
+
+identifier = 'ast_attributes'
+listDocstring.append(Docstring(identifier
+	, summary=aDocument("Optional source positions for an `ast.AST` node whose end positions may be `None`.")
+	, uncategorized=aDocument(
+		"Use `Unpack[ast_attributes]` to annotate `**keywordArguments` of a `Make` method. Every key is optional: `lineno` and "
+		"`end_lineno` are 1-based line numbers, and `col_offset` and `end_col_offset` are 0-based UTF-8 byte offsets. "
+		"Most `ast.expr` and `ast.stmt` subclasses, `ast.alias`, `ast.excepthandler`, and `ast.keyword` use these source positions.")
+))
+del identifier
+
+identifier = 'ast_attributes_int'
+listDocstring.append(Docstring(identifier
+	, summary=aDocument("Optional source positions for an `ast.AST` node whose end positions must be `int`.")
+	, uncategorized=aDocument(
+		"Use `Unpack[ast_attributes_int]` to annotate `**keywordArguments` of a `Make` method. Every key is optional, but "
+		"`end_lineno` and `end_col_offset` cannot be `None`. `lineno` and `end_lineno` are 1-based line numbers, and `col_offset` "
+		"and `end_col_offset` are 0-based UTF-8 byte offsets. `ast.pattern`, `ast.type_param`, their subclasses, and `ast.TypeAlias` "
+		"use these source positions.")
+))
+del identifier
+
+identifier = 'ast_attributes_type_comment'
+listDocstring.append(Docstring(identifier
+	, summary=aDocument("Optional source positions and `type_comment` for an `ast.AST` node that accepts a type comment.")
+	, uncategorized=aDocument(
+		"Use `Unpack[ast_attributes_type_comment]` to annotate `**keywordArguments` of a `Make` method. Every key is optional. "
+		"The source positions are the same as in `ast_attributes`, and `type_comment` is the text of a `# type:` comment or `None`. "
+		"`ast.arg`, `ast.Assign`, `ast.AsyncFor`, `ast.AsyncFunctionDef`, `ast.AsyncWith`, `ast.For`, `ast.FunctionDef`, and "
+		"`ast.With` use these attributes.")
+))
+del identifier
 
 for data in listDocstring:
 	docstrings[identifierToolClass][data.identifier] = Make.Expr(Make.Constant(make1docstring(data)))

@@ -222,17 +222,20 @@ listHandmade_astTypes.extend([
 		]
 	),
 	Make.ClassDef('ast_attributes', bases=[Make.Name('_attributes')], list_keyword=[Make.keyword('total', value=Make.Constant(value=False)), Make.keyword('closed', value=Make.Constant(value=True))]
-		, body=[Make.AnnAssign(Make.Name('end_lineno', Make.Store()), annotation=Make.BitOr.join([Make.Name('int'), Make.Constant(None)]))
+		, body=[docstrings[settingsManufacturing.identifiers['types']]['ast_attributes']
+			, Make.AnnAssign(Make.Name('end_lineno', Make.Store()), annotation=Make.BitOr.join([Make.Name('int'), Make.Constant(None)]))
 			, Make.AnnAssign(Make.Name('end_col_offset', Make.Store()), annotation=Make.BitOr.join([Make.Name('int'), Make.Constant(None)]))
 		]
 	),
 	Make.ClassDef('ast_attributes_int', bases=[Make.Name('_attributes')], list_keyword=[Make.keyword('total', value=Make.Constant(value=False)), Make.keyword('closed', value=Make.Constant(value=True))]
-		, body=[Make.AnnAssign(Make.Name('end_lineno', Make.Store()), annotation=Make.Name('int'))
+		, body=[docstrings[settingsManufacturing.identifiers['types']]['ast_attributes_int']
+			, Make.AnnAssign(Make.Name('end_lineno', Make.Store()), annotation=Make.Name('int'))
 			, Make.AnnAssign(Make.Name('end_col_offset', Make.Store()), annotation=Make.Name('int'))
 		]
 	),
 	Make.ClassDef('ast_attributes_type_comment', bases=[Make.Name('_attributes')], list_keyword=[Make.keyword('total', value=Make.Constant(value=False)), Make.keyword('closed', value=Make.Constant(value=True))]
-		, body=[Make.AnnAssign(Make.Name('end_lineno', Make.Store()), annotation=Make.BitOr.join([Make.Name('int'), Make.Constant(None)]))
+		, body=[docstrings[settingsManufacturing.identifiers['types']]['ast_attributes_type_comment']
+			, Make.AnnAssign(Make.Name('end_lineno', Make.Store()), annotation=Make.BitOr.join([Make.Name('int'), Make.Constant(None)]))
 			, Make.AnnAssign(Make.Name('end_col_offset', Make.Store()), annotation=Make.BitOr.join([Make.Name('int'), Make.Constant(None)]))
 			, Make.AnnAssign(Make.Name('type_comment', Make.Store()), annotation=Make.BitOr.join([Make.Name('str'), Make.Constant(None)]))
 		]
