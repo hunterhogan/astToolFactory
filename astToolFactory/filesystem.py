@@ -96,10 +96,8 @@ def writeModule(astModule: ast.Module, identifierModule: str) -> None:
 	NodeChanger(Be.Expr.valueIs(Be.Constant), Grab.valueAttribute(indentDocstring)).visit(astModule)
 	pathFilename: Path = write_astModule(astModule, settingsManufacturing.pathPackage / (identifierModule + settingsManufacturing.fileExtension))
 
-	if "Grab" in identifierModule:
-		comments = "#ruff: file-ignore[getattr-with-constant, setattr-with-constant]\n"
 	if "Make" in identifierModule:
-		comments = ("#ruff: file-ignore[boolean-annotated-positional-parameter, builtin-parameter-shadowing]\n"
+		comments = ("#ruff: file-ignore[bad-staticmethod-parameter, boolean-annotated-positional-parameter, builtin-parameter-shadowing]\n"
 			"#=SIN= `cast` in `Make.keyword`: Python forbids a required `value` after the optional first parameter, and both overloads require `value`.\n")
 
 	writeStringToHere(comments + pathFilename.read_text(encoding='utf-8'), pathFilename)

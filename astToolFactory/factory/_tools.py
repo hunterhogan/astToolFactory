@@ -253,9 +253,8 @@ def makeToolGrab(identifierToolClass: str, **keywordArguments: Any) -> None:
 			, body=[makeDocstringGrab(attribute, ast_exprReturns, lookupFieldTypes[attribute, versionMinorMinimum])
 				, Make.FunctionDef("workhorse"
 				, Make.arguments(list_arg=[Make.arg("node", annotation=astNameTypeOfNode)])
-				, body=[Make.Expr(Make.Call(Make.Name("setattr"), listParameters=[Make.Name("node"), Make.Constant(f"{attribute}")
-									, Make.Call(Make.Name("action"), listParameters=[
-										Make.Call(Make.Name("getattr"), listParameters=[Make.Name("node"), Make.Constant(f"{attribute}")])])]))
+				, body=[Make.Assign([Make.Attribute(Make.Name("node"), attribute, Make.Store())]
+						, Make.Call(Make.Name("action"), listParameters=[Make.Attribute(Make.Name("node"), attribute)]))
 					, Make.Return(Make.Name("node"))]
 				, returns=astNameTypeOfNode)
 				, Make.Return(Make.Name("workhorse"))]
