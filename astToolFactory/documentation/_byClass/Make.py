@@ -1459,7 +1459,7 @@ for subclass in ast.boolop.__subclasses__():
     identifierClass = subclass.__name__
     listDocstring.append(Docstring(f"{identifierToolClass}.{identifierClass}"
         , aDocument(f"Make an `ast.{identifierClass}` operator for {lookupPythonKeywords[identifierClass]}.", AIgenerated=False)
-        , aDocument(f"This subclass of `ast.{identifierClass}` adds `join()`, which combines expressions into one "
+        , aDocument(f"`{identifierToolClass}.{identifierClass}.join()` combines expressions into one "
             f"`ast.BoolOp` ({diminutive2etymology['BoolOp']}).", AIgenerated=False)))
 
 for subclass in ast.operator.__subclasses__():
@@ -1470,7 +1470,7 @@ for subclass in ast.operator.__subclasses__():
         nameOperator += f' ({etymology})'
     listDocstring.append(Docstring(f"{identifierToolClass}.{identifierClass}"
         , aDocument(f"Make an {nameOperator} operator for `{lookupPythonOperators[identifierClass]}`.", AIgenerated=False)
-        , aDocument(f"This subclass of {nameOperator} adds `join()`, which combines expressions into nested "
+        , aDocument(f"`{identifierToolClass}.{identifierClass}.join()` combines expressions into nested "
             f"`ast.BinOp` ({diminutive2etymology['BinOp']}) operations.", AIgenerated=False)))
 
 for data in listDocstring:
@@ -1551,7 +1551,7 @@ del data
 
 data = Docstring(settingsManufacturing.identifiers['operatorJoinMethod']
     , aDocument("I use this method to join expressions with a binary operator.")
-    , aDocument(f"Operator classes such as `Make.Add` use this method to join expressions into left-associated "
+    , aDocument(f"Operator factories such as `Make.Add` use this method to join expressions into left-associated "
         f"`ast.BinOp` ({diminutive2etymology['BinOp']}) operations.")
     , {'ast_operator': aDocument("Binary operator class such as `ast.Add` or `ast.BitOr`.", 'type[ast.operator]')
         , 'expressions': aDocument(f"Operands in evaluation order (`ast.expr`, {diminutive2etymology['expr']}).",

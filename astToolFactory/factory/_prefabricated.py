@@ -44,9 +44,9 @@ FunctionDefGrab_index: ast.stmt = Make.FunctionDef('index'
 					, body=[Make.Expr(Make.Call(Make.Attribute(Make.Name('node'), 'pop'), listParameters=[Make.Name('at')]))]
 					, orElse=[Make.If(Make.Call(Make.Name('isinstance'), [Make.Name('consequences'), Make.Name('list')])
 						, body=[Make.Assign([Make.Name('node', context=Make.Store())]
-								, value=Make.Add().join([Make.Subscript(Make.Name('node'), Make.Slice(Make.Constant(0), Make.Name('at')))
+								, value=Make.Add.join([Make.Subscript(Make.Name('node'), Make.Slice(Make.Constant(0), Make.Name('at')))
 									, Make.Name('consequences')
-									, Make.Subscript(Make.Name('node'), Make.Slice(Make.Add().join([Make.Name('at'), Make.Constant(1)]), Make.Constant(None)))]))]
+									, Make.Subscript(Make.Name('node'), Make.Slice(Make.Add.join([Make.Name('at'), Make.Constant(1)]), Make.Constant(None)))]))]
 						, orElse=[Make.Assign([Make.Subscript(Make.Name('node'), Make.Name('at'), context=Make.Store())], Make.Name('consequences'))])])
 				, Make.Return(Make.Name('node'))]
 			, returns=Make.Subscript(Make.Name('list'), Make.Name('个'))), Make.Return(Make.Name('workhorse'))]
@@ -63,7 +63,7 @@ def makeFunctionDef_join(identifierContainer: str, identifierCallee: str, docstr
 	identifierContainer : str
 		The type of container that will hold the `ast.expr` to be joined by the `@classmethod` (*i.e.*, 'Sequence', 'Iterable').
 	identifierCallee : str
-		The `Make` `class` of which the `.join` `@classmethod` will be a member.
+		The name of the `Make` method that joins the expressions.
 	docstring : ast.Expr
 		The docstring for the `.join` `@classmethod`.
 
@@ -77,7 +77,9 @@ def makeFunctionDef_join(identifierContainer: str, identifierCallee: str, docstr
 		, Make.arguments(list_arg=[Make.arg('cls'), Make.arg('expressions', annotation=Make.Subscript(Make.Name(identifierContainer), slice=Make.Attribute(Make.Name('ast'), 'expr')))]
 						, kwarg=Make.arg(settingsManufacturing.keywordArgumentsIdentifier, annotation=Make.Subscript(Make.Name('Unpack'), slice=Make.Name('ast_attributes'))))
 		, body=[docstring
-			, Make.Return(Make.Call(callee=Make.Attribute(Make.Name('Make'), identifierCallee), listParameters=[Make.Name('cls'), Make.Name('expressions')], list_keyword=[keywordKeywordArguments4Call]))]
+			, Make.Return(Make.Call(callee=Make.Attribute(Make.Name('Make'), identifierCallee)
+				, listParameters=[Make.Attribute(Make.Name('cls'), '__call__'), Make.Name('expressions')]
+				, list_keyword=[keywordKeywordArguments4Call]))]
 		, decorator_list=[astName_classmethod]
 		, returns=Make.Attribute(Make.Name('ast'), 'expr'))
 
@@ -104,7 +106,7 @@ FunctionDef_boolopJoinMethod: ast.stmt = Make.FunctionDef(settingsManufacturing.
 															, list_keyword=[keywordKeywordArguments4Call]))])])
 		, Make.Return(Make.Name('expressionsJoined'))]
 	, decorator_list=[astName_staticmethod]
-	, returns=Make.BitOr().join([Make.Attribute(Make.Name('ast'), 'expr'), Make.Attribute(Make.Name('ast'), 'BoolOp')]))
+	, returns=Make.BitOr.join([Make.Attribute(Make.Name('ast'), 'expr'), Make.Attribute(Make.Name('ast'), 'BoolOp')]))
 
 FunctionDef_join_boolop: ast.stmt = makeFunctionDef_join('Sequence', settingsManufacturing.identifiers['boolopJoinMethod'], docstrings[settingsManufacturing.identifiers['Make']]['join_boolop'])
 FunctionDef_join_operator: ast.stmt = makeFunctionDef_join('Iterable', settingsManufacturing.identifiers['operatorJoinMethod'], docstrings[settingsManufacturing.identifiers['Make']]['join_operator'])
@@ -134,7 +136,7 @@ FunctionDef_operatorJoinMethod: ast.stmt = Make.FunctionDef(settingsManufacturin
 
 # `Make.Import` replaces the manufactured `names` parameter with `dotModule` and `asName`; "_tools.py" appends the other manufactured parameters, such as `is_lazy`.
 list_argMake_Import: list[ast.arg] = [Make.arg('dotModule', annotation=Make.Name('identifierDotAttribute'))
-		, Make.arg('asName', annotation=Make.BitOr().join([Make.Name('str'), Make.Constant(None)]))]
+		, Make.arg('asName', annotation=Make.BitOr.join([Make.Name('str'), Make.Constant(None)]))]
 keywordMake_Import_names: ast.keyword = Make.keyword('names', Make.List([Make.Call(Make.Attribute(Make.Name('Make'), 'alias')
 	, listParameters=[Make.Name('dotModule'), Make.Name('asName')])]))
 
@@ -174,7 +176,7 @@ astModule_theSSOT: ast.Module = Make.Module([
 #======== `TypeAlias` =====================================================================
 listHandmade_astTypes: list[ast.stmt] = [
 	Make.TypeAlias(Make.Name('astASTattributes', Make.Store()), type_params=[]
-		, value=Make.BitOr().join([astASTastAttribute, Make.Name('ast_ConstantValue'), Make.Subscript(Make.Name('list'), astASTastAttribute), Make.Subscript(Make.Name('list'), Make.BitOr.join([astASTastAttribute, Make.Constant(None)])), Make.Subscript(Make.Name('list'), Make.Name('str'))]))
+		, value=Make.BitOr.join([astASTastAttribute, Make.Name('ast_ConstantValue'), Make.Subscript(Make.Name('list'), astASTastAttribute), Make.Subscript(Make.Name('list'), Make.BitOr.join([astASTastAttribute, Make.Constant(None)])), Make.Subscript(Make.Name('list'), Make.Name('str'))]))
 ]
 
 typeVariables: dict[str, dataTypeVariables] = {
@@ -214,8 +216,8 @@ listHandmade_astTypes.extend([
 		]
 	),
 	Make.ClassDef('ast_attributes', bases=[Make.Name('_attributes')], list_keyword=[Make.keyword('total', value=Make.Constant(value=False))]
-		, body=[Make.AnnAssign(Make.Name('end_lineno', Make.Store()), annotation=Make.BitOr().join([Make.Name('int'), Make.Constant(None)]))
-			, Make.AnnAssign(Make.Name('end_col_offset', Make.Store()), annotation=Make.BitOr().join([Make.Name('int'), Make.Constant(None)]))
+		, body=[Make.AnnAssign(Make.Name('end_lineno', Make.Store()), annotation=Make.BitOr.join([Make.Name('int'), Make.Constant(None)]))
+			, Make.AnnAssign(Make.Name('end_col_offset', Make.Store()), annotation=Make.BitOr.join([Make.Name('int'), Make.Constant(None)]))
 		]
 	),
 	Make.ClassDef('ast_attributes_int', bases=[Make.Name('_attributes')], list_keyword=[Make.keyword('total', value=Make.Constant(value=False))]
@@ -224,6 +226,6 @@ listHandmade_astTypes.extend([
 		]
 	),
 	Make.ClassDef('ast_attributes_type_comment', bases=[Make.Name('ast_attributes')], list_keyword=[Make.keyword('total', value=Make.Constant(value=False))]
-		, body=[Make.AnnAssign(Make.Name('type_comment', Make.Store()), annotation=Make.BitOr().join([Make.Name('str'), Make.Constant(None)]))]
+		, body=[Make.AnnAssign(Make.Name('type_comment', Make.Store()), annotation=Make.BitOr.join([Make.Name('str'), Make.Constant(None)]))]
 	),
 ])

@@ -288,6 +288,7 @@ def makeToolMake(identifierToolClass: str, **keywordArguments: Any) -> None:
 	"""
 	list4ModuleBody: list[ast.stmt] = [
 		Make.ImportFrom('typing', [Make.alias('TYPE_CHECKING')])
+		, Make.ImportFrom('operator', [Make.alias('call')])
 		, Make.Import("ast")
 		, Make.Import("warnings")
 	]
@@ -309,18 +310,20 @@ def makeToolMake(identifierToolClass: str, **keywordArguments: Any) -> None:
 		listCall_keyword, guardVersion, versionMinorMinimum) in getElementsMake(identifierToolClass, **keywordArguments):
 		# Bypass the manufacture of the tool by using a prefabricated tool from the annex.
 		if ClassDefIdentifier in [subclass.__name__ for subclass in ast.boolop.__subclasses__()]:
-			list4ClassDefBody.append(
-				Make.ClassDef(ClassDefIdentifier
-					, bases=[Make.Attribute(Make.Name("ast"), ClassDefIdentifier)]
-					, body=[docstrings[identifierToolClass][ClassDefIdentifier], FunctionDef_join_boolop]))
-			continue
+			FunctionDef_join: ast.stmt | None = FunctionDef_join_boolop
 		elif ClassDefIdentifier in [subclass.__name__ for subclass in ast.operator.__subclasses__()]:
-			list4ClassDefBody.append(
-				Make.ClassDef(ClassDefIdentifier
-					, bases=[Make.Attribute(Make.Name("ast"), ClassDefIdentifier)]
-					, body=[docstrings[identifierToolClass][ClassDefIdentifier], FunctionDef_join_operator]))
+			FunctionDef_join = FunctionDef_join_operator
+		else:
+			FunctionDef_join = None
+
+		if FunctionDef_join is not None:
+			list4ClassDefBody.append(Make.ClassDef(ClassDefIdentifier
+				, body=[docstrings[identifierToolClass][ClassDefIdentifier]
+					, Make.Assign([Make.Name('__call__', Make.Store())], classAs_astAttribute)
+					, FunctionDef_join]
+				, decorator_list=[Make.Name('call')]))
 			continue
-		elif ClassDefIdentifier == "keyword":
+		if ClassDefIdentifier == "keyword":
 			list4ClassDefBody.extend(listOverloads_keyword)
 			list4ModuleBody.append(Make.ImportFrom("typing", [Make.alias("overload")]))
 
