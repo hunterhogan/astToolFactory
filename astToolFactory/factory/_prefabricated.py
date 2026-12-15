@@ -43,10 +43,10 @@ FunctionDefGrab_index: ast.stmt = Make.FunctionDef('index'
 				, Make.If(Make.Compare(Make.Name('consequences'), [Make.Is()], [Make.Constant(None)])
 					, body=[Make.Expr(Make.Call(Make.Attribute(Make.Name('node'), 'pop'), listParameters=[Make.Name('at')]))]
 					, orElse=[Make.If(Make.Call(Make.Name('isinstance'), [Make.Name('consequences'), Make.Name('list')])
-						, body=[Make.Assign([Make.Name('node', context=Make.Store())]
-								, value=Make.Add.join([Make.Subscript(Make.Name('node'), Make.Slice(Make.Constant(0), Make.Name('at')))
-									, Make.Name('consequences')
-									, Make.Subscript(Make.Name('node'), Make.Slice(Make.Add.join([Make.Name('at'), Make.Constant(1)]), Make.Constant(None)))]))]
+						, body=[Make.Assign([Make.Subscript(Make.Name('node')
+									, Make.Slice(Make.Name('at'), Make.Or.join([Make.Add.join([Make.Name('at'), Make.Constant(1)]), Make.Constant(None)]))
+									, context=Make.Store())]
+								, value=Make.Name('consequences'))]
 						, orElse=[Make.Assign([Make.Subscript(Make.Name('node'), Make.Name('at'), context=Make.Store())], Make.Name('consequences'))])])
 				, Make.Return(Make.Name('node'))]
 			, returns=Make.Subscript(Make.Name('list'), Make.Name('个'))), Make.Return(Make.Name('workhorse'))]
@@ -162,6 +162,12 @@ listOverloads_keyword: list[ast.stmt] = [
 		, returns=Make.Attribute(Make.Name('ast'), ClassDefIdentifier))]
 del ClassDefIdentifier
 
+# The implementation of `Make.keyword` accepts both overloads: Python forbids a required `value` after the optional first parameter, so `value` gets a default, and `cast` restores the type that both overloads require.
+list_argMake_keyword: list[ast.arg] = [Make.arg('Buffalo_buffalo_Buffalo_buffalo_buffalo_buffalo_Buffalo_buffalo'
+		, annotation=Make.BitOr.join([Make.Name('str'), Make.Constant(None)]))
+	, Make.arg('value', annotation=Make.BitOr.join([Make.Attribute(Make.Name('ast'), 'expr'), Make.Constant(None)]))]
+keywordMake_keyword_value: ast.keyword = Make.keyword('value', Make.Call(Make.Name('cast'), listParameters=[Make.Constant('ast.expr'), Make.Name('value')]))
+
 ignoreAbstractClassWarning: ast.Expr = Make.Expr(Make.Call(Make.Attribute(Make.Name('warnings'), attribute='filterwarnings'), listParameters=[Make.Constant('ignore')], list_keyword=[Make.keyword('category', value=Make.Name('DeprecationWarning')), Make.keyword('message', value=Make.Constant('Instantiating abstract AST node class*'))]))
 
 #======== `theSSOT` =====================================================================
@@ -215,17 +221,20 @@ listHandmade_astTypes.extend([
 			, Make.AnnAssign(Make.Name('col_offset', Make.Store()), annotation=Make.Name('int'))
 		]
 	),
-	Make.ClassDef('ast_attributes', bases=[Make.Name('_attributes')], list_keyword=[Make.keyword('total', value=Make.Constant(value=False))]
+	Make.ClassDef('ast_attributes', bases=[Make.Name('_attributes')], list_keyword=[Make.keyword('total', value=Make.Constant(value=False)), Make.keyword('closed', value=Make.Constant(value=True))]
 		, body=[Make.AnnAssign(Make.Name('end_lineno', Make.Store()), annotation=Make.BitOr.join([Make.Name('int'), Make.Constant(None)]))
 			, Make.AnnAssign(Make.Name('end_col_offset', Make.Store()), annotation=Make.BitOr.join([Make.Name('int'), Make.Constant(None)]))
 		]
 	),
-	Make.ClassDef('ast_attributes_int', bases=[Make.Name('_attributes')], list_keyword=[Make.keyword('total', value=Make.Constant(value=False))]
+	Make.ClassDef('ast_attributes_int', bases=[Make.Name('_attributes')], list_keyword=[Make.keyword('total', value=Make.Constant(value=False)), Make.keyword('closed', value=Make.Constant(value=True))]
 		, body=[Make.AnnAssign(Make.Name('end_lineno', Make.Store()), annotation=Make.Name('int'))
 			, Make.AnnAssign(Make.Name('end_col_offset', Make.Store()), annotation=Make.Name('int'))
 		]
 	),
-	Make.ClassDef('ast_attributes_type_comment', bases=[Make.Name('ast_attributes')], list_keyword=[Make.keyword('total', value=Make.Constant(value=False))]
-		, body=[Make.AnnAssign(Make.Name('type_comment', Make.Store()), annotation=Make.BitOr.join([Make.Name('str'), Make.Constant(None)]))]
+	Make.ClassDef('ast_attributes_type_comment', bases=[Make.Name('_attributes')], list_keyword=[Make.keyword('total', value=Make.Constant(value=False)), Make.keyword('closed', value=Make.Constant(value=True))]
+		, body=[Make.AnnAssign(Make.Name('end_lineno', Make.Store()), annotation=Make.BitOr.join([Make.Name('int'), Make.Constant(None)]))
+			, Make.AnnAssign(Make.Name('end_col_offset', Make.Store()), annotation=Make.BitOr.join([Make.Name('int'), Make.Constant(None)]))
+			, Make.AnnAssign(Make.Name('type_comment', Make.Store()), annotation=Make.BitOr.join([Make.Name('str'), Make.Constant(None)]))
+		]
 	),
 ])

@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+from astToolFactory.cpython._read_asdl import rangeVersionMinor
+from astToolFactory.filesystem import getPath_asdl, getPathFilename_asdlData, getPathFilename_asdlDOTpy, getPathRelativeRepository
 from github import Auth, Github
 from github.InputGitTreeElement import InputGitTreeElement
 from operator import attrgetter, methodcaller
-from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 import os
 
@@ -14,74 +15,70 @@ if TYPE_CHECKING:
 	from github.GitRef import GitRef
 	from github.GitTree import GitTree
 	from github.Repository import Repository
+	from pathlib import Path
 
 def check_asdl() -> None:
-	boxOfPathsASDL: tuple[Path, ...] = tuple(Path('data').glob('3.*/'))
-	if not boxOfPathsASDL:
-		message: str = f"I could not find any `data/3.*/` directories under `{Path.cwd()}`."
-		raise FileNotFoundError(message)
-
 	githubToken: str | None = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN') or None
 	if githubToken is not None:
 		githubClient: Github = Github(auth=Auth.Token(githubToken))
 	else:
 		githubClient: Github = Github()
 	repositoryCpython: Repository = githubClient.get_repo('python/cpython')
-	listPathRelativeFilenamesWritten: list[PurePosixPath] = []
-	listPathRelativeFilenamesDeleted: list[PurePosixPath] = []
+	listPathFilenamesWritten: list[Path] = []
+	listPathFilenamesDeleted: list[Path] = []
 
-	for path_asdl in boxOfPathsASDL:
-		filesUpdated, filesDeleted = checkBranch(repositoryCpython, path_asdl)
-		listPathRelativeFilenamesWritten.extend(filesUpdated)
-		listPathRelativeFilenamesDeleted.extend(filesDeleted)
+	for versionMinor in rangeVersionMinor:
+		filesUpdated, filesDeleted = checkBranch(repositoryCpython, versionMinor)
+		listPathFilenamesWritten.extend(filesUpdated)
+		listPathFilenamesDeleted.extend(filesDeleted)
 
 	if githubToken is not None and 'GITHUB_REPOSITORY' in os.environ:
-		GitHubActionPushFiles(githubClient.get_repo(os.environ['GITHUB_REPOSITORY']), listPathRelativeFilenamesWritten, listPathRelativeFilenamesDeleted)
+		GitHubActionPushFiles(githubClient.get_repo(os.environ['GITHUB_REPOSITORY']), listPathFilenamesWritten, listPathFilenamesDeleted)
 
-def checkBranch(repositoryCpython: Repository, pathRelative_asdl: Path) -> tuple[list[PurePosixPath], list[PurePosixPath]]:
-	pathRelative_asdl.mkdir(parents=True, exist_ok=True)
-	listFilenames: frozenset[str] = frozenset(map(attrgetter('name'), filter(methodcaller('is_file'), pathRelative_asdl.iterdir())))  # pyright: ignore[reportUnknownArgumentType]
+def checkBranch(repositoryCpython: Repository, versionMinor: int) -> tuple[list[Path], list[Path]]:
+	path_asdl: Path = getPath_asdl(versionMinor)
+	path_asdl.mkdir(parents=True, exist_ok=True)
+	listFilenames: frozenset[str] = frozenset(map(attrgetter('name'), filter(methodcaller('is_file'), path_asdl.iterdir())))  # pyright: ignore[reportUnknownArgumentType]
 
-	listPathRelativeFilenamesWritten: list[PurePosixPath] = []
-	listPathRelativeFilenamesDeleted: list[PurePosixPath] = []
+	listPathFilenamesWritten: list[Path] = []
+	listPathFilenamesDeleted: list[Path] = []
 	setCommitSHA: set[str] = set()
 
-	for filename in ('Python.asdl', 'asdl.py'):
-		commit: Commit = repositoryCpython.get_commits(sha=pathRelative_asdl.name, path=f"Parser/{filename}")[0]
-		if commit.sha not in listFilenames or filename not in listFilenames:
-			contents: list[ContentFile] | ContentFile = repositoryCpython.get_contents(f"Parser/{filename}", ref=commit.sha)
+	for pathFilename in (getPathFilename_asdlData(versionMinor), getPathFilename_asdlDOTpy(versionMinor)):
+		commit: Commit = repositoryCpython.get_commits(sha=path_asdl.name, path=f"Parser/{pathFilename.name}")[0]
+		if commit.sha not in listFilenames or pathFilename.name not in listFilenames:
+			contents: list[ContentFile] | ContentFile = repositoryCpython.get_contents(f"Parser/{pathFilename.name}", ref=commit.sha)
 			if isinstance(contents, list):
 				raise ValueError
-			pathFilename: Path = pathRelative_asdl / filename
 			pathFilename.write_bytes(contents.decoded_content)
-			listPathRelativeFilenamesWritten.append(PurePosixPath(pathFilename))
+			listPathFilenamesWritten.append(pathFilename)
 
 		if commit.sha not in listFilenames and commit.sha not in setCommitSHA:
-			(pathRelative_asdl / commit.sha).touch()
-			listPathRelativeFilenamesWritten.append(PurePosixPath(pathRelative_asdl / commit.sha))
+			(path_asdl / commit.sha).touch()
+			listPathFilenamesWritten.append(path_asdl / commit.sha)
 		setCommitSHA.add(commit.sha)
 
-	for condemnedPathFilename in pathRelative_asdl.glob('[0-9a-f]' * 40):
+	for condemnedPathFilename in path_asdl.glob('[0-9a-f]' * 40):
 		if condemnedPathFilename.name not in setCommitSHA:
 			condemnedPathFilename.unlink()
-			listPathRelativeFilenamesDeleted.append(PurePosixPath(condemnedPathFilename))
+			listPathFilenamesDeleted.append(condemnedPathFilename)
 
-	return listPathRelativeFilenamesWritten, listPathRelativeFilenamesDeleted
+	return listPathFilenamesWritten, listPathFilenamesDeleted
 
-def GitHubActionPushFiles(repository: Repository, listPathRelativeFilenamesWritten: list[PurePosixPath], listPathRelativeFilenamesDeleted: list[PurePosixPath], branchPullRequest: str = 'update-cpython-asdl') -> None:
-	if not listPathRelativeFilenamesWritten and not listPathRelativeFilenamesDeleted:
+def GitHubActionPushFiles(repository: Repository, listPathFilenamesWritten: list[Path], listPathFilenamesDeleted: list[Path], branchPullRequest: str = 'update-cpython-asdl') -> None:
+	if not listPathFilenamesWritten and not listPathFilenamesDeleted:
 		return
 
 	message: str = 'Update CPython ASDL files'
 	gitCommitParent: GitCommit = repository.get_git_commit(repository.get_branch(repository.default_branch).commit.sha)
 
 	gitTreeUpdated: GitTree = repository.create_git_tree([
-			*(InputGitTreeElement(pathRelativeFilenameDeleted.as_posix(), mode='100644', type='blob', sha=None)
-				for pathRelativeFilenameDeleted in listPathRelativeFilenamesDeleted
+			*(InputGitTreeElement(getPathRelativeRepository(pathFilenameDeleted).as_posix(), mode='100644', type='blob', sha=None)
+				for pathFilenameDeleted in listPathFilenamesDeleted
 			),
-			*(InputGitTreeElement(pathRelativeFilenameWritten.as_posix(), mode='100644', type='blob'
-					, content=Path(pathRelativeFilenameWritten).read_text(encoding='utf-8'))
-				for pathRelativeFilenameWritten in listPathRelativeFilenamesWritten
+			*(InputGitTreeElement(getPathRelativeRepository(pathFilenameWritten).as_posix(), mode='100644', type='blob'
+					, content=pathFilenameWritten.read_text(encoding='utf-8'))
+				for pathFilenameWritten in listPathFilenamesWritten
 			),
 		], base_tree=gitCommitParent.tree)
 	gitReferencePullRequest: GitRef | None = None

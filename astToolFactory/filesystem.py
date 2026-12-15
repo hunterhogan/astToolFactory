@@ -1,4 +1,4 @@
-"""Store the datacenter dataframe and write generated Python modules.
+"""Store the datacenter dataframe, write generated Python modules, and locate the CPython ASDL files.
 
 (AI generated docstring)
 
@@ -11,15 +11,24 @@ Functions
         Store a dataframe with Python objects in Parquet.
     writeModule
         Write a generated AST module as formatted Python source.
+    getPath_asdl
+        The directory of `Python.asdl` and `asdl.py` from one Python version.
+    getPathFilename_asdlData
+        `Python.asdl` from one Python version.
+    getPathFilename_asdlDOTpy
+        `asdl.py` from one Python version.
+    getPathRelativeRepository
+        A path relative to the root of the repository, as GitHub names it.
 """
 
 from __future__ import annotations
 
-from astToolFactory import settingsManufacturing
+from astToolFactory import settingsManufacturing, settingsPackage
 from astToolFactory.documentation import indentDocstring
 from astToolkit import Be, Grab, NodeChanger
 from astToolkit.filesystem import write_astModule
 from hunterMakesPy.kitFilesystem import writeStringToHere
+from pathlib import PurePosixPath
 from polars import selectors
 from typing import TYPE_CHECKING
 import ast
@@ -90,6 +99,27 @@ def writeModule(astModule: ast.Module, identifierModule: str) -> None:
 	if "Grab" in identifierModule:
 		comments = "#ruff: file-ignore[getattr-with-constant, setattr-with-constant]\n"
 	if "Make" in identifierModule:
-		comments = ("#ruff: file-ignore[boolean-annotated-positional-parameter, builtin-parameter-shadowing]\n")
+		comments = ("#ruff: file-ignore[boolean-annotated-positional-parameter, builtin-parameter-shadowing]\n"
+			"#=SIN= `cast` in `Make.keyword`: Python forbids a required `value` after the optional first parameter, and both overloads require `value`.\n")
 
 	writeStringToHere(comments + pathFilename.read_text(encoding='utf-8'), pathFilename)
+
+#======== CPython ASDL ========
+filename_asdlData: str = 'Python.asdl'
+filename_asdlDOTpy: str = 'asdl.py'
+
+def getPath_asdl(versionMinor: int) -> Path:
+	"""Create the path of the directory with `Python.asdl` and `asdl.py` from Python 3.`versionMinor`."""
+	return settingsPackage.pathPackage.parent / 'data' / f'3.{versionMinor}'
+
+def getPathFilename_asdlData(versionMinor: int) -> Path:
+	"""Create the path and filename of `Python.asdl` from Python 3.`versionMinor`."""
+	return getPath_asdl(versionMinor) / filename_asdlData
+
+def getPathFilename_asdlDOTpy(versionMinor: int) -> Path:
+	"""Create the path and filename of `asdl.py` from Python 3.`versionMinor`."""
+	return getPath_asdl(versionMinor) / filename_asdlDOTpy
+
+def getPathRelativeRepository(pathFilename: Path) -> PurePosixPath:
+	"""Convert a path in this repository to the path relative to the root of the repository, as GitHub names it."""
+	return PurePosixPath(pathFilename.relative_to(settingsPackage.pathPackage.parent))

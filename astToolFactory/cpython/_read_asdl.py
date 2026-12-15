@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from astToolFactory import settingsManufacturing, settingsPackage
+from astToolFactory import settingsManufacturing
 from astToolFactory._theTypes import asdlSumProtocol
+from astToolFactory.filesystem import getPathFilename_asdlData, getPathFilename_asdlDOTpy
 from hunterMakesPy import inclusive
 from hunterMakesPy.kitFilesystem import importPathFilename2Identifier
 from itertools import chain, repeat
@@ -14,17 +15,9 @@ import polars
 if TYPE_CHECKING:
 	from astToolFactory._theTypes import asdlFieldProtocol, asdlParsedProtocol, asdlTypeProtocol
 	from collections.abc import Callable, Sequence
-	from pathlib import Path
 
 #======== Configuration ========
 rangeVersionMinor: range = range(settingsManufacturing.versionMinor_astMinimumSupported, settingsManufacturing.versionMinorMaximum + inclusive)
-relativePathCpython: str = '../data'
-filename_asdlData: str = 'Python.asdl'
-filename_asdlDOTpy: str = 'asdl.py'
-
-def getPath_asdl(versionMinor: int) -> Path:
-	"""Create physical path for Python.asdl file."""
-	return settingsPackage.pathPackage / relativePathCpython / f'3.{versionMinor}'
 
 def _extractClasses(typeDefinition: asdlTypeProtocol) -> list[tuple[str, list[str], list[str]]]:
 	attributes: list[str] = _getIdentifiers(typeDefinition.value.attributes)
@@ -39,9 +32,8 @@ def _getIdentifiers(boxOfField: Sequence[asdlFieldProtocol]) -> list[str]:
 	return list(map(attrgetter('name'), boxOfField))
 
 def _read_asdlVersion(versionMinor: int) -> polars.DataFrame:
-	path_asdl: Path = getPath_asdl(versionMinor)
-	asdl_parse: Callable[[str], asdlParsedProtocol] = importPathFilename2Identifier(path_asdl / filename_asdlDOTpy, 'parse')
-	return (polars.DataFrame(chain.from_iterable(map(_extractClasses, asdl_parse(str(path_asdl / filename_asdlData)).dfns))
+	asdl_parse: Callable[[str], asdlParsedProtocol] = importPathFilename2Identifier(getPathFilename_asdlDOTpy(versionMinor), 'parse')
+	return (polars.DataFrame(chain.from_iterable(map(_extractClasses, asdl_parse(str(getPathFilename_asdlData(versionMinor))).dfns))
 			, schema={'ClassDefIdentifier': polars.String, 'match_args': polars.List(polars.String), '_attributes': polars.List(polars.String)}
 			, orient='row')
 		.with_columns(polars.lit(versionMinor, dtype=polars.Int64).alias('versionMinorPythonInterpreter')))

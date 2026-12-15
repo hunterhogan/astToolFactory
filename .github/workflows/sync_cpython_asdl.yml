@@ -32,5 +32,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
-          pip install PyGithub
-          python astToolFactory/cpython/sync_cpython_asdl.py
+          pip install --editable .
+          python -m astToolFactory.cpython.sync_cpython_asdl

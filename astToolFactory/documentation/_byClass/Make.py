@@ -818,7 +818,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.JoinedStr"
 listDocstring.append(Docstring(f"{identifierToolClass}.keyword"
     , aDocument("Make an `ast.keyword` for a keyword argument or `**` unpacking.")
     , aDocument("Use an `ast.keyword` in a call or class definition to represent forms such as `temperature=350` or `**settings`.")
-    , Parameters={"Buffalo_buffalo_Buffalo_buffalo_buffalo_buffalo_Buffalo_buffalo": aDocument(f"Keyword name, stored in `ast.keyword.arg` ({diminutive2etymology['arg']}). Pass `None` explicitly for `**mapping`.", "str | None")
+    , Parameters={"Buffalo_buffalo_Buffalo_buffalo_buffalo_buffalo_Buffalo_buffalo": aDocument(f"Keyword name, stored in `ast.keyword.arg` ({diminutive2etymology['arg']}). `None` makes `**mapping`; omit it if you pass `value` by keyword.", "str | None = None")
         , "value": aDocument("Argument value expression. For `**mapping`, this is the expression that provides the mapping "
             f"(`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr")
         , "**keywordArguments": attributes}
@@ -834,7 +834,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.keyword"
             "    ```python\n"
             "    from astToolkit import Make\n"
             "\n"
-            "    unpackedArguments = Make.keyword(None, Make.Name('settings'))\n"
+            "    unpackedArguments = Make.keyword(value=Make.Name('settings'))\n"
             "    ```")}
 ))
 

@@ -9,8 +9,8 @@ from astToolFactory.datacenter import (
 from astToolFactory.documentation import docstrings, docstringWarning, makeDocstringBe, makeDocstringGrab
 from astToolFactory.factory._prefabricated import (
 	FunctionDef_boolopJoinMethod, FunctionDef_join_boolop, FunctionDef_join_operator, FunctionDef_operatorJoinMethod, FunctionDefBe_at,
-	FunctionDefGrab_andDoAllOf, FunctionDefGrab_index, ignoreAbstractClassWarning, keywordMake_Import_names, list_argMake_Import,
-	listOverloads_keyword, typeVariables)
+	FunctionDefGrab_andDoAllOf, FunctionDefGrab_index, ignoreAbstractClassWarning, keywordMake_Import_names, keywordMake_keyword_value,
+	list_argMake_Import, list_argMake_keyword, listOverloads_keyword, typeVariables)
 from astToolFactory.filesystem import writeModule
 from astToolkit import IfThis, Make, NodeChanger, Then
 from astToolkit.ohWow import unjoinBinOP
@@ -325,7 +325,7 @@ def makeToolMake(identifierToolClass: str, **keywordArguments: Any) -> None:
 			continue
 		if ClassDefIdentifier == "keyword":
 			list4ClassDefBody.extend(listOverloads_keyword)
-			list4ModuleBody.append(Make.ImportFrom("typing", [Make.alias("overload")]))
+			list4ModuleBody.append(Make.ImportFrom("typing", [Make.alias("cast"), Make.alias("overload")]))
 
 		if kwarg_annotationIdentifier != "No":
 			listCall_keyword.append(keywordKeywordArguments4Call)
@@ -346,6 +346,10 @@ def makeToolMake(identifierToolClass: str, **keywordArguments: Any) -> None:
 				listFunctionDef_args = [*list_argMake_Import, *listFunctionDef_args[1:None]]
 				defaults = [Make.Constant(None), *defaults[1:None]]
 				listCall_keyword = [keywordMake_Import_names, *listCall_keyword[1:None]]
+			if ClassDefIdentifier == "keyword":
+				listFunctionDef_args = list_argMake_keyword
+				defaults = [Make.Constant(None), Make.Constant(None)]
+				listCall_keyword = [listCall_keyword[0], keywordMake_keyword_value, *listCall_keyword[2:None]]
 			body = [docstrings[settingsManufacturing.identifiers[identifierToolClass]][ClassDefIdentifier]
 				, Make.Return(Make.Call(classAs_astAttribute, list_keyword=listCall_keyword))]
 

@@ -37,7 +37,8 @@ def make_astTypes(identifierModule: str, **keywordArguments: Any) -> None:
 	list4ModuleImports: list[ast.stmt] = [
 		Make.ImportFrom('__future__', [Make.alias('annotations')])
 		, Make.ImportFrom("types", [Make.alias("EllipsisType")])
-		, Make.ImportFrom("typing", [Make.alias("Any"), Make.alias("TypeAlias", "typing_TypeAlias"), Make.alias("TypedDict"), Make.alias("TypeVar", "typing_TypeVar")])
+		, Make.ImportFrom("typing", [Make.alias("Any"), Make.alias("TypeAlias", "typing_TypeAlias"), Make.alias("TypeVar", "typing_TypeVar")])
+		, Make.ImportFrom("typing_extensions", [Make.alias("TypedDict")])
 		, Make.Import("ast")
 		, Make.Import("sys")
 	]
