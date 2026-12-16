@@ -90,7 +90,7 @@ def _getTypeEndPosition(astClassDef: ast.ClassDef, typeEndPositionDefault: str) 
 			return None
 
 def _isName_astClass(node: ast.AST) -> TypeIs[ast.Name]:
-	return Be.Name(node) and (node.id in vars(ast) and isinstance(getattr(ast, node.id), type) and issubclass(getattr(ast, node.id), ast.AST))  # pyrefly: ignore[missing-attribute] https://github.com/pyrefly-org/pyrefly/issues/5809
+	return Be.Name(node) and (node.id in vars(ast) and isinstance(getattr(ast, node.id), type) and issubclass(getattr(ast, node.id), ast.AST))
 
 def _make_astAttribute(ClassDefIdentifier: str) -> ast.expr:
 	"""Construct an `ast.Attribute` expression for a class name.
