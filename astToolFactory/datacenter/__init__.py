@@ -11,5 +11,6 @@ AFAIK, however, I cannot use it to simplify the definition of the 'private' API 
 from __future__ import annotations
 
 from astToolFactory.datacenter._dataServer import (
-	getAttributesBe as getAttributesBe, getElementsBe as getElementsBe, getElementsDOT as getElementsDOT, getElementsGrab as getElementsGrab,
-	getElementsMake as getElementsMake, getElementsTypeAlias as getElementsTypeAlias, getFieldTypesGrab as getFieldTypesGrab)
+	getElementsBe as getElementsBe, getElementsDOT as getElementsDOT, getElementsGrab as getElementsGrab, getElementsMake as getElementsMake)
+from astToolFactory.datacenter._dataServerAnnex import (
+	getAttributesBe as getAttributesBe, getElementsTypeAlias as getElementsTypeAlias, getFieldTypesGrab as getFieldTypesGrab)

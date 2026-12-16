@@ -21,6 +21,7 @@
 				"path": "${env:APPDATA}/Code Spell Checker/code-spell-dictionary-user.txt"
 			}
 		},
+		"python.analysis.diagnosticsSource": "Pylance + Pyrefly",
 	},
 	"extensions": {
 		"recommendations": [

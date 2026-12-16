@@ -6,12 +6,12 @@ from astToolFactory import (
 	settingsManufacturing)
 from astToolFactory.datacenter import (
 	getElementsBe, getElementsDOT, getElementsGrab, getElementsMake, getElementsTypeAlias, getFieldTypesGrab)
-from astToolFactory.documentation import docstrings, docstringWarning, makeDocstringBe, makeDocstringGrab
+from astToolFactory.documentation import docstrings, makeDocstringBe, makeDocstringGrab
+from astToolFactory.factory._filesystem import _writeClass
 from astToolFactory.factory._prefabricated import (
 	FunctionDef_boolopJoinMethod, FunctionDef_join_boolop, FunctionDef_join_operator, FunctionDef_operatorJoinMethod, FunctionDefBe_at,
 	FunctionDefGrab_andDoAllOf, FunctionDefGrab_index, ignoreAbstractClassWarning, keywordMake_Import_names, keywordMake_keyword_value,
 	list_argMake_Import, list_argMake_keyword, listOverloads_keyword, typeVariables)
-from astToolFactory.filesystem import writeModule
 from astToolkit import IfThis, Make, NodeChanger, Then
 from astToolkit.ohWow import unjoinBinOP
 from humpy_cytoolz import compose
@@ -31,8 +31,13 @@ for customTuple in getElements*
 list4ModuleBody
 writeClass
 
-What if getElements* always returned the same dataclass with the same attributes, but not all attributes were populated?
-Then, I could pass the dataclass around more easily.
+What if getElements* always returned the same dataclass with the same attributes, but not all
+attributes were populated? Then, I could pass the dataclass around more easily.
+
+ClassDefIdentifier, classAs_astAttribute, listFunctionDef_args, kwarg_annotationIdentifier, defaults, overloadDefinition, listCall_keyword, guardVersion, versionMinorMinimum
+identifierTypeOfNode, list_ast_expr, attribute, guardVersion, versionMinorMinimum in getElementsGrab
+identifierTypeOfNode, list_ast_expr, attribute, guardVersion, versionMinorMinimum, overloadDefinition in getElementsDOT
+ClassDefIdentifier, classAs_astAttribute, listTupleAttributes, versionMinorMinimum in getElementsBe
 """
 
 def _makeImportTypes(**keywordArguments: Any) -> ast.ImportFrom:
@@ -369,28 +374,3 @@ def makeToolMake(identifierToolClass: str, **keywordArguments: Any) -> None:
 		Make.If(Make.Name('TYPE_CHECKING'), body=list4TypeCheckingBody),
 		ignoreAbstractClassWarning,
 	])
-
-def _writeClass(identifierClass: str, list4ClassDefBody: list[ast.stmt], list4ModuleBody: list[ast.stmt], identifierModulePrefix: str | None = '_tool') -> None:
-	"""Write a class definition and its module to disk.
-
-	Parameters
-	----------
-	identifierClass : str
-			Name of the class to write.
-	list4ClassDefBody : list[ast.stmt]
-			Statements for the class body.
-	list4ModuleBody : list[ast.stmt]
-			Statements for the module body.
-	identifierModulePrefix : str | None = '_tool'
-			Prefix for the module identifier.
-	"""
-	identifierModule: str = (identifierModulePrefix or "") + identifierClass
-	return writeModule(
-		Make.Module([
-			docstringWarning,
-			Make.ImportFrom('__future__', [Make.alias('annotations')]),
-			*list4ModuleBody,
-			Make.ClassDef(identifierClass, body=list4ClassDefBody),
-		])
-		, identifierModule
-	)
