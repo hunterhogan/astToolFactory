@@ -80,14 +80,14 @@ def getElementsDOT(_identifierToolClass: str, **keywordArguments: Any) -> list[t
 		.select(elementsTarget).rows())
 
 def getElementsGrab(_identifierToolClass: str, **keywordArguments: Any) -> list[tuple[str, list[ast.expr], str, int, int]]:
-	listColumnsHARDCODED: list[str] = ['attribute', 'type_astSuperClasses', 'versionMinorMinimumAttribute', 'TypeAlias_hasDOTIdentifier', 'type_astSuperClasses_ast_expr']
+	listColumnsHARDCODED: list[str] = ['attribute', 'attributeType', 'versionMinorMinimumAttribute', 'TypeAlias_hasDOTIdentifier', 'attributeType_ast_expr']
 	listColumns: list[str] = listColumnsHARDCODED
 	del listColumnsHARDCODED
 
 	dataframe: polars.DataFrame = (getDataframe(**keywordArguments).lazy()
 		.filter(polars.col('attributeKind') == '_field')
 		.select(listColumns)
-		.rename({'type_astSuperClasses': 'attributeType', 'versionMinorMinimumAttribute': 'versionMinorMinimum', 'type_astSuperClasses_ast_expr': 'type_ast_expr'})
+		.rename({'versionMinorMinimumAttribute': 'versionMinorMinimum', 'attributeType_ast_expr': 'type_ast_expr'})
 		.filter(polars.col('versionMinorMinimum') == polars.col('versionMinorMinimum').min().over('attribute', 'attributeType'))
 		.unique(subset=['attribute', 'attributeType'])
 		#=SIN= sort, `.to_lowercase()`: the frame is stored in class order, and `Grab` lists its methods by attribute, then the types of each union, case-insensitive.

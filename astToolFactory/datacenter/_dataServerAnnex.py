@@ -16,20 +16,20 @@ def getAttributesBe(**keywordArguments: Any) -> dict[tuple[str, int], list[str]]
 			.unique(subset=['ClassDefIdentifier', 'versionMinorMinimumClass'], keep='first', maintain_order=True)
 			.collect().iter_rows()}
 
-def getFieldTypesGrab(**keywordArguments: Any) -> dict[tuple[str, int], list[tuple[str, str, list[str]]]]:
+def getFieldTypesGrab(**keywordArguments: Any) -> dict[tuple[str, int], list[tuple[str, list[str]]]]:
 	fields: polars.LazyFrame = (getDataframe(**keywordArguments).lazy()
 		.filter(polars.col('attributeKind') == '_field')
-		.select('attribute', 'attributeType', 'type_astSuperClasses', 'ClassDefIdentifier', 'versionMinorMinimumAttribute'))
+		.select('attribute', 'attributeType', 'ClassDefIdentifier', 'versionMinorMinimumAttribute'))
 	versions: polars.LazyFrame = fields.select(
 		'attribute', polars.col('versionMinorMinimumAttribute').alias('versionMinorMinimum')).unique()
 
 	return (fields.join(versions, on='attribute', how='inner')
 		.filter(polars.col('versionMinorMinimumAttribute') <= polars.col('versionMinorMinimum'))
-		.group_by('attribute', 'versionMinorMinimum', 'attributeType', 'type_astSuperClasses')
+		.group_by('attribute', 'versionMinorMinimum', 'attributeType')
 		#=SIN= sort: `group_by` returns its groups in no fixed order, and the docstrings of `Grab` must not change between runs.
 		.agg(polars.col('ClassDefIdentifier').unique().sort())
 		#=SIN= sort: `group_by` returns its groups in no fixed order, and the docstrings of `Grab` must not change between runs.
-		.sort('attributeType', 'type_astSuperClasses')
+		.sort('attributeType')
 		.collect()
 		.rows_by_key(key=['attribute', 'versionMinorMinimum']))
 

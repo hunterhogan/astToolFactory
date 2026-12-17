@@ -25,13 +25,10 @@ docstrings[identifierClass][identifierMethod] = Make.Expr(Make.Constant(
 		"""
 ))
 
-def _describeFieldType(attributeType: str, type_astSuperClasses: str, boxOfClasses: list[str]) -> str:
-	description: str = f"The field has type `{attributeType}` on {', '.join(map('`ast.{}`'.format, boxOfClasses))}."
-	if type_astSuperClasses != attributeType:
-		description += f" The `action` annotation uses `{type_astSuperClasses}` for this type."
-	return description
+def _describeFieldType(attributeType: str, boxOfClasses: list[str]) -> str:
+	return f"The field has type `{attributeType}` on {', '.join(map('`ast.{}`'.format, boxOfClasses))}."
 
-def makeDocstringGrab(attribute: str, ast_exprReturns: ast.expr, boxOfFieldTypes: list[tuple[str, str, list[str]]]) -> ast.Expr:
+def makeDocstringGrab(attribute: str, ast_exprReturns: ast.expr, boxOfFieldTypes: list[tuple[str, list[str]]]) -> ast.Expr:
 	data = Docstring(attribute
 		, aDocument(f"Apply `action` to the `{attribute}` field of an AST node.")
 		, aDocument('\n\n'.join(starmap(_describeFieldType, boxOfFieldTypes)))

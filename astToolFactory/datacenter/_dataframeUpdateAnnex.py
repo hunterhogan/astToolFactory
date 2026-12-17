@@ -122,11 +122,10 @@ _columns: list[str] = [
 
 	# Per-row computations; each comment names the creator.
 	'classAs_astAttribute',  # updateDataframe: construct ast.ClassDefIdentifier expressions.
+	'attributeType_ast_expr',  # updateDataframe: parse attributeType.
 	'list2Sequence',  # _makeColumn_list2Sequence: identify covariant list types using astSuperClasses.
 	'type_ast_expr',  # _makeColumn_type_ast_expr: parse attribute types after applying list2Sequence.
-	'type_astSuperClasses',  # updateDataframe: replace superclass names using astSuperClasses.
 	'ast_arg',  # _makeColumn_ast_arg: construct arguments from attributeRename and type_ast_expr.
-	'type_astSuperClasses_ast_expr',  # updateDataframe: parse type_astSuperClasses.
 	'TypeAlias_hasDOTIdentifier',  # updateDataframe: construct identifiers for _field rows.
 	'TypeAlias_hasDOTSubcategory',  # _makeColumnTypeAlias_hasDOTSubcategory: combine the alias identifier and attributeType.
 

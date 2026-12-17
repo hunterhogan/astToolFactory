@@ -753,19 +753,11 @@ def updateDataframe() -> None:
 	dataframe = _makeColumn_kwarg_annotationIdentifier(dataframe)
 	dataframe = dataframe.lazy().with_columns(polars.Series('classAs_astAttribute',
 		map(_make_astAttribute, dataframe['ClassDefIdentifier']), dtype=polars.Object)).collect()
+	dataframe = dataframe.lazy().with_columns(polars.Series('attributeType_ast_expr',
+		map(pythonCode2ast_expr, dataframe['attributeType']), dtype=polars.Object)).collect()
 	dataframe = _makeColumn_list2Sequence(dataframe)
 	dataframe = _makeColumn_type_ast_expr(dataframe)
-	dataframe = dataframe.lazy().with_columns(polars.col('attributeType').str.replace_many(
-		list(map('ast.'.__add__, settingsManufacturing.astSuperClasses)), list(settingsManufacturing.astSuperClasses.values()), leftmost=True)
-		.alias('type_astSuperClasses')).collect()
 	dataframe = _makeColumn_ast_arg(dataframe)
-	dataframeTypes: polars.DataFrame = (dataframe.lazy().with_row_index('rowIndex')
-		.filter(polars.col('type_astSuperClasses') != 'No').select('rowIndex', 'type_astSuperClasses').collect())
-	dataframeTypes = dataframeTypes.lazy().with_columns(polars.Series('type_astSuperClasses_ast_expr',
-		map(pythonCode2ast_expr, dataframeTypes['type_astSuperClasses']), dtype=polars.Object)).collect()
-	dataframe = (dataframe.lazy().with_row_index('rowIndex')
-		.join(dataframeTypes.lazy().select('rowIndex', 'type_astSuperClasses_ast_expr'), on='rowIndex', how='left', maintain_order='left')
-		.drop('rowIndex').collect())
 	dataframe = dataframe.lazy().with_columns(polars.when(polars.col('attributeKind') == '_field')
 		.then(polars.lit('hasDOT') + polars.col('attribute')).otherwise(polars.lit('No')).alias('TypeAlias_hasDOTIdentifier')).collect()
 	dataframe = _makeColumnTypeAlias_hasDOTSubcategory(dataframe)
