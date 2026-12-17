@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from astToolFactory import noMinimum, settingsManufacturing
 from astToolFactory.datacenter._dataStructures import _makeColumn_guardVersion, getDataframe
-from typing import cast, TYPE_CHECKING
+from typing import TYPE_CHECKING
 import polars
 
 if TYPE_CHECKING:
@@ -32,47 +32,6 @@ def getFieldTypesGrab(**keywordArguments: Any) -> dict[tuple[str, int], list[tup
 		.sort('attributeType')
 		.collect()
 		.rows_by_key(key=['attribute', 'versionMinorMinimum']))
-
-def _getTableTypeAlias(**keywordArguments: Any) -> polars.DataFrame:
-	listColumnsHARDCODED: list[str] = ['attribute', 'TypeAlias_hasDOTSubcategory', 'ClassDefIdentifier', 'versionMinorMinimumAttribute', 'classAs_astAttribute', 'TypeAlias_hasDOTIdentifier', 'list4TypeAlias_value', 'hashable_list4TypeAlias_value', 'list4TypeAliasSubcategories']
-	listColumns: list[str] = listColumnsHARDCODED
-	del listColumnsHARDCODED
-	dataframe: polars.LazyFrame = (getDataframe(**(keywordArguments | {'modifyVersionMinorMinimum': False})).lazy()
-		.filter(polars.col('attributeKind') == '_field')
-		.select(listColumns)
-		.sort(listColumns[3], descending=True, maintain_order=True)
-		.sort(polars.col(listColumns[:3]).str.to_lowercase(), maintain_order=True)
-		.unique(subset=listColumns[:4], keep='last', maintain_order=True)
-		.rename({listColumns[3]: 'versionMinorMinimum'})
-		.sort('versionMinorMinimum', maintain_order=True))
-	if keywordArguments.get('modifyVersionMinorMinimum', True):
-		dataframe = dataframe.with_columns(
-			polars.when(polars.col('versionMinorMinimum') > settingsManufacturing.pythonMinimumVersionMinor)
-			.then('versionMinorMinimum').otherwise(noMinimum).alias('versionMinorMinimum')
-		)
-	dataframe = dataframe.unique(subset=['attribute', 'TypeAlias_hasDOTSubcategory', 'versionMinorMinimum'], keep='last', maintain_order=True)
-	summaries: polars.LazyFrame = (dataframe
-		.filter(polars.col('TypeAlias_hasDOTSubcategory').n_unique().over('attribute') > 1)
-		.unique(subset=['attribute', 'TypeAlias_hasDOTSubcategory'], keep='last', maintain_order=True)
-		.unique(subset=['attribute', 'versionMinorMinimum'], keep='first', maintain_order=True)
-		.select('attribute', 'TypeAlias_hasDOTSubcategory', 'versionMinorMinimum', polars.lit(value=True).alias('summary')))
-	return (dataframe.join(summaries, on=['attribute', 'TypeAlias_hasDOTSubcategory', 'versionMinorMinimum'], how='left', maintain_order='left')
-		.with_columns(polars.when(polars.col('summary').fill_null(value=False))
-			.then(polars.lit([False, True])).otherwise(polars.lit([False])).alias('summary'))
-		.explode('summary')
-		.with_columns(
-			polars.when('summary').then(polars.lit('No')).otherwise('TypeAlias_hasDOTSubcategory').alias('TypeAlias_hasDOTSubcategory'),
-			polars.when('summary').then('list4TypeAliasSubcategories').otherwise('list4TypeAlias_value').alias('list4TypeAlias_value')
-		)
-		.sort('attribute', 'summary', maintain_order=True)
-		.with_columns(polars.when(
-			(polars.col('TypeAlias_hasDOTSubcategory').n_unique().over('attribute') == 1)
-			| (polars.col('TypeAlias_hasDOTSubcategory') == 'No')
-		).then('TypeAlias_hasDOTIdentifier').otherwise('TypeAlias_hasDOTSubcategory').alias('identifierTypeAlias'))
-		.pipe(_makeColumn_guardVersion, 'identifierTypeAlias')
-		.sort('identifierTypeAlias', 'versionMinorMinimum', descending=[False, True], maintain_order=True)
-		.select('identifierTypeAlias', 'list4TypeAlias_value', 'guardVersion', 'versionMinorMinimum')
-		.collect())
 
 def getElementsTypeAlias(**keywordArguments: Any) -> list[tuple[str, list[ast.expr], int, int]]:
 	"""Retrieve and refine TypeAlias definitions for code generation.
@@ -107,4 +66,42 @@ def getElementsTypeAlias(**keywordArguments: Any) -> list[tuple[str, list[ast.ex
 		(Identifier, List of Types, Guard Version, Minimum Minor Version).
 
 	"""
-	return cast('list[tuple[str, list[ast.expr], int, int]]', _getTableTypeAlias(**keywordArguments).rows())
+	dataframe: polars.LazyFrame = (getDataframe(**(keywordArguments | {'modifyVersionMinorMinimum': False})).lazy()
+		.filter(polars.col('attributeKind') == '_field')
+		.select('attribute', 'TypeAlias_hasDOTSubcategory', 'versionMinorMinimumAttribute'
+			, 'TypeAlias_hasDOTIdentifier', 'list4TypeAlias_value', 'list4TypeAliasSubcategories')
+		.rename({'versionMinorMinimumAttribute': 'versionMinorMinimum'})
+		#=SIN= sort, `.to_lowercase()`: keep the newest definition when versions collapse and choose summary subcategories case-insensitively.
+		.sort('versionMinorMinimum', 'attribute', polars.col('TypeAlias_hasDOTSubcategory').str.to_lowercase(), maintain_order=True))
+
+	if keywordArguments.get('modifyVersionMinorMinimum', True):
+		dataframe = dataframe.with_columns(
+			polars.when(polars.col('versionMinorMinimum') > settingsManufacturing.pythonMinimumVersionMinor)
+			.then('versionMinorMinimum').otherwise(noMinimum).alias('versionMinorMinimum')
+		)
+
+	dataframe = dataframe.unique(subset=['attribute', 'TypeAlias_hasDOTSubcategory', 'versionMinorMinimum'], keep='last', maintain_order=True)
+	summaries: polars.LazyFrame = (dataframe
+		.filter(polars.col('TypeAlias_hasDOTSubcategory').n_unique().over('attribute') > 1)
+		.unique(subset=['attribute', 'TypeAlias_hasDOTSubcategory'], keep='last', maintain_order=True)
+		.unique(subset=['attribute', 'versionMinorMinimum'], keep='first', maintain_order=True)
+		.select('attribute', 'TypeAlias_hasDOTSubcategory', 'versionMinorMinimum', polars.lit(value=True).alias('summary')))
+
+	return (dataframe.join(summaries, on=['attribute', 'TypeAlias_hasDOTSubcategory', 'versionMinorMinimum'], how='left', maintain_order='left')
+		.with_columns(polars.when(polars.col('summary').fill_null(value=False))
+			.then(polars.lit([False, True])).otherwise(polars.lit([False])).alias('summary'))
+		.explode('summary')
+		.with_columns(
+			polars.when('summary').then(polars.lit('No')).otherwise('TypeAlias_hasDOTSubcategory').alias('TypeAlias_hasDOTSubcategory'),
+			polars.when('summary').then('list4TypeAliasSubcategories').otherwise('list4TypeAlias_value').alias('list4TypeAlias_value')
+		)
+		.with_columns(polars.when(
+			(polars.col('TypeAlias_hasDOTSubcategory').n_unique().over('attribute') == 1)
+			| (polars.col('TypeAlias_hasDOTSubcategory') == 'No')
+		).then('TypeAlias_hasDOTIdentifier').otherwise('TypeAlias_hasDOTSubcategory').alias('identifierTypeAlias'))
+		#=SIN= sort: emit aliases by identifier and newest version first, with attribute and summary order breaking guard-rank ties.
+		.sort('identifierTypeAlias', 'versionMinorMinimum', 'attribute', 'summary'
+			, descending=[False, True, False, False], maintain_order=True)
+		.pipe(_makeColumn_guardVersion, 'identifierTypeAlias')
+		.select('identifierTypeAlias', 'list4TypeAlias_value', 'guardVersion', 'versionMinorMinimum')
+		.collect().rows())
