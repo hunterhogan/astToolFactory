@@ -149,15 +149,6 @@ _columns: list[str] = [
 	'listTupleAttributes',
 ]
 
-"""NOTE How to construct an identifier:
-	Use the actual column names, case sensitive.
-	Convert punctuation to underscores:
-		`_` -> `,`
-		`,` -> `_`
-		`__` -> `=`
-		`=` -> `__`
-"""
-
 attributeRename__: dict[Column__attribute | Column__ClassDefIdentifier_attribute, column__value] = {
 	Column__attribute('arg'): column__value('attributeRename', 'Buffalo_buffalo_Buffalo_buffalo_buffalo_buffalo_Buffalo_buffalo'),
 	Column__attribute('asname'): column__value('attributeRename', 'asName'),
