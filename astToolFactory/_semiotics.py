@@ -29,6 +29,8 @@ dictionary_astSuperClasses: dict[str, str] = {
 }
 
 dictionaryIdentifiers: dict[str, str] = {
+	'ast_attributes': 'ast_attributes',
+	'ast_attributes_type_comment': 'ast_attributes_type_comment',
 	'Be': 'Be',
 	'boolopJoinMethod': '_boolopJoinMethod',
 	'DOT': 'DOT',
@@ -36,5 +38,6 @@ dictionaryIdentifiers: dict[str, str] = {
 	'Make': 'Make',
 	'operatorJoinMethod': '_operatorJoinMethod',
 	'SSOT': '_theSSOT',
+	'typeEndPosition': '形intOrNone',
 	'types': 'theTypes',
 }

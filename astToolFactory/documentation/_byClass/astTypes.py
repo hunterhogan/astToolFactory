@@ -234,37 +234,39 @@ listDocstring.append(Docstring(identifier
 ))
 del bound, astClassInfo, subclassesFormatted, identifier
 
-identifier = 'ast_attributes'
-listDocstring.append(Docstring(identifier
-	, summary=aDocument("Optional source positions for an `ast.AST` node whose end positions may be `None`.")
-	, uncategorized=aDocument(
-		"Use `Unpack[ast_attributes]` to annotate `**keywordArguments` of a `Make` method. Every key is optional: `lineno` and "
-		"`end_lineno` are 1-based line numbers, and `col_offset` and `end_col_offset` are 0-based UTF-8 byte offsets. "
-		"Most `ast.expr` and `ast.stmt` subclasses, `ast.alias`, `ast.excepthandler`, and `ast.keyword` use these source positions.")
-))
-del identifier
+identifiers: dict[str, str] = settingsManufacturing.identifiers
 
-identifier = 'ast_attributes_int'
+identifier = identifiers['ast_attributes']
+typeEndPosition = identifiers['typeEndPosition']
 listDocstring.append(Docstring(identifier
-	, summary=aDocument("Optional source positions for an `ast.AST` node whose end positions must be `int`.")
+	, summary=aDocument("Optional source positions for an `ast.AST` node.")
 	, uncategorized=aDocument(
-		"Use `Unpack[ast_attributes_int]` to annotate `**keywordArguments` of a `Make` method. Every key is optional, but "
-		"`end_lineno` and `end_col_offset` cannot be `None`. `lineno` and `end_lineno` are 1-based line numbers, and `col_offset` "
-		"and `end_col_offset` are 0-based UTF-8 byte offsets. `ast.pattern`, `ast.type_param`, their subclasses, and `ast.TypeAlias` "
-		"use these source positions.")
+		f"You can annotate `**keywordArguments` of a `Make` method with `Unpack[{identifier}]` so that the method accepts the "
+		"source positions of the node that it makes. Every key is optional. `lineno` and `end_lineno` are 1-based line "
+		"numbers, and `col_offset` and `end_col_offset` are 0-based UTF-8 byte offsets. Most `ast.expr` and `ast.stmt` "
+		f"subclasses, `ast.alias`, `ast.excepthandler`, and `ast.keyword` use `{identifier}`."
+		"\n\n"
+		f"The type parameter `{typeEndPosition}` is the type of `end_lineno` and `end_col_offset`, and "
+		"its default is `int | None`, so `end_lineno` and `end_col_offset` may be `None`. `ast.pattern`, "
+		f"`ast.type_param`, their subclasses, and `ast.TypeAlias` use `{identifier}[int]`, so their `end_lineno` and "
+		"`end_col_offset` cannot be `None`.")
 ))
-del identifier
+del identifier, typeEndPosition
 
-identifier = 'ast_attributes_type_comment'
+identifier = identifiers['ast_attributes_type_comment']
+identifier_ast_attributes = identifiers['ast_attributes']
+typeEndPosition = identifiers['typeEndPosition']
 listDocstring.append(Docstring(identifier
 	, summary=aDocument("Optional source positions and `type_comment` for an `ast.AST` node that accepts a type comment.")
 	, uncategorized=aDocument(
-		"Use `Unpack[ast_attributes_type_comment]` to annotate `**keywordArguments` of a `Make` method. Every key is optional. "
-		"The source positions are the same as in `ast_attributes`, and `type_comment` is the text of a `# type:` comment or `None`. "
-		"`ast.arg`, `ast.Assign`, `ast.AsyncFor`, `ast.AsyncFunctionDef`, `ast.AsyncWith`, `ast.For`, `ast.FunctionDef`, and "
-		"`ast.With` use these attributes.")
+		f"You can annotate `**keywordArguments` of a `Make` method with `Unpack[{identifier}]` so that the method accepts the "
+		"source positions and the type comment of the node that it makes. Every key is optional. `lineno`, `col_offset`, "
+		f"`end_lineno`, `end_col_offset`, and the type parameter `{typeEndPosition}` have the same meaning as in "
+		f"`{identifier_ast_attributes}`. `type_comment` is the text after `# type:` in a type comment, or `None`. `ast.arg`, "
+		"`ast.Assign`, `ast.AsyncFor`, `ast.AsyncFunctionDef`, `ast.AsyncWith`, `ast.For`, `ast.FunctionDef`, and `ast.With` "
+		f"use `{identifier}`.")
 ))
-del identifier
+del identifier, identifier_ast_attributes, typeEndPosition
 
 for data in listDocstring:
 	docstrings[identifierToolClass][data.identifier] = Make.Expr(Make.Constant(make1docstring(data)))

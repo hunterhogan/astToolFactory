@@ -114,8 +114,8 @@ def getElementsGrab(_identifierToolClass: str, **keywordArguments: Any) -> list[
 		.with_columns(gatherObjects(dataframe.get_column('type_ast_expr'), dataframeDefinitions.get_column('boxOf次Member')).alias('list_ast_expr'))
 		.select(elementsTarget).rows())
 
-def getElementsMake(_identifierToolClass: str, **keywordArguments: Any) -> list[tuple[str, list[ast.arg], str, list[ast.expr], ast.expr, bool, list[ast.keyword], int, int]]:
-	listColumnsHARDCODED: list[str] = ['ClassDefIdentifier', 'versionMinorMinimumClass', 'versionMinorMinimum_match_args', 'listFunctionDef_args', 'kwarg_annotationIdentifier', 'listDefaults', 'classAs_astAttribute', 'listCall_keyword']
+def getElementsMake(_identifierToolClass: str, **keywordArguments: Any) -> list[tuple[str, list[ast.arg], str, ast.expr | None, list[ast.expr], ast.expr, bool, list[ast.keyword], int, int]]:
+	listColumnsHARDCODED: list[str] = ['ClassDefIdentifier', 'versionMinorMinimumClass', 'versionMinorMinimum_match_args', 'listFunctionDef_args', 'kwarg_annotationIdentifier', 'kwarg_annotation', 'listDefaults', 'classAs_astAttribute', 'listCall_keyword']
 	listColumns: list[str] = listColumnsHARDCODED
 	del listColumnsHARDCODED
 
@@ -127,5 +127,5 @@ def getElementsMake(_identifierToolClass: str, **keywordArguments: Any) -> list[
 		.with_columns(polars.lit(value=False).alias('overloadDefinition'))
 		.collect())
 
-	elementsTarget: list[str] = ['ClassDefIdentifier', 'listFunctionDef_args', 'kwarg_annotationIdentifier', 'listDefaults', 'classAs_astAttribute', 'overloadDefinition', 'listCall_keyword', 'guardVersion', 'versionMinorMinimum']
+	elementsTarget: list[str] = ['ClassDefIdentifier', 'listFunctionDef_args', 'kwarg_annotationIdentifier', 'kwarg_annotation', 'listDefaults', 'classAs_astAttribute', 'overloadDefinition', 'listCall_keyword', 'guardVersion', 'versionMinorMinimum']
 	return dataframe.select(elementsTarget).rows()

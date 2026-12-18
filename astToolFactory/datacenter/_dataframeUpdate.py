@@ -18,8 +18,6 @@ assignment.
 from __future__ import annotations
 
 #=SIN= ast classes evaluated during runtime.
-#pyright: reportUnusedImport=false
-from annotationlib import Format, get_annotations
 from ast import (
 	alias, arg, arguments, Attribute, boolop, cmpop, comprehension, ExceptHandler, expr, expr_context, Interpolation, keyword, match_case,
 	Name, operator, pattern, stmt, Subscript, TemplateStr, type_param, TypeIgnore, unaryop, withitem)
@@ -28,9 +26,9 @@ from astToolFactory.cpython import read_asdl
 from astToolFactory.datacenter._dataframeUpdateAnnex import (
 	_columns, attributeRename__, attributeType__ClassDefIdentifier_attribute, defaultValue__, move2keywordArguments__, orElse__)
 from astToolFactory.datacenter._dataStructures import gatherObjects
+from astToolFactory.factory import make_ast_attributes
 from astToolFactory.filesystem import writeDataframe
-from astToolkit import (
-	ast_attributes, ast_attributes_int, ast_attributes_type_comment, Be, DOT, IfThis, Make, NodeChanger, NodeTourist, Then)
+from astToolkit import Be, DOT, IfThis, Make, NodeChanger, NodeTourist, Then
 from astToolkit.changeDef import makeDictionaryClassDef
 from astToolkit.filesystem import parsePathFilename2astModule
 from astToolkit.ohWow import pythonCode2ast_expr
@@ -79,6 +77,13 @@ def _getAnnotations(astClassDef: ast.ClassDef) -> list[dict[str, str]]:
 	boxOfAnnAssign: list[ast.AnnAssign] = []
 	NodeTourist[ast.AnnAssign, ast.AnnAssign](Be.AnnAssign.targetIs(Be.Name), Then.appendTo(boxOfAnnAssign)).visit(astClassDef)
 	return list(map(_makeAnnotation, boxOfAnnAssign))
+
+def _get_kwarg_annotationStub(astClassDef: ast.ClassDef) -> str | None:
+	match NodeTourist[ast.Subscript, ast.expr](IfThis.isSubscriptIdentifier('Unpack'), DOT.slice).captureLastMatch(astClassDef):
+		case ast.expr() as kwarg_annotationStub:
+			return ast.unparse(kwarg_annotationStub)
+		case _:
+			return None
 
 def _getTypeEndPosition(astClassDef: ast.ClassDef, typeEndPositionDefault: str) -> str | None:
 	match NodeTourist[ast.Subscript, ast.expr](IfThis.isSubscriptIdentifier('Unpack'), DOT.slice).captureLastMatch(astClassDef):
@@ -155,7 +160,8 @@ def _getDataFromPythonFiles(dataframe: polars.DataFrame) -> polars.DataFrame:
 	that type, as in `Unpack[_Attributes[int]]`, or uses the default of the type variable, as in
 	`Unpack[_Attributes]`. A class without its own constructor in the stub, such as `Pass`, uses the
 	constructor of its `base`. The annotation of each attribute therefore matches the constructor that
-	the class gets in `ast.pyi`.
+	the class gets in `ast.pyi`. The column `kwarg_annotationStub` keeps the annotation inside `Unpack`
+	as the constructor writes it, such as `_Attributes[int]` or `_Attributes`.
 
 	The dataframe gets three kinds of rows for each class and version, identified by `attributeKind`.
 	1. `No` is one row for the class itself.
@@ -171,8 +177,8 @@ def _getDataFromPythonFiles(dataframe: polars.DataFrame) -> polars.DataFrame:
 	Returns
 	-------
 	dataframe : polars.DataFrame
-		The dataframe expanded with the columns `deprecated`, `match_args`, `attributeKind`, `attribute`,
-		and `attributeType`.
+		The dataframe expanded with the columns `deprecated`, `match_args`, `kwarg_annotationStub`,
+		`attributeKind`, `attribute`, and `attributeType`.
 
 	"""
 	astModule_astStub: ast.Module = _get_astModule_astStub()
@@ -189,6 +195,7 @@ def _getDataFromPythonFiles(dataframe: polars.DataFrame) -> polars.DataFrame:
 		, polars.Series('deprecated', map(_amIDeprecated, dictionaryClassDef.values()), dtype=polars.Boolean)
 		, polars.Series('typeEndPosition', map(_getTypeEndPosition, dictionaryClassDef.values(), repeat(typeEndPositionDefault))
 			, dtype=polars.String)
+		, polars.Series('kwarg_annotationStub', map(_get_kwarg_annotationStub, dictionaryClassDef.values()), dtype=polars.String)
 		, polars.Series('annotations', map(_getAnnotations, dictionaryClassDef.values())
 			, dtype=polars.List(polars.Struct({'attribute': polars.String, 'attributeType': polars.String})))
 	])
@@ -199,17 +206,19 @@ def _getDataFromPythonFiles(dataframe: polars.DataFrame) -> polars.DataFrame:
 		.with_columns(polars.col('attributeType').str.replace_all('builtins.str', 'str', literal=True)))
 
 	return (dataframe.lazy()
-		.join(dataframeStub.select('ClassDefIdentifier', 'deprecated', 'typeEndPosition'), on='ClassDefIdentifier', how='left', maintain_order='left')
-		.join(dataframeStub.select('ClassDefIdentifier', 'typeEndPosition'), left_on='base', right_on='ClassDefIdentifier', how='left'
-			, suffix='Base', maintain_order='left')
+		.join(dataframeStub.select('ClassDefIdentifier', 'deprecated', 'typeEndPosition', 'kwarg_annotationStub'), on='ClassDefIdentifier', how='left'
+			, maintain_order='left')
+		.join(dataframeStub.select('ClassDefIdentifier', 'typeEndPosition', 'kwarg_annotationStub'), left_on='base', right_on='ClassDefIdentifier'
+			, how='left', suffix='Base', maintain_order='left')
 		.join(read_asdl().lazy(), on=['ClassDefIdentifier', 'versionMinorPythonInterpreter'], how='left', maintain_order='left')
 		.with_columns(polars.col('deprecated') & polars.col('match_args').is_null()
 			, polars.col('match_args').fill_null(polars.lit([], dtype=polars.List(polars.String)))
 			, polars.coalesce('typeEndPosition', 'typeEndPositionBase').alias('typeEndPosition')
+			, polars.coalesce('kwarg_annotationStub', 'kwarg_annotationStubBase').alias('kwarg_annotationStub')
 			, polars.lit(['No']).alias('No')
 			, polars.col('match_args').alias('_field')
 			, polars.col('_attributes').alias('_attribute'))
-		.unpivot(on=['No', '_field', '_attribute'], index=[*dataframe.columns, 'deprecated', 'match_args', 'typeEndPosition']
+		.unpivot(on=['No', '_field', '_attribute'], index=[*dataframe.columns, 'deprecated', 'match_args', 'typeEndPosition', 'kwarg_annotationStub']
 			, variable_name='attributeKind', value_name='attribute')
 		.explode('attribute', empty_as_null=False, keep_nulls=False)
 		.join(dataframeAnnotations, on=['ClassDefIdentifier', 'attribute'], how='left', maintain_order='left')
@@ -274,24 +283,24 @@ def _makeColumn_ast_arg(dataframe: polars.DataFrame) -> polars.DataFrame:
 	return (dataframe.lazy().with_row_index('rowIndex').join(dataframeArguments.lazy().select('rowIndex', 'ast_arg'),
 		on='rowIndex', how='left', maintain_order='left').drop('rowIndex').collect())
 
+def _makeColumn_kwarg_annotation(dataframe: polars.DataFrame) -> polars.DataFrame:
+	list_byColumns: list[str] = ['kwarg_annotationIdentifier', 'kwarg_annotationStub']
+	dataframeAnnotations: polars.DataFrame = (dataframe.lazy().filter(polars.col('kwarg_annotationIdentifier') != 'No')
+		.select(*list_byColumns, polars.col('kwarg_annotationStub')
+			.str.replace('_Attributes', polars.col('kwarg_annotationIdentifier'), literal=True).alias('kwarg_annotation'))
+		.unique(maintain_order=True).collect())
+	dataframeAnnotations = dataframeAnnotations.lazy().with_columns(polars.Series('kwarg_annotation',
+		map(pythonCode2ast_expr, dataframeAnnotations['kwarg_annotation']), dtype=polars.Object)).collect()
+	return dataframe.lazy().join(dataframeAnnotations.lazy(), on=list_byColumns, how='left', maintain_order='left').collect()
+
 def _makeColumn_kwarg_annotationIdentifier(dataframe: polars.DataFrame) -> polars.DataFrame:
 	list_byColumns: list[str] = ['ClassDefIdentifier', 'versionMinorPythonInterpreter']
-	dataframeAnnotations: polars.LazyFrame = (polars.DataFrame([
-		get_annotations(ast_attributes, format=Format.STRING),
-		get_annotations(ast_attributes_int, format=Format.STRING),
-		get_annotations(ast_attributes_type_comment, format=Format.STRING),
-		{},
-	]).lazy().with_columns(polars.Series('kwarg_annotationIdentifier',
-		['ast_attributes', 'ast_attributes_int', 'ast_attributes_type_comment', 'No']))
-		.unpivot(index='kwarg_annotationIdentifier', variable_name='attributeRename', value_name='attributeType')
-		.group_by('kwarg_annotationIdentifier').agg(polars.struct('attributeRename', 'attributeType')
-			.filter(polars.col('attributeType').is_not_null()).unique().sort().alias('annotations')))
-	dataframeKeywords: polars.LazyFrame = (dataframe.lazy().group_by(list_byColumns)
-		.agg(polars.struct('attributeRename', 'attributeType')
-			.filter((polars.col('attributeKind') == '_attribute') | (polars.col('move2keywordArguments') == 'Unpack'))
-			.unique().sort().alias('annotations'))
-		.join(dataframeAnnotations, on='annotations', how='left').drop('annotations'))
-	return dataframe.lazy().join(dataframeKeywords, on=list_byColumns, how='left', maintain_order='left').collect()
+	return dataframe.lazy().with_columns(
+		polars.when((polars.col('move2keywordArguments') == 'Unpack').any().over(list_byColumns))
+			.then(polars.lit(settingsManufacturing.identifiers['ast_attributes_type_comment']))
+		.when((polars.col('attributeKind') == '_attribute').any().over(list_byColumns))
+			.then(polars.lit(settingsManufacturing.identifiers['ast_attributes']))
+		.otherwise(polars.lit('No')).alias('kwarg_annotationIdentifier')).collect()
 
 def _makeColumn_list2Sequence(dataframe: polars.DataFrame) -> polars.DataFrame:
 	"""Identify attributes that require `list` to `Sequence` covariance transformation.
@@ -735,7 +744,8 @@ def updateDataframe() -> None:
 	3. **Refinement** applies selector-based overrides (renames, defaults, and type fixes).
 	4. **Computation** calculates derived columns (types, `ast.arg`, and `ast.keyword`).
 	5. **Aggregation** groups per-class values into lists for template use.
-	6. **Persistence** saves the result to a pickle file.
+	6. **Persistence** writes the `ast_attributes` classes with `make_ast_attributes`, from the rows that
+		decide `kwarg_annotationIdentifier`, then saves the dataframe to a Parquet file.
 
 	The function prepares a new dataframe using this module's stages and
 	`_dataframeUpdateAnnex` configuration dictionaries.
@@ -751,6 +761,7 @@ def updateDataframe() -> None:
 	dataframe = dictionaryToUpdateDataframe(defaultValue__, dataframe)
 	dataframe = dictionaryToUpdateDataframe(orElse__, dataframe)
 	dataframe = _makeColumn_kwarg_annotationIdentifier(dataframe)
+	dataframe = _makeColumn_kwarg_annotation(dataframe)
 	dataframe = dataframe.lazy().with_columns(polars.Series('classAs_astAttribute',
 		map(_make_astAttribute, dataframe['ClassDefIdentifier']), dtype=polars.Object)).collect()
 	dataframe = dataframe.lazy().with_columns(polars.Series('attributeType_ast_expr',
@@ -770,6 +781,10 @@ def updateDataframe() -> None:
 		polars.col('attribute').str.to_lowercase(), descending=[False, True, False], maintain_order=True).collect()
 	# TODO Figure out overload for `Make`
 	dataframe = _makeColumnsFourLists(dataframe)
+	dataframeUnpack: polars.DataFrame = (dataframe.lazy().filter(polars.col('move2keywordArguments') == 'Unpack')
+		.select('attribute', 'attributeType_ast_expr').unique(subset='attribute', keep='first', maintain_order=True).collect())
+	make_ast_attributes(_get_astModule_astStub()
+		, dict(zip(dataframeUnpack['attribute'], dataframeUnpack['attributeType_ast_expr'], strict=True)))
 	writeDataframe(dataframe.lazy().select(_columns).collect(), settingsManufacturing.pathFilenameDataframeAST)
 
 if __name__ == '__main__':

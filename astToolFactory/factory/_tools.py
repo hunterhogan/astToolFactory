@@ -34,7 +34,7 @@ writeClass
 What if getElements* always returned the same dataclass with the same attributes, but not all
 attributes were populated? Then, I could pass the dataclass around more easily.
 
-ClassDefIdentifier, classAs_astAttribute, listFunctionDef_args, kwarg_annotationIdentifier, defaults, overloadDefinition, listCall_keyword, guardVersion, versionMinorMinimum
+ClassDefIdentifier, listFunctionDef_args, kwarg_annotationIdentifier, kwarg_annotation, defaults, classAs_astAttribute, overloadDefinition, listCall_keyword, guardVersion, versionMinorMinimum in getElementsMake
 identifierTypeOfNode, list_ast_expr, attribute, guardVersion, versionMinorMinimum in getElementsGrab
 identifierTypeOfNode, list_ast_expr, attribute, guardVersion, versionMinorMinimum, overloadDefinition in getElementsDOT
 ClassDefIdentifier, classAs_astAttribute, listTupleAttributes, versionMinorMinimum in getElementsBe
@@ -309,7 +309,7 @@ def makeToolMake(identifierToolClass: str, **keywordArguments: Any) -> None:
 		, FunctionDef_boolopJoinMethod
 		, FunctionDef_operatorJoinMethod]
 
-	for (ClassDefIdentifier, listFunctionDef_args, kwarg_annotationIdentifier, defaults, classAs_astAttribute, overloadDefinition,
+	for (ClassDefIdentifier, listFunctionDef_args, kwarg_annotationIdentifier, kwarg_annotation, defaults, classAs_astAttribute, overloadDefinition,
 		listCall_keyword, guardVersion, versionMinorMinimum) in getElementsMake(identifierToolClass, **keywordArguments):
 		# Bypass the manufacture of the tool by using a prefabricated tool from the annex.
 		if ClassDefIdentifier in [subclass.__name__ for subclass in ast.boolop.__subclasses__()]:
@@ -330,11 +330,11 @@ def makeToolMake(identifierToolClass: str, **keywordArguments: Any) -> None:
 			list4ClassDefBody.extend(listOverloads_keyword)
 			list4ModuleBody.append(Make.ImportFrom("typing", [Make.alias("cast"), Make.alias("overload")]))
 
-		if kwarg_annotationIdentifier != "No":
+		if kwarg_annotation is not None:
 			listCall_keyword.append(keywordKeywordArguments4Call)
 			list4TypeCheckingBody.append(Make.ImportFrom(f"{settingsManufacturing.identifierPackage}.{settingsManufacturing.identifiers['types']}", [Make.alias(kwarg_annotationIdentifier)]))
 			kwarg: ast.arg | None = Make.arg(settingsManufacturing.keywordArgumentsIdentifier
-				, annotation=Make.Subscript(Make.Name("Unpack"), slice=Make.Name(kwarg_annotationIdentifier)))
+				, annotation=Make.Subscript(Make.Name("Unpack"), slice=kwarg_annotation))
 		else:
 			kwarg = None
 		decorator_list: list[ast.expr] = [astName_staticmethod]

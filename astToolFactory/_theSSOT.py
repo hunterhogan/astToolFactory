@@ -64,6 +64,7 @@ class ManufacturedPackageSettings(PackageSettings):
 	includeDeprecated: bool = False
 	keywordArgumentsIdentifier: str = 'keywordArguments'
 	pathFilenameDataframeAST: Path = dataclasses.field(default=settingsPackage.pathPackage / 'dataframeAST.parquet')
+	pathFilenamePreTransformed: Path = dataclasses.field(default=settingsPackage.pathPackage / 'factory' / '_preTransformed.py')
 	pathRoot_typeshed: Path = Path('/clones', 'typeshed', 'stdlib')
 	pythonMinimumVersionMinor: int = noMinimum
 	versionMinor_astMinimumSupported: int = noMinimum
@@ -134,6 +135,8 @@ keywordArgumentsIdentifier : str = "keywordArguments"
     The identifier to use for keyword arguments.
 pathFilenameDataframeAST : Path
     Path to the Parquet file containing the AST dataframe.
+pathFilenamePreTransformed : Path
+    Path to the module of classes transformed from typeshed's `ast.pyi`.
 pythonMinimumVersionMinor : int
     The minimum supported Python minor version.
 versionMinor_astMinimumSupported : int

@@ -117,8 +117,9 @@ _columns: list[str] = [
 	'move2keywordArguments',
 	'defaultValue',
 
-	# _makeColumn_kwarg_annotationIdentifier: match keyword argument signatures to the available TypedDict definitions.
+	# _makeColumn_kwarg_annotationIdentifier: choose the TypedDict from the _attribute rows and the move2keywordArguments 'Unpack' rows.
 	'kwarg_annotationIdentifier',
+	'kwarg_annotation',  # _makeColumn_kwarg_annotation: the [what stub?] stub's Unpack annotation with kwarg_annotationIdentifier, such as ast_attributes[int].
 
 	# Per-row computations; each comment names the creator.
 	'classAs_astAttribute',  # updateDataframe: construct ast.ClassDefIdentifier expressions.

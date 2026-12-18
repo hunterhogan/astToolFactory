@@ -213,31 +213,3 @@ for identifierTypeVariable, data in typeVariables.items():
 
 	# Create the TypeVar assignment
 	listHandmade_astTypes.extend((Make.Assign([Make.Name(identifierTypeVariable, Make.Store())], value=Make.Call(Make.Name('typing_TypeVar'), listParameters=listParameters, list_keyword=list_keyword)), docstrings[settingsManufacturing.identifiers['types']][identifierTypeVariable]))
-
-listHandmade_astTypes.extend([
-	# TODO, a non-trivial automatic transformation from ast.pyi `TypedDict._Attributes` and `TypeVar._EndPositionT` to the following
-	Make.ClassDef('_attributes', bases=[Make.Name('TypedDict')], list_keyword=[Make.keyword('total', value=Make.Constant(value=False))]
-		, body=[Make.AnnAssign(Make.Name('lineno', Make.Store()), annotation=Make.Name('int'))
-			, Make.AnnAssign(Make.Name('col_offset', Make.Store()), annotation=Make.Name('int'))
-		]
-	),
-	Make.ClassDef('ast_attributes', bases=[Make.Name('_attributes')], list_keyword=[Make.keyword('total', value=Make.Constant(value=False)), Make.keyword('closed', value=Make.Constant(value=True))]
-		, body=[docstrings[settingsManufacturing.identifiers['types']]['ast_attributes']
-			, Make.AnnAssign(Make.Name('end_lineno', Make.Store()), annotation=Make.BitOr.join([Make.Name('int'), Make.Constant(None)]))
-			, Make.AnnAssign(Make.Name('end_col_offset', Make.Store()), annotation=Make.BitOr.join([Make.Name('int'), Make.Constant(None)]))
-		]
-	),
-	Make.ClassDef('ast_attributes_int', bases=[Make.Name('_attributes')], list_keyword=[Make.keyword('total', value=Make.Constant(value=False)), Make.keyword('closed', value=Make.Constant(value=True))]
-		, body=[docstrings[settingsManufacturing.identifiers['types']]['ast_attributes_int']
-			, Make.AnnAssign(Make.Name('end_lineno', Make.Store()), annotation=Make.Name('int'))
-			, Make.AnnAssign(Make.Name('end_col_offset', Make.Store()), annotation=Make.Name('int'))
-		]
-	),
-	Make.ClassDef('ast_attributes_type_comment', bases=[Make.Name('_attributes')], list_keyword=[Make.keyword('total', value=Make.Constant(value=False)), Make.keyword('closed', value=Make.Constant(value=True))]
-		, body=[docstrings[settingsManufacturing.identifiers['types']]['ast_attributes_type_comment']
-			, Make.AnnAssign(Make.Name('end_lineno', Make.Store()), annotation=Make.BitOr.join([Make.Name('int'), Make.Constant(None)]))
-			, Make.AnnAssign(Make.Name('end_col_offset', Make.Store()), annotation=Make.BitOr.join([Make.Name('int'), Make.Constant(None)]))
-			, Make.AnnAssign(Make.Name('type_comment', Make.Store()), annotation=Make.BitOr.join([Make.Name('str'), Make.Constant(None)]))
-		]
-	),
-])

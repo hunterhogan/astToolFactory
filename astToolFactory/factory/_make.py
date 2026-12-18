@@ -56,6 +56,7 @@ def make_astTypes(identifierModule: str, **keywordArguments: Any) -> None:
 		, *list4ModuleImports
 		, Make.TypeAlias(Make.Name('ast_ConstantValue', Make.Store()), type_params=[], value=ast_expr)
 		, *listHandmade_astTypes
+		, *filter(Be.ClassDef, parsePathFilename2astModule(settingsManufacturing.pathFilenamePreTransformed).body)
 		, *list4ModuleBody])
 
 	writeModule(astModule, identifierModule)

@@ -652,4 +652,3 @@ type_ignore,3,15,3,AST
 type_param,3,15,3,AST
 unaryop,3,15,3,AST
 withitem,3,15,3,AST
-

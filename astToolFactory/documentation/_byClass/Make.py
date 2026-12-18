@@ -17,7 +17,7 @@ identifierToolClass: str = settingsManufacturing.identifiers['Make']
 
 attributes = aDocument("Optional source positions. See `Make` for line numbers and byte offsets.", 'ast_attributes')
 attributesInt = aDocument("Optional source positions. Supply integer end positions when setting them. See `Make`.",
-    'ast_attributes_int')
+    'ast_attributes[int]')
 attributesTypeComment = aDocument("Optional source positions and `type_comment`. See `Make` for source positions.",
     'ast_attributes_type_comment')
 
