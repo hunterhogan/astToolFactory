@@ -21,6 +21,49 @@ attributesInt = aDocument("Optional source positions. Supply integer end positio
 attributesTypeComment = aDocument("Optional source positions and `type_comment`. See `Make` for source positions.",
     'ast_attributes_type_comment')
 
+argumentSpecification = aDocument("Complete parameter specification from `Make.arguments`. Omit it for a function with no "
+    f"parameters. This is the `args` ({diminutive2etymology['args']}) field.", "ast.arguments = Make.arguments()")
+bodyFor = aDocument(f"Statements executed once per item (`ast.stmt`, {diminutive2etymology['stmt']}).", "Sequence[ast.stmt]")
+bodyFunctionDef = aDocument("Statements in the function body. Supply `Make.Pass()` for a body with no other statements "
+    f"(`ast.stmt`, {diminutive2etymology['stmt']}).", "Sequence[ast.stmt] = []")
+bodyTry = aDocument(f"Statements in the `try` block (`ast.stmt`, {diminutive2etymology['stmt']}).", "Sequence[ast.stmt]")
+bodyWith = aDocument("Statements executed after entering all the context managers "
+    f"(`ast.stmt`, {diminutive2etymology['stmt']}).", "Sequence[ast.stmt]")
+context = aDocument("Use `Make.Load()` when the expression produces a value, `Make.Store()` when it is an assignment target, "
+    f"or `Make.Del()` ({diminutive2etymology['Del']}) when it is a deletion target. This is the `ctx` "
+    f"({diminutive2etymology['ctx']}) field (`ast.expr_context`, {diminutive2etymology['expr_context']}).",
+    "ast.expr_context = Make.Load()")
+conversion = aDocument("Use `-1` for no explicit conversion, or `ord('s')`, `ord('r')`, or `ord('a')` for `!s`, `!r`, or "
+    "`!a`.", "int")
+decorator_list = aDocument("Decorator expressions in source order. Python applies them from the last decorator to the first "
+    f"(`ast.expr`, {diminutive2etymology['expr']}).", "Sequence[ast.expr] = []")
+element = aDocument("Expression that supplies each element. Use `Make.Starred` to unpack each item, as in "
+    f"`*items for items in groups`. This is the `elt` ({diminutive2etymology['elt']}) field "
+    f"(`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr")
+finalbody = aDocument(f"({diminutive2etymology['finalbody']}) `finally` statements executed when control leaves the `try` "
+    "statement.", "Sequence[ast.stmt] = []")
+format_spec = aDocument(f"({diminutive2etymology['format_spec']}) Format specification following `:` as an `ast.JoinedStr` "
+    f"({diminutive2etymology['JoinedStr']}). Omit it when the field has no format specification.", "ast.expr | None = None")
+generators = aDocument("`for` clauses and filters in source order.", "list[ast.comprehension]")
+itemsWith = aDocument(f"Context manager specifications from `Make.withitem` ({diminutive2etymology['withitem']}), in entry "
+    "order.", "list[ast.withitem]")
+listElements = aDocument(f"Element expressions in source order. This is the `elts` ({diminutive2etymology['elts']}) field "
+    f"(`ast.expr`, {diminutive2etymology['expr']}).", "Sequence[ast.expr] = []")
+nameFunctionDef = aDocument("Function name as a string identifier.", "str")
+orElseLoop = aDocument(f"({diminutive2etymology['orElse']}) Statements executed when the loop ends without `break`. This is "
+    f"the `orelse` ({diminutive2etymology['orelse']}) field.", "Sequence[ast.stmt] = []")
+orElseTry = aDocument(f"({diminutive2etymology['orElse']}) Statements executed when the `try` block ends without an "
+    "exception, `return`, `break`, or `continue`. Python accepts an `else` clause only after at least one handler. This is "
+    f"the `orelse` ({diminutive2etymology['orelse']}) field.", "Sequence[ast.stmt] = []")
+returns = aDocument(f"({diminutive2etymology['returns']}) Return annotation following `->`.", "ast.expr | None = None")
+targetFor = aDocument("Assignment target in `Make.Store()` context that receives each item "
+    f"(`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr")
+testIf = aDocument(f"Condition expression evaluated for truth (`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr")
+type_comment = aDocument(f"({diminutive2etymology['type_comment']}) Text of the `# type: ...` comment: the type of a target "
+    "or a parameter, or the signature of a function, such as `'(int) -> str'`.", "str | None = None")
+type_params = aDocument(f"({diminutive2etymology['type_params']}) Type parameters declared in brackets after the name "
+    f"(`ast.type_param`, {diminutive2etymology['type_param']}).", "Sequence[ast.type_param] = []")
+
 listDocstring.append(Docstring(f"{identifierToolClass}.alias"  # ruff: ignore[repeated-append]
     , aDocument("Make an `ast.alias` object for a single name mapping in an import statement.")
     , aDocument("An `ast.alias` represents one imported name, with an optional `as` binding.")
@@ -53,11 +96,11 @@ listDocstring.append(Docstring(f"{identifierToolClass}.arg"
         "`Make.arguments`.")
     , Parameters={"Buffalo_buffalo_Buffalo_buffalo_buffalo_buffalo_Buffalo_buffalo": aDocument(f"Name of the parameter, stored in `ast.arg.arg` ({diminutive2etymology['arg']}).", "str")
         , "annotation": aDocument(f"Annotation expression following `:` (`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr | None = None")
-        , "type_comment": aDocument(f"({diminutive2etymology['type_comment']}) Type annotation text from a `# type: ...` comment on this parameter.", "str | None = None")
+        , "type_comment": type_comment
         , "**keywordArguments": attributesTypeComment}
     , Returns={"argumentDefinition": aDocument(f"An `ast.arg` ({diminutive2etymology['arg']}) object representing one function parameter with an "
             "optional type annotation.", "ast.arg")}
-    , categories={"Parameter Naming": aDocument("For the first positional-or-keyword parameter of `functionDefinition`, "
+    , sections={"Parameter Naming": aDocument("For the first positional-or-keyword parameter of `functionDefinition`, "
             "`functionDefinition.args.args[0].arg` gives the parameter name. The first "
             f"`args` ({diminutive2etymology['args']}) holds the `ast.arguments` specification, and the second "
             f"holds the list of `ast.arg` ({diminutive2etymology['arg']}) objects.")}
@@ -105,7 +148,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Assign"
     , Parameters={"targets": aDocument("One or more assignment targets in `Make.Store()` context. Use one tuple or list target for "
             f"unpacking, or separate targets for chained assignment (`ast.expr`, {diminutive2etymology['expr']}).", "Sequence[ast.expr]")
         , "value": aDocument("Expression evaluated once. Python assigns the result to each target in order.", "ast.expr")
-        , "type_comment": aDocument(f"({diminutive2etymology['type_comment']}) Type annotation text from a `# type: ...` comment on the assignment.", "str | None = None")
+        , "type_comment": type_comment
         , "**keywordArguments": attributesTypeComment}
     , Returns={"assignment": aDocument("An `ast.Assign` object representing a variable assignment.", "ast.Assign")}
 ))
@@ -115,17 +158,14 @@ listDocstring.append(Docstring(f"{identifierToolClass}.AsyncFor"
     , aDocument(f"An `ast.AsyncFor` ({diminutive2etymology['AsyncFor']}) consumes an asynchronous iterable. The "
         f"optional `orElse` ({diminutive2etymology['orElse']}) clause runs when the asynchronous iterator is "
         "exhausted.")
-    , Parameters={"target": aDocument("Assignment target in `Make.Store()` context that receives each item "
-            f"(`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr")
+    , Parameters={"target": targetFor
         , "iter": aDocument(f"({diminutive2etymology['iter']}) Expression that supplies the asynchronous iterable.", "ast.expr")
-        , "body": aDocument(f"Statements executed once per item (`ast.stmt`, {diminutive2etymology['stmt']}).", "Sequence[ast.stmt]")
-        , "orElse": aDocument(f"({diminutive2etymology['orElse']}) Statements executed on exhaustion. `break` skips them. This is "
-            f"`ast.AsyncFor.orelse` (`AsyncFor` {diminutive2etymology['AsyncFor']}, `orelse` "
-            f"{diminutive2etymology['orelse']}).", "Sequence[ast.stmt] = []")
-        , "type_comment": aDocument(f"({diminutive2etymology['type_comment']}) Type annotation text for the loop target, from a `# type: ...` comment.", "str | None = None")
+        , "body": bodyFor
+        , "orElse": orElseLoop
+        , "type_comment": type_comment
         , "**keywordArguments": attributesTypeComment}
     , Returns={"asyncForLoop": aDocument(f"An `ast.AsyncFor` ({diminutive2etymology['AsyncFor']}) object representing an asynchronous `for` loop.", "ast.AsyncFor")}
-    , categories={"Async Context": aDocument("Use `async for` inside an `async def` body. To compile it at the top level, pass "
+    , sections={"Async Context": aDocument("Use `async for` inside an `async def` body. To compile it at the top level, pass "
             "`ast.PyCF_ALLOW_TOP_LEVEL_AWAIT` to `compile()`.")}
 ))
 
@@ -133,19 +173,13 @@ listDocstring.append(Docstring(f"{identifierToolClass}.AsyncFunctionDef"
     , aDocument(f"Make an `ast.AsyncFunctionDef` ({diminutive2etymology['AsyncFunctionDef']}) for `async def`.")
     , aDocument(f"An `ast.AsyncFunctionDef` ({diminutive2etymology['AsyncFunctionDef']}) represents a coroutine "
         "function or, when its body contains `yield`, an asynchronous generator function.")
-    , Parameters={"name": aDocument("Function name as a string identifier.", "str")
-        , "argumentSpecification": aDocument("Complete parameter specification from `Make.arguments`. Omit it for a function with no parameters. "
-            f"This is `ast.AsyncFunctionDef.args` (`AsyncFunctionDef` {diminutive2etymology['AsyncFunctionDef']}"
-            f", `args` {diminutive2etymology['args']}).", "ast.arguments = Make.arguments()")
-        , "body": aDocument("Statements in the function body. Supply `Make.Pass()` for a body with no other statements "
-            f"(`ast.stmt`, {diminutive2etymology['stmt']}).", "Sequence[ast.stmt] = []")
-        , "decorator_list": aDocument("Decorator expressions in source order. Python applies them from the last decorator to the first. "
-            f"(`ast.expr`, {diminutive2etymology['expr']})", "Sequence[ast.expr] = []")
-        , "returns": aDocument(f"({diminutive2etymology['returns']}) Return annotation following `->`.", "ast.expr | None = None")
-        , "type_params": aDocument(f"({diminutive2etymology['type_params']}) Type parameters declared in brackets after the function "
-            f"name (`ast.type_param`, {diminutive2etymology['type_param']}).", "Sequence[ast.type_param] = []")
-        , "type_comment": aDocument(f"({diminutive2etymology['type_comment']}) Function signature text from a `# type: ...` comment, "
-            "such as `'(int) -> str'`.", "str | None = None")
+    , Parameters={"name": nameFunctionDef
+        , "argumentSpecification": argumentSpecification
+        , "body": bodyFunctionDef
+        , "decorator_list": decorator_list
+        , "returns": returns
+        , "type_params": type_params
+        , "type_comment": type_comment
         , "**keywordArguments": attributesTypeComment}
     , Returns={"asyncFunction": aDocument(f"An `ast.AsyncFunctionDef` ({diminutive2etymology['AsyncFunctionDef']}) object representing an "
             "asynchronous function definition.", "ast.AsyncFunctionDef")}
@@ -156,13 +190,13 @@ listDocstring.append(Docstring(f"{identifierToolClass}.AsyncWith"
     , aDocument(f"An `ast.AsyncWith` ({diminutive2etymology['AsyncWith']}) manages one or more asynchronous context "
         f"managers. Each `ast.withitem` ({diminutive2etymology['withitem']}) provides a manager expression "
         "and an optional `as` target for the value returned by `__aenter__`.")
-    , Parameters={"items": aDocument(f"Context manager specifications in entry order (`ast.withitem`, {diminutive2etymology['withitem']}).", "list[ast.withitem]")
-        , "body": aDocument(f"Statements executed after entering all the context managers (`ast.stmt`, {diminutive2etymology['stmt']}).", "Sequence[ast.stmt]")
-        , "type_comment": aDocument(f"({diminutive2etymology['type_comment']}) Type annotation text for the `as` targets, from a `# type: ...` comment.", "str | None = None")
+    , Parameters={"items": itemsWith
+        , "body": bodyWith
+        , "type_comment": type_comment
         , "**keywordArguments": attributesTypeComment}
     , Returns={"asyncWithStatement": aDocument(f"An `ast.AsyncWith` ({diminutive2etymology['AsyncWith']}) object representing an asynchronous "
             "context manager statement.", "ast.AsyncWith")}
-    , categories={"Async Context": aDocument("Use `async with` inside an `async def` body. To compile it at the top level, pass "
+    , sections={"Async Context": aDocument("Use `async with` inside an `async def` body. To compile it at the top level, pass "
             "`ast.PyCF_ALLOW_TOP_LEVEL_AWAIT` to `compile()`.")}
 ))
 
@@ -173,9 +207,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Attribute"
     , Parameters={"value": aDocument("Base expression providing the object on which attribute access begins "
             f"(`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr")
         , "attribute": aDocument(f"Name following `.`. This is `ast.Attribute.attr` ({diminutive2etymology['attr']}).", "str")
-        , "context": aDocument("Use `Make.Load()` to read, `Make.Store()` to assign, or "
-            f"`Make.Del()` ({diminutive2etymology['Del']}) to delete. This is "
-            f"`ast.Attribute.ctx` ({diminutive2etymology['ctx']}) (`ast.expr_context`, {diminutive2etymology['expr_context']}).", "ast.expr_context = Make.Load()")
+        , "context": context
         , "**keywordArguments": attributes}
     , Returns={"attributeAccess": aDocument("An `ast.Attribute` object representing the attribute access.", "ast.Attribute")}
 ))
@@ -200,7 +232,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Await"
             f"(`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr")
         , "**keywordArguments": attributes}
     , Returns={"awaitExpression": aDocument(f"An `ast.Await` ({diminutive2etymology['Await']}) object representing a suspension point in a coroutine.", "ast.Await")}
-    , categories={"Async Context": aDocument(f"Use `await` ({diminutive2etymology['await']}) inside an `async def` body. To compile it at the top "
+    , sections={"Async Context": aDocument(f"Use `await` ({diminutive2etymology['await']}) inside an `async def` body. To compile it at the top "
             "level, pass `ast.PyCF_ALLOW_TOP_LEVEL_AWAIT` to `compile()`.")}
 ))
 
@@ -217,7 +249,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.BinOp"
         , "**keywordArguments": attributes}
     , Returns={"binaryOperation": aDocument(f"An `ast.BinOp` ({diminutive2etymology['BinOp']}) object representing a two-operand arithmetic, "
             "bitwise, or other binary operation.", "ast.BinOp")}
-    , categories={"See Also": aDocument("`Make.Add.join`\n"
+    , sections={"See Also": aDocument("`Make.Add.join`\n"
             "    Build a series of additions.")}
 ))
 
@@ -237,7 +269,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.BoolOp"
         , "values": aDocument(f"Two or more operand expressions in evaluation order (`ast.expr`, {diminutive2etymology['expr']}).", "Sequence[ast.expr]")
         , "**keywordArguments": attributes}
     , Returns={"booleanOperation": aDocument("The expression combining all operands in order.", "ast.BoolOp")}
-    , categories={"See Also": aDocument("`Make.And.join`\n"
+    , sections={"See Also": aDocument("`Make.And.join`\n"
             "    Join expressions with `and`.\n"
             "`Make.Or.join`\n"
             "    Join expressions with `or`.")}
@@ -273,12 +305,11 @@ listDocstring.append(Docstring(f"{identifierToolClass}.ClassDef"
             f"`ast.ClassDef.keywords` ({diminutive2etymology['ClassDef']}).", "list[ast.keyword] = []")
         , "body": aDocument("Statements in the class body. Supply `Make.Pass()` for a class body with no other statements "
             f"(`ast.stmt`, {diminutive2etymology['stmt']}).", "Sequence[ast.stmt] = []")
-        , "decorator_list": aDocument("Decorator expressions in source order. Python applies them from the last decorator to the first.", "Sequence[ast.expr] = []")
-        , "type_params": aDocument(f"({diminutive2etymology['type_params']}) Type parameters declared in brackets after the class name. "
-            f"(`ast.type_param`, {diminutive2etymology['type_param']})", "Sequence[ast.type_param] = []")
+        , "decorator_list": decorator_list
+        , "type_params": type_params
         , "**keywordArguments": attributes}
     , Returns={"classDefinition": aDocument(f"An `ast.ClassDef` ({diminutive2etymology['ClassDef']}) object representing a complete class declaration.", "ast.ClassDef")}
-    , categories={"Examples": aDocument("    ```python\n"
+    , sections={"Examples": aDocument("    ```python\n"
             "    from astToolkit import Make\n"
             "\n"
             "    # Creates AST equivalent to: class Vehicle: pass\n"
@@ -312,7 +343,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Compare"
         , "comparators": aDocument("Operands following `left`, in source order. For `a < b <= c`, supply `[b, c]`.", "Sequence[ast.expr]")
         , "**keywordArguments": attributes}
     , Returns={"comparison": aDocument("An `ast.Compare` object representing a comparison or chained comparison expression.", "ast.Compare")}
-    , categories={"Examples": aDocument("    ```python\n"
+    , sections={"Examples": aDocument("    ```python\n"
             "    from astToolkit import Make\n"
             "\n"
             "    # Creates AST equivalent to: `temperature == 72`\n"
@@ -335,8 +366,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.comprehension"
     , aDocument("Make an `ast.comprehension` for one `for` clause and its filters.")
     , aDocument("The `generators` list of a comprehension or generator expression holds these clauses. Write them "
         "in source order, from the outermost to the innermost loop.")
-    , Parameters={"target": aDocument("Assignment target in `Make.Store()` context that receives each item "
-            f"(`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr")
+    , Parameters={"target": targetFor
         , "iter": aDocument(f"({diminutive2etymology['iter']}) Expression supplying the iterable or asynchronous iterable.", "ast.expr")
         , "ifs": aDocument(f"({diminutive2etymology['ifs']}) Filter expressions following this `for` clause. All must be truthy "
             "for an item to proceed. An empty sequence applies no filter.", "Sequence[ast.expr]")
@@ -398,10 +428,10 @@ listDocstring.append(Docstring(f"{identifierToolClass}.DictComp"
         , "value": aDocument("Expression for each value. Use `None` to represent `**` unpacking. The factory forwards `None` to "
             f"`ast.DictComp` ({diminutive2etymology['DictComp']}) even though its annotation lists only "
             "`ast.expr`.", "ast.expr | None")
-        , "generators": aDocument("`for` clauses and filters in source order.", "list[ast.comprehension]")
+        , "generators": generators
         , "**keywordArguments": attributes}
     , Returns={"dictionaryComprehension": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a dictionary comprehension expression.", "ast.DictComp")}
-    , categories={"See Also": aDocument("`Make.comprehension`\n"
+    , sections={"See Also": aDocument("`Make.comprehension`\n"
             "    Create one `for` clause and its filters.")
         , "Examples": aDocument("    ```python\n"
             "    from astToolkit import Make\n"
@@ -456,7 +486,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.expr"
         "where Python expects a statement.")
     , Parameters={"**keywordArguments": attributes}
     , Returns={"expression": aDocument("An instance of the common base class for expressions.", "ast.expr")}
-    , categories={"See Also": aDocument("`Make.Expr`\n"
+    , sections={"See Also": aDocument("`Make.Expr`\n"
             "    Use an expression as a statement.")}
 ))
 
@@ -487,13 +517,11 @@ listDocstring.append(Docstring(f"{identifierToolClass}.For"
     , aDocument("Make an `ast.For` for a `for` loop.")
     , aDocument(f"An `ast.For` consumes an iterable. The optional `orElse` ({diminutive2etymology['orElse']}) clause "
         "runs when the iterator is exhausted.")
-    , Parameters={"target": aDocument("Assignment target in `Make.Store()` context that receives each item "
-            f"(`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr")
+    , Parameters={"target": targetFor
         , "iter": aDocument(f"({diminutive2etymology['iter']}) Expression that supplies the iterable.", "ast.expr")
-        , "body": aDocument(f"Statements executed once per item (`ast.stmt`, {diminutive2etymology['stmt']}).", "Sequence[ast.stmt]")
-        , "orElse": aDocument(f"({diminutive2etymology['orElse']}) Statements executed on exhaustion. `break` skips them. This is "
-            f"`ast.For.orelse` ({diminutive2etymology['orelse']}).", "Sequence[ast.stmt] = []")
-        , "type_comment": aDocument(f"({diminutive2etymology['type_comment']}) Type annotation text for the loop target, from a `# type: ...` comment.", "str | None = None")
+        , "body": bodyFor
+        , "orElse": orElseLoop
+        , "type_comment": type_comment
         , "**keywordArguments": attributesTypeComment}
     , Returns={"forLoop": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a for loop iteration construct.", "ast.For")}
 ))
@@ -503,10 +531,8 @@ listDocstring.append(Docstring(f"{identifierToolClass}.FormattedValue"
     , aDocument(f"Use `Make.JoinedStr` ({diminutive2etymology['JoinedStr']}) to combine replacement fields and "
         "literal text into an f-string.")
     , Parameters={"value": aDocument(f"Expression inside the braces (`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr")
-        , "conversion": aDocument("Use `-1` for no explicit conversion, or `ord('s')`, `ord('r')`, or `ord('a')` for `!s`, `!r`, or `!a`.", "int")
-        , "format_spec": aDocument(f"({diminutive2etymology['format_spec']}) Format specification following `:` as an "
-            f"`ast.JoinedStr` ({diminutive2etymology['JoinedStr']}). Omit it when the field has no format "
-            "specification.", "ast.expr | None = None")
+        , "conversion": conversion
+        , "format_spec": format_spec
         , "**keywordArguments": attributes}
     , Returns={"formattedValue": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a formatted value within an f-string expression.", "ast.FormattedValue")}
 ))
@@ -515,22 +541,16 @@ listDocstring.append(Docstring(f"{identifierToolClass}.FunctionDef"
     , aDocument(f"Make an `ast.FunctionDef` ({diminutive2etymology['FunctionDef']}) for a function.")
     , aDocument(f"An `ast.FunctionDef` ({diminutive2etymology['FunctionDef']}) can include a parameter "
         "specification, decorators, a return annotation, and type parameters for a generic function.")
-    , Parameters={"name": aDocument("Function name as string identifier.", "str")
-        , "argumentSpecification": aDocument("Complete parameter specification from `Make.arguments`. Omit it for a function with no parameters. "
-            f"This is `ast.FunctionDef.args` (`FunctionDef` {diminutive2etymology['FunctionDef']}, `args` "
-            f"{diminutive2etymology['args']}).", "ast.arguments = Make.arguments()")
-        , "body": aDocument("Statements in the function body. Supply `Make.Pass()` for a body with no other statements "
-            f"(`ast.stmt`, {diminutive2etymology['stmt']}).", "Sequence[ast.stmt] = []")
-        , "decorator_list": aDocument("Decorator expressions in source order. Python applies them from the last decorator to the first. "
-            f"(`ast.expr`, {diminutive2etymology['expr']})", "Sequence[ast.expr] = []")
-        , "returns": aDocument(f"({diminutive2etymology['returns']}) Return annotation following `->`.", "ast.expr | None = None")
-        , "type_params": aDocument(f"({diminutive2etymology['type_params']}) Type parameters declared in brackets after the function "
-            f"name (`ast.type_param`, {diminutive2etymology['type_param']}).", "Sequence[ast.type_param] = []")
-        , "type_comment": aDocument(f"({diminutive2etymology['type_comment']}) Function signature text from a `# type: ...` comment, "
-            "such as `'(int) -> str'`.", "str | None = None")
+    , Parameters={"name": nameFunctionDef
+        , "argumentSpecification": argumentSpecification
+        , "body": bodyFunctionDef
+        , "decorator_list": decorator_list
+        , "returns": returns
+        , "type_params": type_params
+        , "type_comment": type_comment
         , "**keywordArguments": attributesTypeComment}
     , Returns={"functionDefinition": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a complete function definition with metadata.", "ast.FunctionDef")}
-    , categories={"Examples": aDocument("    ```python\n"
+    , sections={"Examples": aDocument("    ```python\n"
             "    from astToolkit import Make\n"
             "\n"
             "    # Creates AST equivalent to: def cook(): pass\n"
@@ -566,11 +586,8 @@ listDocstring.append(Docstring(f"{identifierToolClass}.GeneratorExp"
     , aDocument(f"An `ast.GeneratorExp` ({diminutive2etymology['GeneratorExp']}) represents an expression such as "
         "`(item.name for item in items)`. Python evaluates the first iterable when creating the generator, "
         "then produces values as the generator advances.")
-    , Parameters={"element": aDocument("Expression that produces a value. For `(*items for items in groups)`, use `Make.Starred` to yield "
-            "each unpacked item. This is `ast.GeneratorExp.elt` (`GeneratorExp` "
-            f"{diminutive2etymology['GeneratorExp']}, `elt` {diminutive2etymology['elt']}) "
-            f"(`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr")
-        , "generators": aDocument("`for` clauses and filters in source order.", "list[ast.comprehension]")
+    , Parameters={"element": element
+        , "generators": generators
         , "**keywordArguments": attributes}
     , Returns={"generatorExpression": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a generator expression for lazy evaluation.", "ast.GeneratorExp")}
 ))
@@ -602,13 +619,13 @@ listDocstring.append(Docstring(f"{identifierToolClass}.If"
     , aDocument("Make an `ast.If` for an `if` statement.")
     , aDocument(f"Use another `ast.If` as the only statement in `orElse` ({diminutive2etymology['orElse']}) to "
         "represent an `elif` clause.")
-    , Parameters={"test": aDocument(f"Condition expression evaluated for truth (`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr")
+    , Parameters={"test": testIf
         , "body": aDocument(f"Statements executed when `test` is truthy (`ast.stmt`, {diminutive2etymology['stmt']}).", "Sequence[ast.stmt]")
         , "orElse": aDocument(f"({diminutive2etymology['orElse']}) Statements executed when `test` is falsy. This is "
             f"`ast.If.orelse` ({diminutive2etymology['orelse']}).", "Sequence[ast.stmt] = []")
         , "**keywordArguments": attributes}
     , Returns={"conditionalStatement": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a conditional branching statement.", "ast.If")}
-    , categories={"Examples": aDocument("    ```python\n"
+    , sections={"Examples": aDocument("    ```python\n"
             "    from astToolkit import Make\n"
             "\n"
             "    # Creates AST for: if userLoggedIn:\n"
@@ -646,14 +663,14 @@ listDocstring.append(Docstring(f"{identifierToolClass}.IfExp"
     , aDocument(f"An `ast.IfExp` ({diminutive2etymology['IfExp']}) represents "
         "`valueIfTrue if condition else valueIfFalse`. Python evaluates the condition and then evaluates "
         "only the selected expression.")
-    , Parameters={"test": aDocument(f"Condition expression evaluated for truth (`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr")
+    , Parameters={"test": testIf
         , "body": aDocument("Expression selected when `test` is truthy.", "ast.expr")
         , "orElse": aDocument(f"({diminutive2etymology['orElse']}) Expression selected when `test` is falsy. This is "
             f"`ast.IfExp.orelse` (`IfExp` {diminutive2etymology['IfExp']}, `orelse` "
             f"{diminutive2etymology['orelse']}).", "ast.expr")
         , "**keywordArguments": attributes}
     , Returns={"conditionalExpression": aDocument("The conditional expression with both alternatives.", "ast.IfExp")}
-    , categories={"Examples": aDocument("    ```python\n"
+    , sections={"Examples": aDocument("    ```python\n"
             "    from astToolkit import Make\n"
             "\n"
             "    # To create the `ast.AST` representation of `maxVolume if amplified else defaultVolume`:\n"
@@ -686,7 +703,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Import"
         , "**keywordArguments": attributes}
     , Returns={"importStatement": aDocument("An `ast.Import` object with one `ast.alias` object representing a single `import` statement with a "
             "single module name.", "ast.Import")}
-    , categories={"See Also": aDocument("`Make.ImportFrom`\n"
+    , sections={"See Also": aDocument("`Make.ImportFrom`\n"
             "    Import names from a module.")
         , "Examples": aDocument("    ```python\n"
             "    from astToolkit import Make\n"
@@ -722,7 +739,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.ImportFrom"
             "and future imports [1].", "bool | None = None")
         , "**keywordArguments": attributes}
     , Returns={"fromImportStatement": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a selective module import statement.", "ast.ImportFrom")}
-    , categories={"See Also": aDocument("`Make.Import`\n"
+    , sections={"See Also": aDocument("`Make.Import`\n"
             "    Import a module by its absolute name.")
         , "References": aDocument("[1] Lazy imports.\n"
             "    https://docs.python.org/3.15/reference/simple_stmts.html#lazy-imports")}
@@ -753,13 +770,11 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Interpolation"
         , "string": aDocument("Original source text of the expression, stored in "
             f"`ast.Interpolation.str` ({diminutive2etymology['str']}). `None` asks `ast.unparse()` to regenerate "
             "the text from `value` [1]. The factory accepts `None` at runtime while its annotation lists `str`.", "str | None")
-        , "conversion": aDocument("Use `-1` for no explicit conversion, or `ord('s')`, `ord('r')`, or `ord('a')` for `!s`, `!r`, or `!a`.", "int")
-        , "format_spec": aDocument(f"({diminutive2etymology['format_spec']}) Format specification following `:` as an "
-            f"`ast.JoinedStr` ({diminutive2etymology['JoinedStr']}). Omit it when the field has no format "
-            "specification.", "ast.expr | None = None")
+        , "conversion": conversion
+        , "format_spec": format_spec
         , "**keywordArguments": attributes}
     , Returns={"interpolation": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing an interpolation component of a template string.", "ast.Interpolation")}
-    , categories={"References": aDocument("[1] `ast.Interpolation`.\n"
+    , sections={"References": aDocument("[1] `ast.Interpolation`.\n"
             "    https://docs.python.org/3.15/library/ast.html#ast.Interpolation")}
 ))
 
@@ -778,7 +793,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Is"
         "\n"
         "What's the difference between equality and identity? The work of Jane Austen 'is Equal to' the work of Franz Kafka. The work of Mark Twain 'is Equal to' the work of Samuel Clemens. And Mark Twain 'Is identical to' Samuel Clemens because they are the same person.", AIgenerated=False)
     , Returns={"identityOperator": aDocument("The `is` operator for use in `ast.Compare`.", "ast.Is", AIgenerated=False)}
-    , categories={"Examples": aDocument("    ```python\n"
+    , sections={"Examples": aDocument("    ```python\n"
             "    from astToolkit import Make\n"
             "\n"
             "    # Equivalent to valueAttributes is None.\n"
@@ -795,7 +810,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.IsNot"
         "different objects. For example, `chicken is not None` checks whether `chicken` refers to an object "
         "other than the `None` singleton.")
     , Returns={"identityNegationOperator": aDocument("The identity comparison operator for use in `ast.Compare`.", "ast.IsNot")}
-    , categories={"Examples": aDocument("    ```python\n"
+    , sections={"Examples": aDocument("    ```python\n"
             "    from astToolkit import Make\n"
             "\n"
             "    # Equivalent to chicken is not None.\n"
@@ -823,7 +838,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.keyword"
             f"(`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr")
         , "**keywordArguments": attributes}
     , Returns={"keywordArgument": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a named argument in function calls.", "ast.keyword")}
-    , categories={"Examples": aDocument("Creates AST equivalent to temperature=350.\n"
+    , sections={"Examples": aDocument("Creates AST equivalent to temperature=350.\n"
             "    ```python\n"
             "    from astToolkit import Make\n"
             "\n"
@@ -851,11 +866,8 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Lambda"
 listDocstring.append(Docstring(f"{identifierToolClass}.List"
     , aDocument("Make an `ast.List` for a list display or unpacking target.")
     , aDocument("An `ast.List` represents bracketed forms such as `[a, b]`. The context indicates how Python uses the expression.")
-    , Parameters={"listElements": aDocument(f"Element expressions in order. This is `ast.List.elts` ({diminutive2etymology['elts']}) "
-            f"(`ast.expr`, {diminutive2etymology['expr']}).", "Sequence[ast.expr] = []")
-        , "context": aDocument("Use `Make.Load()` to build a list, `Make.Store()` for an assignment target, or "
-            f"`Make.Del()` ({diminutive2etymology['Del']}) for a deletion target. This is "
-            f"`ast.List.ctx` ({diminutive2etymology['ctx']}) (`ast.expr_context`, {diminutive2etymology['expr_context']}).", "ast.expr_context = Make.Load()")
+    , Parameters={"listElements": listElements
+        , "context": context
         , "**keywordArguments": attributes}
     , Returns={"listLiteral": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a list literal with specified elements.", "ast.List")}
 ))
@@ -864,11 +876,8 @@ listDocstring.append(Docstring(f"{identifierToolClass}.ListComp"
     , aDocument(f"Make an `ast.ListComp` ({diminutive2etymology['ListComp']}) for a list comprehension.")
     , aDocument(f"An `ast.ListComp` ({diminutive2etymology['ListComp']}) represents a list comprehension such as "
         "`[item.name for item in items]`.")
-    , Parameters={"element": aDocument("Expression that supplies each element. Use `Make.Starred` for unpacking, as in "
-            "`[*items for items in groups]`. This is `ast.ListComp.elt` (`ListComp` "
-            f"{diminutive2etymology['ListComp']}, `elt` {diminutive2etymology['elt']}) "
-            f"(`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr")
-        , "generators": aDocument("`for` clauses and filters in source order.", "list[ast.comprehension]")
+    , Parameters={"element": element
+        , "generators": generators
         , "**keywordArguments": attributes}
     , Returns={"listComprehension": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a list comprehension expression.", "ast.ListComp")}
 ))
@@ -1012,7 +1021,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Module"
         , "type_ignores": aDocument(f"({diminutive2etymology['type_ignores']}) Line-specific "
             f"`ast.TypeIgnore` ({diminutive2etymology['TypeIgnore']}) directives for `# type: ignore` comments.", "list[ast.TypeIgnore] = []")}
     , Returns={"moduleDefinition": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a complete Python module structure.", "ast.Module")}
-    , categories={"Examples": aDocument("Creates AST equivalent to x = 42.\n"
+    , sections={"Examples": aDocument("Creates AST equivalent to x = 42.\n"
             "    ```python\n"
             "    from astToolkit import Make\n"
             "\n"
@@ -1035,9 +1044,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Name"
     , aDocument("An `ast.Name` represents a bare name such as `inventory`. The context indicates a read, an "
         "assignment target, or a deletion target.")
     , Parameters={"id": aDocument(f"({diminutive2etymology['id']}) Identifier string, such as `inventory`. Use `Make.Attribute` for a dotted reference.", "str")
-        , "context": aDocument("Use `Make.Load()` to read, `Make.Store()` to assign, or "
-            f"`Make.Del()` ({diminutive2etymology['Del']}) to delete. This is "
-            f"`ast.Name.ctx` ({diminutive2etymology['ctx']}) (`ast.expr_context`, {diminutive2etymology['expr_context']}).", "ast.expr_context = Make.Load()")
+        , "context": context
         , "**keywordArguments": attributes}
     , Returns={"nameReference": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing an identifier reference with specified context.", "ast.Name")}
 ))
@@ -1052,7 +1059,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.NamedExpr"
             f"(`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr")
         , "**keywordArguments": attributes}
     , Returns={"namedExpression": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing an assignment expression with the walrus operator.", "ast.NamedExpr")}
-    , categories={"Examples": aDocument("    ```python\n"
+    , sections={"Examples": aDocument("    ```python\n"
             "    from astToolkit import Make\n"
             "\n"
             "    # Creates AST equivalent to: `(inventory := len(warehouse)) > 10`\n"
@@ -1156,8 +1163,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Set"
     , aDocument("Make an `ast.Set` for a set display.")
     , aDocument("An `ast.Set` represents set displays such as `{a, b}` or `{a, *items}`. An empty set expression "
         "unparses as `{*()}`.")
-    , Parameters={"listElements": aDocument(f"Element expressions in source order. This is `ast.Set.elts` ({diminutive2etymology['elts']}) "
-            f"(`ast.expr`, {diminutive2etymology['expr']}).", "Sequence[ast.expr] = []")
+    , Parameters={"listElements": listElements
         , "**keywordArguments": attributes}
     , Returns={"setLiteral": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a set literal with specified unique elements.", "ast.Set")}
 ))
@@ -1166,11 +1172,8 @@ listDocstring.append(Docstring(f"{identifierToolClass}.SetComp"
     , aDocument(f"Make an `ast.SetComp` ({diminutive2etymology['SetComp']}) for a set comprehension.")
     , aDocument(f"An `ast.SetComp` ({diminutive2etymology['SetComp']}) represents a set comprehension such as "
         "`{item.name for item in items}`.")
-    , Parameters={"element": aDocument("Expression that supplies each element. Use `Make.Starred` for unpacking, as in "
-            "`{*items for items in groups}`. This is `ast.SetComp.elt` (`SetComp` "
-            f"{diminutive2etymology['SetComp']}, `elt` {diminutive2etymology['elt']}) "
-            f"(`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr")
-        , "generators": aDocument("`for` clauses and filters in source order.", "list[ast.comprehension]")
+    , Parameters={"element": element
+        , "generators": generators
         , "**keywordArguments": attributes}
     , Returns={"setComprehension": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a set comprehension expression.", "ast.SetComp")}
 ))
@@ -1192,11 +1195,10 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Starred"
     , aDocument("Use an `ast.Starred` for unpacking in calls and displays or to capture remaining items in an assignment target.")
     , Parameters={"value": aDocument("Iterable expression to unpack, or target that receives the remaining items "
             f"(`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr")
-        , "context": aDocument("Use `Make.Load()` for unpacking an iterable or `Make.Store()` for an assignment target. This is "
-            f"`ast.Starred.ctx` ({diminutive2etymology['ctx']}) (`ast.expr_context`, {diminutive2etymology['expr_context']}).", "ast.expr_context = Make.Load()")
+        , "context": context
         , "**keywordArguments": attributes}
     , Returns={"starredExpression": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a starred expression for unpacking operations.", "ast.Starred")}
-    , categories={"Examples": aDocument("    ```python\n"
+    , sections={"Examples": aDocument("    ```python\n"
             "    from astToolkit import Make\n"
             "\n"
             "    # Call cook(*ingredients).\n"
@@ -1232,9 +1234,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Subscript"
     , Parameters={"value": aDocument(f"Expression for the object being subscripted (`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr")
         , "slice": aDocument("Expression inside brackets. Use `Make.Slice` for colon-separated bounds or `Make.Tuple` for "
             "comma-separated arguments.", "ast.expr")
-        , "context": aDocument("Use `Make.Load()` to read, `Make.Store()` to assign, or "
-            f"`Make.Del()` ({diminutive2etymology['Del']}) to delete. This is "
-            f"`ast.Subscript.ctx` ({diminutive2etymology['ctx']}) (`ast.expr_context`, {diminutive2etymology['expr_context']}).", "ast.expr_context = Make.Load()")
+        , "context": context
         , "**keywordArguments": attributes}
     , Returns={"subscriptExpression": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a subscription operation with brackets.", "ast.Subscript")}
 ))
@@ -1253,13 +1253,11 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Try"
     , aDocument("Make an `ast.Try` for a `try` statement.")
     , aDocument("An `ast.Try` can handle exceptions with `except`, run an `else` body after normal completion, or "
         "run a `finally` body on exit.")
-    , Parameters={"body": aDocument(f"Statements in the `try` block (`ast.stmt`, {diminutive2etymology['stmt']}).", "Sequence[ast.stmt]")
+    , Parameters={"body": bodyTry
         , "handlers": aDocument("`except` clauses in matching order. Use an empty list for `try ... finally` without handlers "
             f"(`ast.ExceptHandler`, {diminutive2etymology['ExceptHandler']}).", "list[ast.ExceptHandler]")
-        , "orElse": aDocument(f"({diminutive2etymology['orElse']}) Statements executed if the `try` block reaches its end "
-            "normally. Requires at least one handler. This is "
-            f"`ast.Try.orelse` ({diminutive2etymology['orelse']}).", "Sequence[ast.stmt] = []")
-        , "finalbody": aDocument(f"({diminutive2etymology['finalbody']}) `finally` statements executed when control leaves the `try` statement.", "Sequence[ast.stmt] = []")
+        , "orElse": orElseTry
+        , "finalbody": finalbody
         , "**keywordArguments": attributes}
     , Returns={"tryStatement": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing an exception handling statement with optional cleanup.", "ast.Try")}
 ))
@@ -1269,13 +1267,11 @@ listDocstring.append(Docstring(f"{identifierToolClass}.TryStar"
     , aDocument(f"An `ast.TryStar` ({diminutive2etymology['TryStar']}) represents handlers that each receive the "
         "subgroup of exceptions matching their type. A single exception can also match an `except*` clause "
         "as a group of one.")
-    , Parameters={"body": aDocument(f"Statements in the `try` block (`ast.stmt`, {diminutive2etymology['stmt']}).", "Sequence[ast.stmt]")
+    , Parameters={"body": bodyTry
         , "handlers": aDocument("One or more `except*` clauses in matching order, supplied as "
             f"`ast.ExceptHandler` ({diminutive2etymology['ExceptHandler']}) objects with an exception type.", "list[ast.ExceptHandler]")
-        , "orElse": aDocument(f"({diminutive2etymology['orElse']}) Statements executed if the `try` block reaches its end "
-            f"normally. This is `ast.TryStar.orelse` (`TryStar` {diminutive2etymology['TryStar']}, `orelse` "
-            f"{diminutive2etymology['orelse']}).", "Sequence[ast.stmt] = []")
-        , "finalbody": aDocument(f"({diminutive2etymology['finalbody']}) `finally` statements executed when control leaves the `try` statement.", "Sequence[ast.stmt] = []")
+        , "orElse": orElseTry
+        , "finalbody": finalbody
         , "**keywordArguments": attributes}
     , Returns={"tryStarStatement": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing an exception group handling statement "
             "with optional cleanup.", "ast.TryStar")}
@@ -1284,11 +1280,8 @@ listDocstring.append(Docstring(f"{identifierToolClass}.TryStar"
 listDocstring.append(Docstring(f"{identifierToolClass}.Tuple"
     , aDocument("Make an `ast.Tuple` for a tuple display or unpacking target.")
     , aDocument("An `ast.Tuple` represents comma-separated forms such as `(x, y)` or `(x,)`, as well as the empty tuple `()`.")
-    , Parameters={"listElements": aDocument(f"Element expressions in order. This is `ast.Tuple.elts` ({diminutive2etymology['elts']}) "
-            f"(`ast.expr`, {diminutive2etymology['expr']}).", "Sequence[ast.expr] = []")
-        , "context": aDocument("Use `Make.Load()` to build a tuple, `Make.Store()` for an assignment target, or "
-            f"`Make.Del()` ({diminutive2etymology['Del']}) for a deletion target. This is "
-            f"`ast.Tuple.ctx` ({diminutive2etymology['ctx']}) (`ast.expr_context`, {diminutive2etymology['expr_context']}).", "ast.expr_context = Make.Load()")
+    , Parameters={"listElements": listElements
+        , "context": context
         , "**keywordArguments": attributes}
     , Returns={"tupleLiteral": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a tuple literal with specified elements.", "ast.Tuple")}
 ))
@@ -1330,7 +1323,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.TypeIgnore"
             "To emit the directive, use the `lineno` of the statement it applies to.", "int")
         , "tag": aDocument("Text following `ignore`, such as `'[assignment]'`. Use `''` for an unqualified ignore.", "str")}
     , Returns={"typeIgnoreDirective": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a type checker ignore comment.", "ast.TypeIgnore")}
-    , categories={"Unparsing Type Ignores": aDocument("CPython's `ast.unparse` reads directives from `ast.Module.type_ignores` "
+    , sections={"Unparsing Type Ignores": aDocument("CPython's `ast.unparse` reads directives from `ast.Module.type_ignores` "
             "and matches each directive's `lineno` to the statement's starting `lineno` [2]. It emits them on `ast.Assign`, "
             "`ast.FunctionDef`, `ast.AsyncFunctionDef`, `ast.For`, `ast.AsyncFor`, `ast.With`, and `ast.AsyncWith`. "
             "A directive with no matching supported statement is dropped. This includes standalone comments, comments on "
@@ -1408,8 +1401,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.While"
     , aDocument("A `while` loop checks the condition before each iteration and runs the body while the condition is truthy.")
     , Parameters={"test": aDocument(f"Condition expression evaluated before each iteration (`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr")
         , "body": aDocument(f"Statements executed while `test` is truthy (`ast.stmt`, {diminutive2etymology['stmt']}).", "Sequence[ast.stmt]")
-        , "orElse": aDocument(f"({diminutive2etymology['orElse']}) Statements executed when the test is falsy. `break` skips them. "
-            f"This is `ast.While.orelse` ({diminutive2etymology['orelse']}).", "Sequence[ast.stmt] = []")
+        , "orElse": orElseLoop
         , "**keywordArguments": attributes}
     , Returns={"whileLoop": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a condition-based iteration statement.", "ast.While")}
 ))
@@ -1418,9 +1410,9 @@ listDocstring.append(Docstring(f"{identifierToolClass}.With"
     , aDocument("Make an `ast.With` for a `with` statement.")
     , aDocument("A `with` statement enters context managers in source order and exits them in reverse order. Each "
         "item can assign the result of `__enter__` to an `as` target.")
-    , Parameters={"items": aDocument(f"Context manager specifications from `Make.withitem` ({diminutive2etymology['withitem']}), in entry order.", "list[ast.withitem]")
-        , "body": aDocument(f"Statements executed after entering all the context managers (`ast.stmt`, {diminutive2etymology['stmt']}).", "Sequence[ast.stmt]")
-        , "type_comment": aDocument(f"({diminutive2etymology['type_comment']}) Type annotation text for the `as` targets, from a `# type: ...` comment.", "str | None = None")
+    , Parameters={"items": itemsWith
+        , "body": bodyWith
+        , "type_comment": type_comment
         , "**keywordArguments": attributesTypeComment}
     , Returns={"withStatement": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a context manager statement for resource management.", "ast.With")}
 ))
@@ -1475,7 +1467,7 @@ for subclass in ast.operator.__subclasses__():
 
 for data in listDocstring:
     docstrings[identifierToolClass][data.identifier.removeprefix(f"{identifierToolClass}.")] = Make.Expr(
-        Make.Constant(make1docstring(data, lineWidth=settingsManufacturing.docstringWidthMakeBody)))
+        Make.Constant(make1docstring(data)))
 del listDocstring
 
 data = Docstring(identifierToolClass
@@ -1489,21 +1481,21 @@ data = Docstring(identifierToolClass
             'int | None', AIgenerated=False)
         , 'lineno': aDocument(f"({diminutive2etymology['lineno']}) One-based line number where the source begins.",
             'int', AIgenerated=False)}
-    , categories={'Source Positions and Syntax Fields': aDocument(f"""What is an attribute? In Python, an attribute is a named
-        property of an object. In the `ast` ({diminutive2etymology['ast']}) universe, one word may have many different
-        meanings. Pay close attention to capitalization, leading underscores, and context.
-
-        The syntax fields appear in `_fields`, and their types appear in `_field_types`. For example, the `attr`
-        ({diminutive2etymology['attr']}) field of `ast.Attribute` holds the name after the dot. Other uses of the word
-        attribute include `getattr`, `setattr`, and `ast.MatchClass.kwd_attrs` ({diminutive2etymology['kwd_attrs']}).
-
-        The source positions, when available, appear in `_attributes`. They refer to the original source, including
-        when the text contains characters that use multiple UTF-8 bytes. For an exception to the usual placement of
-        source positions in `**keywordArguments`, see `Make.TypeIgnore` ({diminutive2etymology['TypeIgnore']}), which has
-        a named `lineno` ({diminutive2etymology['lineno']}) field.""", AIgenerated=False)}
+    , sections={'Source Positions and Syntax Fields': aDocument("What is an attribute? In Python, an attribute is a named "
+        f"property of an object. In the `ast` ({diminutive2etymology['ast']}) universe, one word may have many different "
+        "meanings. Pay close attention to capitalization, leading underscores, and context."
+        "\n\n"
+        "The syntax fields appear in `_fields`, and their types appear in `_field_types`. For example, the `attr` "
+        f"({diminutive2etymology['attr']}) field of `ast.Attribute` holds the name after the dot. Other uses of the word "
+        f"attribute include `getattr`, `setattr`, and `ast.MatchClass.kwd_attrs` ({diminutive2etymology['kwd_attrs']})."
+        "\n\n"
+        "The source positions, when available, appear in `_attributes`. They refer to the original source, including "
+        "when the text contains characters that use multiple UTF-8 bytes. For an exception to the usual placement of "
+        f"source positions in `**keywordArguments`, see `Make.TypeIgnore` ({diminutive2etymology['TypeIgnore']}), which has "
+        f"a named `lineno` ({diminutive2etymology['lineno']}) field.", AIgenerated=False)}
 )
 docstrings[identifierToolClass][identifierToolClass] = Make.Expr(
-    Make.Constant(make1docstring(data, lineWidth=settingsManufacturing.docstringWidthMake)))
+    Make.Constant(make1docstring(data)))
 del data
 
 data = Docstring(settingsManufacturing.identifiers['boolopJoinMethod']
@@ -1519,7 +1511,7 @@ data = Docstring(settingsManufacturing.identifiers['boolopJoinMethod']
         "the original operand for a single input, or an empty string literal for an empty input.", 'ast.expr')}
 )
 docstrings[identifierToolClass][settingsManufacturing.identifiers['boolopJoinMethod']] = Make.Expr(
-    Make.Constant(make1docstring(data, lineWidth=settingsManufacturing.docstringWidthMakeBody)))
+    Make.Constant(make1docstring(data)))
 del data
 
 data = Docstring('join_boolop'
@@ -1546,7 +1538,7 @@ data = Docstring('join_boolop'
     ```""", AIgenerated=False)}
 )
 docstrings[identifierToolClass]['join_boolop'] = Make.Expr(
-    Make.Constant(make1docstring(data, lineWidth=settingsManufacturing.docstringWidthMakeJoin)))
+    Make.Constant(make1docstring(data)))
 del data
 
 data = Docstring(settingsManufacturing.identifiers['operatorJoinMethod']
@@ -1562,7 +1554,7 @@ data = Docstring(settingsManufacturing.identifiers['operatorJoinMethod']
         'ast.expr')}
 )
 docstrings[identifierToolClass][settingsManufacturing.identifiers['operatorJoinMethod']] = Make.Expr(
-    Make.Constant(make1docstring(data, lineWidth=settingsManufacturing.docstringWidthMakeBody)))
+    Make.Constant(make1docstring(data)))
 del data
 
 data = Docstring('join_operator'
@@ -1591,5 +1583,5 @@ data = Docstring('join_operator'
     ```""", AIgenerated=False)}
 )
 docstrings[identifierToolClass]['join_operator'] = Make.Expr(
-    Make.Constant(make1docstring(data, lineWidth=settingsManufacturing.docstringWidthMakeJoin)))
+    Make.Constant(make1docstring(data)))
 del data

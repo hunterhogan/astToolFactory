@@ -25,6 +25,7 @@ dependencies = [
   "Z0Z_tools>=4.1.2",
   "astToolkit==0.17.1",
   "hunterMakesPy>=0.12.1",
+  "inflect>=7.6.0",
   "ipykernel>=7.4.0",
   "polars>=2.0.0",
   "polars-mcp>=0.2.1",
@@ -33,6 +34,7 @@ dependencies = [
   "pytest-xdist>=3.8.0",
   "tomli>=2.5.0",
   "typeshed_client>=2.13.0",
+  "typing_extensions>=4.16.0",
 ]
 
 [dependency-groups]
