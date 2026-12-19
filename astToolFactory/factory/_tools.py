@@ -6,13 +6,13 @@ from astToolFactory import (
 	settingsManufacturing)
 from astToolFactory.datacenter import (
 	getElementsBe, getElementsDOT, getElementsGrab, getElementsMake, getElementsTypeAlias, getFieldTypesGrab)
-from astToolFactory.documentation import docstrings, makeDocstringBe, makeDocstringGrab
+from astToolFactory.documentation import docstrings, makeDocstringBe, makeDocstringDOT, makeDocstringGrab
 from astToolFactory.factory._filesystem import _writeClass
 from astToolFactory.factory._prefabricated import (
 	FunctionDef_boolopJoinMethod, FunctionDef_join_boolop, FunctionDef_join_operator, FunctionDef_operatorJoinMethod, FunctionDefBe_at,
 	FunctionDefGrab_andDoAllOf, FunctionDefGrab_index, ignoreAbstractClassWarning, keywordMake_Import_names, keywordMake_keyword_value,
 	list_argMake_Import, list_argMake_keyword, listOverloads_keyword, typeVariables)
-from astToolkit import IfThis, Make, NodeChanger, Then
+from astToolkit import Be, DOT, IfThis, Make, NodeChanger, Then
 from astToolkit.ohWow import unjoinBinOP
 from humpy_cytoolz import compose
 from operator import itemgetter
@@ -154,8 +154,12 @@ def makeToolDOT(identifierToolClass: str, **keywordArguments: Any) -> None:
 		Make.Import('ast'),
 		Make.Import('builtins'),  # https://github.com/python/cpython/issues/143661
 	]
+	elementsTypeAlias: list[tuple[str, list[ast.expr], int, int]] = getElementsTypeAlias(**keywordArguments)
+	lookupTypeAlias: dict[tuple[str, int], list[ast.expr]] = dict(zip(map(itemgetter(0, 3), elementsTypeAlias), map(itemgetter(1), elementsTypeAlias), strict=True))
+	lookupReturnsOverload: dict[str, tuple[ast.expr, list[ast.expr]]] = {}
 
 	for identifierTypeOfNode, overloadDefinition, attribute, list_ast_expr, guardVersion, versionMinorMinimum in getElementsDOT(identifierToolClass, **keywordArguments):
+		boxOf_ast_exprMember: list[ast.expr] = lookupTypeAlias[identifierTypeOfNode, versionMinorMinimum]
 		if versionMinorMinimum > settingsManufacturing.pythonMinimumVersionMinor:
 			list4TypeCheckingBody.append(_makeSimpleGuardVersion([
 				Make.ImportFrom(f"{settingsManufacturing.identifierPackage}.{settingsManufacturing.identifiers['types']}", [Make.alias(identifierTypeOfNode)])
@@ -179,9 +183,14 @@ def makeToolDOT(identifierToolClass: str, **keywordArguments: Any) -> None:
 
 		if overloadDefinition:
 			decorator_list.append(astName_overload)
-			body: list[ast.stmt] = [Make.Expr(Make.Constant(value=...))]
+			lookupReturnsOverload[identifierTypeOfNode] = (list_ast_expr[0], boxOf_ast_exprMember)
+			body: list[ast.stmt] = [makeDocstringDOT(attribute, [lookupReturnsOverload[identifierTypeOfNode]], overloaded=True)]
 		else:
-			body = [Make.Return(Make.Attribute(Make.Name("node"), attribute))]
+			boxOfReturnsOverload: list[tuple[ast.expr, list[ast.expr]]] = list(map(lookupReturnsOverload.__getitem__
+				, map(DOT.id, filter(Be.Name, boxOf_ast_exprMember))))
+			body = [makeDocstringDOT(attribute, boxOfReturnsOverload or [(Make.BitOr.join(list_ast_expr), boxOf_ast_exprMember)]
+				, overloaded=bool(boxOfReturnsOverload))
+				, Make.Return(Make.Attribute(Make.Name("node"), attribute))]
 			workbench: list[ast.expr] = list_ast_expr.copy()
 			list_ast_expr.clear()
 			caseInsensitiveSort: list[str] = []

@@ -19,12 +19,7 @@ pathRootPackageToManufactureHARDCODED: Path = Path('/apps')
 
 docstringIndentHARDCODED: str = ' ' * 4
 docstringTabSizeHARDCODED: int = 4
-docstringWidthHARDCODED: int = 120
-docstringWidthBeHARDCODED: int = 94
-docstringWidthGrabHARDCODED: int = 94
-docstringWidthMakeHARDCODED: int = 98
-docstringWidthMakeBodyHARDCODED: int = 94
-docstringWidthMakeJoinHARDCODED: int = 90
+docstringWidthHARDCODED: int = 102
 
 #======== Settings for the package ===============================
 
@@ -52,14 +47,10 @@ pathPackage : Path
 @dataclasses.dataclass(slots=True)
 class ManufacturedPackageSettings(PackageSettings):
 	astSuperClasses: dict[str, str] = dataclasses.field(default_factory=dict[str, str])
+	docstringAIgenerated: str = '(AI generated docstring)'
 	docstringIndent: str = docstringIndentHARDCODED
 	docstringTabSize: int = docstringTabSizeHARDCODED
 	docstringWidth: int = docstringWidthHARDCODED
-	docstringWidthBe: int = docstringWidthBeHARDCODED
-	docstringWidthGrab: int = docstringWidthGrabHARDCODED
-	docstringWidthMake: int = docstringWidthMakeHARDCODED
-	docstringWidthMakeBody: int = docstringWidthMakeBodyHARDCODED
-	docstringWidthMakeJoin: int = docstringWidthMakeJoinHARDCODED
 	identifiers: dict[str, str] = dataclasses.field(default_factory=dict[str, str])
 	includeDeprecated: bool = False
 	keywordArgumentsIdentifier: str = 'keywordArguments'
@@ -80,25 +71,8 @@ pathPackageToManufacture: Path = Path(pathRootPackageToManufacture, PackageToMan
 pathRoot_typeshed: Path = Path('/clones', 'typeshed', 'stdlib')
 versionMinorTypeshed_astMinimumSupported: int = versionMinorTypeshed_astMinimumSupportedHARDCODED
 
-docstringIndent: str = docstringIndentHARDCODED
-docstringTabSize: int = docstringTabSizeHARDCODED
-docstringWidth: int = docstringWidthHARDCODED
-docstringWidthBe: int = docstringWidthBeHARDCODED
-docstringWidthGrab: int = docstringWidthGrabHARDCODED
-docstringWidthMake: int = docstringWidthMakeHARDCODED
-docstringWidthMakeBody: int = docstringWidthMakeBodyHARDCODED
-docstringWidthMakeJoin: int = docstringWidthMakeJoinHARDCODED
-
 settings_astToolkit = ManufacturedPackageSettings(
 	astSuperClasses=dictionary_astSuperClasses,
-	docstringIndent=docstringIndent,
-	docstringTabSize=docstringTabSize,
-	docstringWidth=docstringWidth,
-	docstringWidthBe=docstringWidthBe,
-	docstringWidthGrab=docstringWidthGrab,
-	docstringWidthMake=docstringWidthMake,
-	docstringWidthMakeBody=docstringWidthMakeBody,
-	docstringWidthMakeJoin=docstringWidthMakeJoin,
 	identifierPackage=PackageToManufactureIdentifier,
 	identifiers=dictionaryIdentifiers,
 	pathFilenameDataframeAST=pathFilenameDataframeAST,
@@ -127,6 +101,14 @@ Attributes
 ----------
 astSuperClasses : dict[str, str]
     Mapping of AST node names to their superclass names.
+docstringAIgenerated : str = "(AI generated docstring)"
+    The authorship marker of a manufactured docstring that AI wrote.
+docstringIndent : str = "    "
+    One level of indentation inside a manufactured docstring before `wrapDocstring` changes it to a tab.
+docstringTabSize : int = 4
+    The columns of one tab, which count against `docstringWidth`.
+docstringWidth : int = 102
+    The longest line of a manufactured docstring, including its indentation.
 identifiers : dict[str, str]
     Mapping of internal identifiers to their external names.
 includeDeprecated : bool = False

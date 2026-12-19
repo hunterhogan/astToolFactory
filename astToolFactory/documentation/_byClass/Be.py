@@ -3,141 +3,100 @@ from __future__ import annotations
 
 from astToolFactory import settingsManufacturing
 from astToolFactory.documentation import docstrings
+from astToolFactory.documentation._beDRY import inflectEngine, make1docstring
+from astToolFactory.documentation._dataBaskets import aDocument, Docstring
 from astToolFactory.documentation._lookups import (
 	dictionary_astClasses, diminutive2etymology, lookupPythonDelimiters, lookupPythonKeywords, lookupPythonOperators)
 from astToolkit import Make
 from itertools import starmap
-from textwrap import fill
 from typing import TYPE_CHECKING
 import ast
 
 if TYPE_CHECKING:
+	from astToolFactory.documentation._theTypes import astClassData
 	from collections.abc import Sequence
-	from hunterMakesPy import identifierDotAttribute
 
-identifierToolClass: str = 'Be'
-identifierClass = identifierMethod = settingsManufacturing.identifiers[identifierToolClass]
+identifierToolClass: str = settingsManufacturing.identifiers['Be']
 
-docstrings[identifierClass][identifierMethod] = Make.Expr(Make.Constant(
-    f"""A comprehensive suite of functions for AST class identification and type narrowing.
+docstrings[identifierToolClass][identifierToolClass] = Make.Expr(Make.Constant(make1docstring(Docstring(identifierToolClass
+	, aDocument("A comprehensive suite of functions for AST class identification and type narrowing.", AIgenerated=False)
+	, aDocument(f"`class` `{identifierToolClass}` has a method for each `ast.AST` subclass, also called \"node type\", to perform "
+		"type checking while enabling compile-time type narrowing through `TypeIs` annotations. This tool forms the foundation of "
+		"type-safe AST analysis and transformation throughout astToolkit."
+		"\n\n"
+		"Each method takes an `ast.AST` node and returns a `TypeIs` that confirms both runtime type safety and enables static type "
+		"checkers to narrow the node type in conditional contexts. This eliminates the need for unsafe casting while providing "
+		"comprehensive coverage of Python's AST node hierarchy."
+		"\n\n"
+		"Methods correspond directly to Python AST node types, following the naming convention of the AST classes themselves. "
+		"Coverage includes expression nodes (`Add`, `Call`, `Name`), statement nodes (`Assign`, `FunctionDef`, `Return`), operator "
+		"nodes (`And`, `Or`, `Not`), and structural nodes (`Module`, `arguments`, `keyword`)."
+		"\n\n"
+		"The `class` is the primary type-checker in the antecedent-action pattern, where predicates identify target nodes and "
+		"actions, uh... act on nodes and their attributes. Type guards from this class are commonly used as building blocks in "
+		"`IfThis` predicates and directly as `findThis` parameters in visitor classes.", AIgenerated=False)
+	, {'node': aDocument("AST node to test for specific type membership", 'ast.AST', AIgenerated=False)}
+	, {'typeIs': aDocument("`TypeIs` enabling both runtime validation and static type narrowing", 'TypeIs', AIgenerated=False)}
+	, {'Examples': aDocument("Type-safe node processing with automatic type narrowing:\n"
+		"\n"
+		"    ```python\n"
+		f"    if {identifierToolClass}.FunctionDef(node):\n"
+		"        functionName = node.name  # Type-safe access to name attribute\n"
+		"        parameterCount = len(node.args.args)\n"
+		"    ```\n"
+		"\n"
+		"Using type guards in visitor patterns:\n"
+		"\n"
+		"    ```python\n"
+		f"    NodeTourist({identifierToolClass}.Return, Then.extractIt(DOT.value)).visit(functionNode)\n"
+		"    ```\n"
+		"\n"
+		"Type-safe access to attributes of specific node types:\n"
+		"\n"
+		"    ```python\n"
+		f"    if {identifierToolClass}.Call(node) and {identifierToolClass}.Name(node.func):\n"
+		"        callableName = node.func.id  # Type-safe access to function name\n"
+		"    ```", AIgenerated=False)}
+))))
 
-    `class` `{identifierToolClass}` has a method for each `ast.AST` subclass, also called "node type", to perform type
-    checking while enabling compile-time type narrowing through `TypeIs` annotations. This tool
-    forms the foundation of type-safe AST analysis and transformation throughout astToolkit.
-
-    Each method takes an `ast.AST` node and returns a `TypeIs` that confirms both runtime type
-    safety and enables static type checkers to narrow the node type in conditional contexts. This
-    eliminates the need for unsafe casting while providing comprehensive coverage of Python's AST
-    node hierarchy.
-
-    Methods correspond directly to Python AST node types, following the naming convention of the AST
-    classes themselves. Coverage includes expression nodes (`Add`, `Call`, `Name`), statement nodes
-    (`Assign`, `FunctionDef`, `Return`), operator nodes (`And`, `Or`, `Not`), and structural nodes
-    (`Module`, `arguments`, `keyword`).
-
-    The `class` is the primary type-checker in the antecedent-action pattern, where predicates
-    identify target nodes and actions, uh... act on nodes and their attributes. Type guards from
-    this class are commonly used as building blocks in `IfThis` predicates and directly as
-    `findThis` parameters in visitor classes.
-
-    Parameters
-    ----------
-    node: ast.AST
-        AST node to test for specific type membership
-
-    Returns
-    -------
-    typeIs: TypeIs
-        `TypeIs` enabling both runtime validation and static type narrowing
-
-    Examples
-    --------
-    Type-safe node processing with automatic type narrowing:
-
-    ```python
-        if {identifierToolClass}.FunctionDef(node):
-            functionName = node.name  # Type-safe access to name attribute parameterCount =
-            len(node.args.args)
-    ```
-
-    Using type guards in visitor patterns:
-
-    ```python
-        NodeTourist({identifierToolClass}.Return, Then.extractIt(DOT.value)).visit(functionNode)
-    ```
-
-    Type-safe access to attributes of specific node types:
-
-    ```python
-        if {identifierToolClass}.Call(node) and {identifierToolClass}.Name(node.func):
-            callableName = node.func.id  # Type-safe access to function name
-    ```
-
-    """
-))
-
-"""
-    ClassDefIdentifier: str = 'For'
-"""
 def _describeField(attribute: str, annotation: ast.expr, _versionMinorMinimum: int) -> str:
-    return f"`{attribute} : {ast.unparse(annotation)}`"
+	return f"`{attribute} : {ast.unparse(annotation)}`"
+
+def _describeFields(listTupleAttributes: Sequence[tuple[str, ast.expr, int]]) -> str:
+	if len(listTupleAttributes) == 1:
+		return f"Its AST field is {_describeField(*listTupleAttributes[0])}."
+	if listTupleAttributes:
+		return "Its AST fields are\n- " + '\n- '.join(starmap(_describeField, listTupleAttributes))
+	return "It has no AST fields."
 
 def makeDocstringBe(ClassDefIdentifier: str, listTupleAttributes: Sequence[tuple[str, ast.expr, int]]) -> ast.Expr:
-    astClassInfo = dictionary_astClasses.get(ClassDefIdentifier)
-    matchesClasses: list[identifierDotAttribute] = [f"`ast.{ClassDefIdentifier}`"]
-    if astClassInfo is not None:
-        matchesClasses = astClassInfo['matchesClasses']
+	"""I use this function to make the docstring of the method of `Be` for `ast.ClassDefIdentifier`."""
+	astClassInfo: astClassData = dictionary_astClasses[ClassDefIdentifier]
+	identifierDotClass: str = astClassInfo['identifierDotClass']
+	boxOfSubclasses: list[str] = list(map('`ast.{}`'.format, astClassInfo['subclasses']))
 
-    ImaDocstring: str = f"`{identifierToolClass}.{ClassDefIdentifier}`"
-    if (etymology := diminutive2etymology.get(ClassDefIdentifier, '')):
-        ImaDocstring += f", {etymology},"
+	summary: str = f"`{identifierToolClass}.{ClassDefIdentifier}`"
+	if (etymology := diminutive2etymology.get(ClassDefIdentifier, '')):
+		summary += f", {etymology},"
+	summary += f" matches `class` {identifierDotClass}"
+	if boxOfSubclasses:
+		summary += " and its subclasses"
 
-    ImaDocstring += " matches"
+	boxOfSentences: list[str] = []
+	boxOfAssociations: list[str] = []
+	if (associatedKeywords := lookupPythonKeywords.get(ClassDefIdentifier, '')):
+		boxOfAssociations.append(f"Python keywords {associatedKeywords}")
+	if (associatedDelimiters := lookupPythonDelimiters.get(ClassDefIdentifier, '')):
+		boxOfAssociations.append(f"Python delimiters '{associatedDelimiters}'")
+	if (associatedOperators := lookupPythonOperators.get(ClassDefIdentifier, '')):
+		boxOfAssociations.append(f"Python operators '{associatedOperators}'")
+	if boxOfAssociations:
+		boxOfSentences.append(f"This `class` is associated with {inflectEngine.join(boxOfAssociations)}.")
+	if boxOfSubclasses:
+		boxOfSentences.append(f"{identifierDotClass} includes {inflectEngine.join(boxOfSubclasses)}.")
+	boxOfSentences.append(f"It is a subclass of {astClassInfo['parentClass']}.")
 
-    if len(matchesClasses) > 1:
-        ImaDocstring += " any of"
-
-    ImaDocstring += f" `class` {' | '.join(matchesClasses)}.\n"
-
-    indexConjunction: int = (
-        bool(associatedDelimiters := lookupPythonDelimiters.get(ClassDefIdentifier, ''))
-        + bool(associatedKeywords := lookupPythonKeywords.get(ClassDefIdentifier, ''))
-        + bool(associatedOperators := lookupPythonOperators.get(ClassDefIdentifier, ''))
-    )
-
-    two = 2
-    if indexConjunction:
-        ImaDocstring += "\nThis `class` is associated with"
-        if associatedKeywords:
-            ImaDocstring += f" Python keywords {associatedKeywords}"
-            if indexConjunction > two:
-                ImaDocstring += ","
-            elif indexConjunction == two:
-                ImaDocstring += " and"
-                indexConjunction -= 1
-        if associatedDelimiters:
-            ImaDocstring += f" Python delimiters '{associatedDelimiters}'"
-            if indexConjunction > two:
-                ImaDocstring += ", and"
-            elif indexConjunction == two:
-                ImaDocstring += " and"
-        if associatedOperators:
-            ImaDocstring += f" Python operators '{associatedOperators}'"
-        ImaDocstring += "."
-
-    if astClassInfo is not None:
-        parentClass: identifierDotAttribute = astClassInfo['parentClass']
-        ImaDocstring += f"\nIt is a subclass of {parentClass}."
-
-    """Not to be confused with"""
-
-    if len(listTupleAttributes) == 1:
-        descriptionAttributes: str = fill(f"Its AST field is {_describeField(*listTupleAttributes[0])}."
-            , width=settingsManufacturing.docstringWidthBe)
-    elif listTupleAttributes:
-        descriptionAttributes = "Its AST fields are\n- " + '\n- '.join(starmap(_describeField, listTupleAttributes))
-    else:
-        descriptionAttributes = "It has no AST fields."
-
-    ImaDocstring += '\n\n' + descriptionAttributes
-    return Make.Expr(Make.Constant(ImaDocstring))
+	return Make.Expr(Make.Constant(make1docstring(Docstring(f"{identifierToolClass}.{ClassDefIdentifier}"
+		, aDocument(summary + '.', AIgenerated=False)
+		, aDocument(' '.join(boxOfSentences) + '\n\n' + _describeFields(listTupleAttributes), AIgenerated=False)
+	))))
