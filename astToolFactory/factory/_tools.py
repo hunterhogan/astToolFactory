@@ -74,6 +74,17 @@ def _makeSimpleGuardVersion(list_ast_stmt: Sequence[ast.stmt], versionMinorMinim
 			, comparators=[Make.Tuple([Make.Constant(3), Make.Constant(int(versionMinorMinimum))])])
 		, body=list_ast_stmt)
 
+def _makeInstance(ClassDefIdentifier: str, body: list[ast.stmt]) -> list[ast.stmt]:
+	"""Construct a private class and its only instance, `ClassDefIdentifier`.
+
+	Pyrefly ignores the return type of a class decorator from an installed package, such as `operator.call`, but pyrefly, ty, and
+	Pylance all infer the type of an assigned instance. The docstring, which must be first in `body`, also follows the assignment,
+	because an editor shows that docstring for the instance.
+	"""
+	return [Make.ClassDef(f'_{ClassDefIdentifier}', body=body)
+		, Make.Assign([Make.Name(ClassDefIdentifier, Make.Store())], Make.Call(Make.Name(f'_{ClassDefIdentifier}')))
+		, body[0]]
+
 def makeToolBe(identifierToolClass: str, **keywordArguments: Any) -> None:
 	"""Generate and write `class` `Be`."""
 	list4ClassDefBody: list[ast.stmt] = [docstrings[settingsManufacturing.identifiers[identifierToolClass]][settingsManufacturing.identifiers[identifierToolClass]]
@@ -115,8 +126,7 @@ def makeToolBe(identifierToolClass: str, **keywordArguments: Any) -> None:
 					ast_stmt = _makeSimpleGuardVersion([ast_stmt], versionMinorMinimumAttribute)
 				list4subClassDefBody.append(ast_stmt)
 
-			list_ast_stmt: list[ast.stmt] = [
-				Make.ClassDef(ClassDefIdentifier, body=list4subClassDefBody, decorator_list=[Make.Name("call")])]
+			list_ast_stmt: list[ast.stmt] = _makeInstance(ClassDefIdentifier, list4subClassDefBody)
 
 			if versionMinorMinimum > settingsManufacturing.pythonMinimumVersionMinor:
 				list_ast_stmt = [_makeSimpleGuardVersion(list_ast_stmt, versionMinorMinimum)]
@@ -124,13 +134,13 @@ def makeToolBe(identifierToolClass: str, **keywordArguments: Any) -> None:
 			list4ClassDefBody.extend(list_ast_stmt)
 
 	list4ModuleBody: list[ast.stmt] = [
-		Make.ImportFrom("operator", [Make.alias("call")]),
 		Make.ImportFrom('typing', [Make.alias('TYPE_CHECKING')]),
 		Make.Import("ast"),
 		Make.Import("sys"),
 		Make.If(Make.Name('TYPE_CHECKING'), body=[
 			Make.ImportFrom('collections.abc', [Make.alias('Callable'), Make.alias('Sequence')]),
-			Make.ImportFrom('typing', [Make.alias('Any'), Make.alias('TypeIs')]),
+			Make.ImportFrom('typing', [Make.alias('Any')]),
+			Make.ImportFrom('typing_extensions', [Make.alias('TypeIs')]),
 		]),
 	]
 
@@ -300,7 +310,6 @@ def makeToolMake(identifierToolClass: str, **keywordArguments: Any) -> None:
 	"""
 	list4ModuleBody: list[ast.stmt] = [
 		Make.ImportFrom('typing', [Make.alias('TYPE_CHECKING')])
-		, Make.ImportFrom('operator', [Make.alias('call')])
 		, Make.Import("ast")
 		, Make.Import("warnings")
 	]
@@ -329,11 +338,10 @@ def makeToolMake(identifierToolClass: str, **keywordArguments: Any) -> None:
 			FunctionDef_join = None
 
 		if FunctionDef_join is not None:
-			list4ClassDefBody.append(Make.ClassDef(ClassDefIdentifier
-				, body=[docstrings[identifierToolClass][ClassDefIdentifier]
+			list4ClassDefBody.extend(_makeInstance(ClassDefIdentifier
+				, [docstrings[identifierToolClass][ClassDefIdentifier]
 					, Make.Assign([Make.Name('__call__', Make.Store())], classAs_astAttribute)
-					, FunctionDef_join]
-				, decorator_list=[Make.Name('call')]))
+					, FunctionDef_join]))
 			continue
 		if ClassDefIdentifier == "keyword":
 			list4ClassDefBody.extend(listOverloads_keyword)

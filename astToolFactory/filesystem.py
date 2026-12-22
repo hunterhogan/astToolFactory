@@ -25,17 +25,20 @@ Functions
 
 from __future__ import annotations
 
+#=SIN= `_ast_unparse`: `ast.unparse` has no option to write triple quotes for a docstring that follows an assignment.
+# ruff: ignore[import-private-name]
+from _ast_unparse import Unparser  # ty: ignore[import-not-found] # pyrefly: ignore[missing-import]
 from astToolFactory import settingsManufacturing, settingsPackage
 from astToolFactory.documentation import wrapDocstring
 from astToolkit import Be, Grab, NodeChanger
-from astToolkit.filesystem import write_astModule
-from hunterMakesPy.kitFilesystem import writeStringToHere
+from hunterMakesPy.kitFilesystem import writePython, writeStringToHere
 from pathlib import PurePosixPath
 from polars import selectors
 from typing import TYPE_CHECKING
 import ast
 import pickle
 import polars
+import re as regex
 
 if TYPE_CHECKING:
 	from pathlib import Path
@@ -74,6 +77,18 @@ def writeDataframe(dataframe: polars.DataFrame, pathFilename: Path) -> None:
 	"""
 	dataframe.with_columns(selectors.object().map_elements(pickle.dumps, return_dtype=polars.Binary)).write_parquet(pathFilename)
 
+class _UnparserDocstring(Unparser):
+	"""Write every `str` that is a statement as `ast.unparse` writes the docstring of a module, class, or function.
+
+	`ruff format` indents only the docstring that is first in its body, so this class indents every other docstring.
+	"""
+
+	def visit_Expr(self, node: ast.Expr) -> None:
+		if isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+			self._write_docstring(ast.Constant(regex.sub(r'\n(?!\n)', '\n' + '\t' * self._indent, node.value.value)))
+		else:
+			super().visit_Expr(node)
+
 def writeModuleToHere(astModule: ast.Module, pathFilename: Path) -> Path:
 	"""Write an AST module as formatted Python source to `pathFilename`.
 
@@ -94,7 +109,7 @@ def writeModuleToHere(astModule: ast.Module, pathFilename: Path) -> Path:
 	ast.fix_missing_locations(astModule)
 	astModule: ast.Module = ast.parse(ast.unparse(astModule), type_comments=True)
 	NodeChanger(Be.Expr.valueIs(Be.Constant), Grab.valueAttribute(wrapDocstring)).visit(astModule)
-	return write_astModule(astModule, pathFilename)
+	return writePython(_UnparserDocstring().visit(astModule), pathFilename)
 
 def writeModule(astModule: ast.Module, identifierModule: str) -> None:
 	"""Write an AST module as formatted Python source.
@@ -115,6 +130,11 @@ def writeModule(astModule: ast.Module, identifierModule: str) -> None:
 	to the whole module.
 	"""
 	pathFilename: Path = writeModuleToHere(astModule, settingsManufacturing.pathPackage / (identifierModule + settingsManufacturing.fileExtension))
+
+	if "Be" in identifierModule:
+		writeStringToHere("#ruff: file-ignore[deprecated-import]\n"
+			"#=SIN= `typing_extensions.TypeIs`: `typing.TypeIs` requires Python 3.13, and a project that type checks against Python 3.12 can use astToolkit.\n"
+			+ pathFilename.read_text(encoding='utf-8'), pathFilename)
 
 	if "Make" in identifierModule:
 		writeStringToHere("#ruff: file-ignore[bad-staticmethod-parameter, boolean-annotated-positional-parameter, builtin-parameter-shadowing]\n"
