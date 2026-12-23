@@ -10,17 +10,13 @@ from astToolFactory import dictionary_astSuperClasses, dictionaryIdentifiers, no
 from copy import deepcopy
 from hunterMakesPy import PackageSettings
 from pathlib import Path
+from Z0Z_tools.documentation import DocstringSettings
 import dataclasses
 
 #======== HARDCODED values. TODO: eliminate ======================
 # https://github.com/hunterhogan/astToolFactory/issues/2
 versionMinorTypeshed_astMinimumSupportedHARDCODED: int = 11
 pathRootPackageToManufactureHARDCODED: Path = Path('/apps')
-
-docstringIndentationHARDCODED: str = '\t'
-docstringIndentHARDCODED: str = ' ' * 4
-docstringTabSizeHARDCODED: int = 4
-docstringWidthHARDCODED: int = 102
 
 #======== Settings for the package ===============================
 
@@ -46,13 +42,8 @@ pathPackage : Path
 #-------- define `ManufacturedPackageSettings` as a subclass of `PackageSettings` --------
 
 @dataclasses.dataclass(slots=True)
-class ManufacturedPackageSettings(PackageSettings):
+class ManufacturedPackageSettings(DocstringSettings, PackageSettings):
 	astSuperClasses: dict[str, str] = dataclasses.field(default_factory=dict[str, str])
-	docstringAIgenerated: str = '(AI generated docstring)'
-	docstringIndent: str = docstringIndentHARDCODED
-	docstringIndentation: str = docstringIndentationHARDCODED
-	docstringTabSize: int = docstringTabSizeHARDCODED
-	docstringWidth: int = docstringWidthHARDCODED
 	identifiers: dict[str, str] = dataclasses.field(default_factory=dict[str, str])
 	includeDeprecated: bool = False
 	keywordArgumentsIdentifier: str = 'keywordArguments'

@@ -3,13 +3,13 @@ from __future__ import annotations
 
 from astToolFactory import settingsManufacturing
 from astToolFactory.documentation import docstrings
-from astToolFactory.documentation._beDRY import inflectEngine, make1docstring
-from astToolFactory.documentation._dataBaskets import aDocument, Docstring
+from astToolFactory.documentation._beDRY import inflectEngine
 from astToolFactory.documentation._lookups import (
 	dictionary_astClasses, diminutive2etymology, lookupPythonDelimiters, lookupPythonKeywords, lookupPythonOperators)
 from astToolkit import Make
 from itertools import starmap
 from typing import TYPE_CHECKING
+from Z0Z_tools.documentation import aDocument, Docstring, make1docstring
 import ast
 
 if TYPE_CHECKING:
@@ -57,7 +57,7 @@ docstrings[identifierToolClass][identifierToolClass] = Make.Expr(Make.Constant(m
 		f"    if {identifierToolClass}.Call(node) and {identifierToolClass}.Name(node.func):\n"
 		"        callableName = node.func.id  # Type-safe access to function name\n"
 		"    ```", AIgenerated=False)}
-))))
+), settingsManufacturing)))
 
 def _describeField(attribute: str, annotation: ast.expr, _versionMinorMinimum: int) -> str:
 	return f"`{attribute} : {ast.unparse(annotation)}`"
@@ -99,4 +99,4 @@ def makeDocstringBe(ClassDefIdentifier: str, listTupleAttributes: Sequence[tuple
 	return Make.Expr(Make.Constant(make1docstring(Docstring(f"{identifierToolClass}.{ClassDefIdentifier}"
 		, aDocument(summary + '.', AIgenerated=False)
 		, aDocument(' '.join(boxOfSentences) + '\n\n' + _describeFields(listTupleAttributes), AIgenerated=False)
-	))))
+	), settingsManufacturing)))
