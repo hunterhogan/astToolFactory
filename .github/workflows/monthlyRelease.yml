@@ -1,0 +1,45 @@
+# The version is the year and the month, such as 2026.12. The first push to `main` in a month that passes "Python Tests" makes
+# the release of that month. Later pushes in the month change nothing.
+name: Make Monthly Release
+
+on:
+  workflow_run:
+    workflows: ['Python Tests']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: monthly-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # A pull request from a fork can also have a branch named `main`, so the event must be a push.
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - run: pipx run uv version --frozen "$(date -u +%Y.%-m)"
+      # GitHub signs a commit made through its API. It refuses the commit if `pyproject.toml` changed in the meantime.
+      - name: Commit a new version
+        run: >-
+          git diff --quiet pyproject.toml ||
+          gh api --silent --method PUT "repos/$GITHUB_REPOSITORY/contents/pyproject.toml"
+          -f branch=main
+          -f message="Version $(pipx run uv version --short)"
+          -f sha="$(git rev-parse HEAD:pyproject.toml)"
+          -f content="$(base64 --wrap=0 pyproject.toml)"
+      - uses: hunterhogan/humpyActions/makeRelease@2f7aa32b91750939634eabed4a4ef1d5f10c05292f2a9091e33aff8abeb53467
+      # The citation needs the commit of the release, so this runs after the release exists. updateCitation makes its own commit.
+      - name: Cite a new release
+        run: git diff --quiet pyproject.toml || pipx run updateCitation
