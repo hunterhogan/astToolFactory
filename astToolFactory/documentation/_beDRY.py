@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from astToolFactory import settingsManufacturing
+from astToolFactory import ManufacturedPackageSettings, settingsManufacturing
 from astToolkit import Make
 from collections import defaultdict
 from inspect import cleandoc
-from itertools import accumulate, starmap
+from itertools import accumulate, repeat
 from operator import attrgetter
 from sys import maxsize
 from typing import TYPE_CHECKING
@@ -22,9 +22,9 @@ docstringWarning: ast.Expr = Make.Expr(Make.Constant("""Automatically generated 
 inflectEngine: inflect.engine = inflect.engine()
 """I use `inflectEngine.join` to join a list of words in an English series, such as 'a, b, and c'."""
 
-def _indentationTabs(line: str) -> str:
+def _indentLine(line: str, settings: ManufacturedPackageSettings) -> str:
 	lineText: str = line.lstrip(' ')
-	return '\t' * ((len(line) - len(lineText)) // len(settingsManufacturing.docstringIndent)) + lineText
+	return settings.docstringIndentation * ((len(line) - len(lineText)) // len(settings.docstringIndent)) + lineText
 
 def _isFence(line: str) -> bool:
 	return line.lstrip(' ').startswith('```')
@@ -33,19 +33,22 @@ def _wrapLine(line: str, width: int) -> str:
 	return textwrap.fill(line, width, subsequent_indent=line[0:len(line) - len(line.lstrip(' '))]
 		, break_long_words=False, break_on_hyphens=False)
 
-def wrapDocstring(astConstant: ast.Constant) -> ast.Constant:
-	"""I use this function to wrap a docstring to the width that is left at its column, and to indent it with tabs.
+def wrapDocstring(astConstant: ast.Constant, settings: ManufacturedPackageSettings = settingsManufacturing) -> ast.Constant:
+	"""I use this function to wrap a docstring to the width that is left at its column, and to change its indentation.
 
 	A manufactured docstring has one line for each paragraph and entry, and `docstringIndent` for each level of indentation. After
 	`writeModuleToHere` parses the unparsed module, `astConstant` has the column of the docstring, so this function can wrap each
-	line after the summary to the width that is left: `docstringWidth` less the columns of the tabs that indent the docstring.
+	line after the summary to the width that is left: `docstringWidth` less the columns that indent the docstring.
 	A wrapped line keeps the indentation of its first line. Code between fences of three backticks has no limit of width, so it
-	keeps its lines. Then each `docstringIndent` becomes a tab, and `ruff format` indents the whole docstring to its column.
+	keeps its lines. Then each `docstringIndent` becomes `docstringIndentation`, and `ruff format` indents the whole docstring to
+	its column.
 
 	Parameters
 	----------
 	astConstant : ast.Constant
 		The value of an `ast.Expr` statement. This function changes only a `str` that has more than one line.
+	settings : ManufacturedPackageSettings = settingsManufacturing
+		The settings of the package that receives the docstring.
 
 	Returns
 	-------
@@ -54,21 +57,24 @@ def wrapDocstring(astConstant: ast.Constant) -> ast.Constant:
 	"""
 	if isinstance(astConstant.value, str) and '\n' in (docstring := cleandoc(astConstant.value)):
 		summary, _newline, body = docstring.partition('\n')
-		width: int = settingsManufacturing.docstringWidth - (
-			astConstant.col_offset // len(settingsManufacturing.docstringIndent) * settingsManufacturing.docstringTabSize)
+		width: int = settings.docstringWidth - (
+			astConstant.col_offset // len(settings.docstringIndent) * settings.docstringTabSize)
 		lines: list[str] = body.split('\n')
 		isFence: list[bool] = list(map(_isFence, lines))
-		astConstant.value = '\n'.join(map(_indentationTabs, [summary, *'\n'.join(map(_wrapLine, lines
-			, map({False: width, True: maxsize}.__getitem__, map(max, accumulate(isFence, bool.__xor__), isFence, strict=True)), strict=True)).split('\n')])) + '\n'
+		astConstant.value = '\n'.join(map(_indentLine, [summary, *'\n'.join(map(_wrapLine, lines
+			, map({False: width, True: maxsize}.__getitem__, map(max, accumulate(isFence, bool.__xor__), isFence, strict=True)), strict=True)).split('\n')], repeat(settings))) + '\n'
 	return astConstant
 
 def _makeSection(heading: str, text: str) -> str:
 	return f"{heading}\n{'-' * len(heading)}\n{text}"
 
-def _makeEntry(identifier: str, document: aDocument) -> str:
-	return f"{identifier} : {document.subtitle}\n{textwrap.indent(document.description, settingsManufacturing.docstringIndent)}"
+def _makeEntry(identifier: str, document: aDocument, settings: ManufacturedPackageSettings) -> str:
+	return f"{' : '.join(filter(None, (identifier, document.subtitle)))}\n{textwrap.indent(document.description, settings.docstringIndent)}"
 
-def make1docstring(data: Docstring) -> str:
+def _makeSectionEntries(heading: str, lookupDocuments: dict[str, aDocument], settings: ManufacturedPackageSettings) -> str:
+	return _makeSection(heading, '\n'.join(map(_makeEntry, lookupDocuments.keys(), lookupDocuments.values(), repeat(settings))))
+
+def make1docstring(data: Docstring, settings: ManufacturedPackageSettings = settingsManufacturing) -> str:
 	"""I use this function to make the text of a docstring from `data`, one line for each paragraph and entry.
 
 	The text is not wrapped, because the width of a line depends on the column of the docstring. `wrapDocstring` wraps the text
@@ -78,20 +84,25 @@ def make1docstring(data: Docstring) -> str:
 	----------
 	data : Docstring
 		The parts of the docstring.
+	settings : ManufacturedPackageSettings = settingsManufacturing
+		The settings of the package that receives the docstring.
 
 	Returns
 	-------
 	docstring : str
-		The parts in order, separated by blank lines. The authorship marker follows the summary if AI wrote any part.
+		The parts in order, separated by blank lines. The authorship marker follows the summary if AI wrote any part
+		and the package has a marker.
 	"""
 	boxOfParts: list[str] = [data.summary.description]
-	if data.AIgenerated:
-		boxOfParts.append(settingsManufacturing.docstringAIgenerated)
+	if data.AIgenerated and settings.docstringAIgenerated:
+		boxOfParts.append(settings.docstringAIgenerated)
 	if data.introduction:
 		boxOfParts.append(data.introduction.description)
 	if data.Parameters:
-		boxOfParts.append(_makeSection('Parameters', '\n'.join(starmap(_makeEntry, data.Parameters.items()))))
+		boxOfParts.append(_makeSectionEntries('Parameters', data.Parameters, settings))
 	if data.Returns:
-		boxOfParts.append(_makeSection('Returns', '\n'.join(starmap(_makeEntry, data.Returns.items()))))
+		boxOfParts.append(_makeSectionEntries('Returns', data.Returns, settings))
+	if data.Raises:
+		boxOfParts.append(_makeSectionEntries('Raises', data.Raises, settings))
 	boxOfParts.extend(map(_makeSection, data.sections.keys(), map(attrgetter('description'), data.sections.values()), strict=True))
 	return '\n\n'.join(boxOfParts)
