@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from astToolFactory import settingsManufacturing
 from astToolFactory.documentation import docstrings
-from astToolFactory.documentation._beDRY import inflectEngine, make1docstring
-from astToolFactory.documentation._dataBaskets import aDocument, Docstring
+from astToolFactory.documentation._beDRY import inflectEngine
 from astToolkit import Make
 from itertools import starmap
+from Z0Z_tools.documentation import aDocument, Docstring, make1docstring
 import ast
 
 identifierToolClass: str = settingsManufacturing.identifiers['Grab']
@@ -20,7 +20,7 @@ docstrings[identifierToolClass][identifierToolClass] = Make.Expr(Make.Constant(m
 		"\n\n"
 		"Each method returns a function that takes a node, applies a transformation to a specific attribute of that node, and "
 		"returns the modified node. This enables fine-grained control when transforming AST structures.", AIgenerated=False)
-))))
+), settingsManufacturing)))
 
 def _describeFieldType(attributeType: str, boxOfClasses: list[str]) -> str:
 	return f"The field has type `{attributeType}` on {inflectEngine.join(list(map('`ast.{}`'.format, boxOfClasses)))}."
@@ -34,4 +34,4 @@ def makeDocstringGrab(attribute: str, ast_exprReturns: ast.expr, boxOfFieldTypes
 			, subtitle='Callable')}
 		, {"workhorse": aDocument(f"A function that updates the node's `{attribute}` field in place and returns the same node."
 			, subtitle=ast.unparse(ast_exprReturns))}
-	))))
+	), settingsManufacturing)))

@@ -3,12 +3,12 @@ from __future__ import annotations
 
 from astToolFactory import settingsManufacturing
 from astToolFactory.documentation import docstrings
-from astToolFactory.documentation._beDRY import inflectEngine, make1docstring
-from astToolFactory.documentation._dataBaskets import aDocument, Docstring
+from astToolFactory.documentation._beDRY import inflectEngine
 from astToolFactory.documentation._lookups import dictionary_astClasses
 from astToolkit import Be, DOT, IfThis, Make, NodeTourist, Then
 from itertools import starmap
 from operator import itemgetter
+from Z0Z_tools.documentation import aDocument, Docstring, make1docstring
 import ast
 
 identifierToolClass: str = settingsManufacturing.identifiers['DOT']
@@ -21,7 +21,7 @@ docstrings[identifierToolClass][identifierToolClass] = Make.Expr(Make.Constant(m
 		"\n\n"
 		"`DOT` is designed for safe, read-only access to node properties, unlike the `Grab` class, which is designed for "
 		"modifying node attributes.", AIgenerated=False)
-))))
+), settingsManufacturing)))
 
 def _hasSubclasses(identifierClass: str) -> bool:
 	return bool(dictionary_astClasses[identifierClass]['subclasses'])
@@ -58,4 +58,4 @@ def makeDocstringDOT(attribute: str, boxOfReturns: list[tuple[ast.expr, list[ast
 	return Make.Expr(Make.Constant(make1docstring(Docstring(f"{identifierToolClass}.{attribute}"
 		, aDocument(f"Read the `{attribute}` field of an AST node.")
 		, aDocument('\n\n'.join(boxOfParagraphs))
-	))))
+	), settingsManufacturing)))

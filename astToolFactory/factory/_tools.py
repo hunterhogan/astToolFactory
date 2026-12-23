@@ -14,7 +14,7 @@ from astToolFactory.factory._prefabricated import (
 	list_argMake_Import, list_argMake_keyword, listOverloads_keyword, typeVariables)
 from astToolkit import Be, DOT, IfThis, Make, NodeChanger, Then
 from astToolkit.ohWow import unjoinBinOP
-from humpy_cytoolz import compose
+from humpyToolz import compose
 from operator import itemgetter
 from typing import TYPE_CHECKING
 import ast

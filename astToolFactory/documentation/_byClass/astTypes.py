@@ -3,10 +3,10 @@ from __future__ import annotations
 
 from astToolFactory import settingsManufacturing
 from astToolFactory.documentation import docstrings
-from astToolFactory.documentation._beDRY import inflectEngine, make1docstring
-from astToolFactory.documentation._dataBaskets import aDocument, Docstring
+from astToolFactory.documentation._beDRY import inflectEngine
 from astToolFactory.documentation._lookups import dictionary_astClasses, diminutive2etymology
 from astToolkit import Make
+from Z0Z_tools.documentation import aDocument, Docstring, make1docstring
 
 """NOTE docstring contents
 bound
@@ -108,4 +108,4 @@ listDocstring: list[Docstring] = [
 ]
 
 for data in listDocstring:
-	docstrings[identifierToolClass][data.identifier] = Make.Expr(Make.Constant(make1docstring(data)))
+	docstrings[identifierToolClass][data.identifier] = Make.Expr(Make.Constant(make1docstring(data, settingsManufacturing)))
