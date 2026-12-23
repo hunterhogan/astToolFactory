@@ -16,13 +16,14 @@ class aDocument:
 	description: str
 	"""The text. New lines are kept, and `wrapDocstring` wraps each long line."""
 	subtitle: str = ''
-	"""In an entry of `Parameters` or `Returns`, the type and the default that follow the identifier and the colon."""
+	"""In an entry of `Parameters` or `Returns`, the type and the default that follow the identifier and the colon. Without a subtitle,
+	the entry has no colon."""
 	AIgenerated: bool = True
 	"""Whether AI wrote `description`."""
 
 @dataclass(slots=True)
 class Docstring:
-	"""Data to make a docstring, one field for each part, in the order of the docstring."""
+	"""Data to make a docstring, one field for each part."""
 
 	identifier: identifierDotAttribute
 	"""The fully qualified identifier of the method, class, function, variable, or module."""
@@ -37,8 +38,11 @@ class Docstring:
 	"""Identifiers returned mapped to their entries. If a value is returned without an identifier, create a descriptive proxy
 	identifier. New lines permitted, but discouraged."""
 	sections: dict[str, aDocument] = dataclasses.field(default_factory=dict[str, aDocument])
-	"""Headings of the sections after `Returns` mapped to their text, in the order of the docstring, such as 'See Also', a topic
+	"""Headings of the sections after `Raises` mapped to their text, in the order of the docstring, such as 'See Also', a topic
 	such as 'Async Context', 'Examples', and 'References'. The text is kept as written."""
+	Raises: dict[str, aDocument] = dataclasses.field(default_factory=dict[str, aDocument])
+	"""Exception classes mapped to their entries. An entry needs only the `description`: the condition that raises the exception.
+	The section is before `sections` in the docstring."""
 
 	@property
 	def AIgenerated(self) -> bool:
@@ -48,5 +52,6 @@ class Docstring:
 			, filter(None, [self.introduction])
 			, self.Parameters.values()
 			, self.Returns.values()
+			, self.Raises.values()
 			, self.sections.values()
 		)))

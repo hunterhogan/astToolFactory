@@ -17,6 +17,7 @@ import dataclasses
 versionMinorTypeshed_astMinimumSupportedHARDCODED: int = 11
 pathRootPackageToManufactureHARDCODED: Path = Path('/apps')
 
+docstringIndentationHARDCODED: str = '\t'
 docstringIndentHARDCODED: str = ' ' * 4
 docstringTabSizeHARDCODED: int = 4
 docstringWidthHARDCODED: int = 102
@@ -49,6 +50,7 @@ class ManufacturedPackageSettings(PackageSettings):
 	astSuperClasses: dict[str, str] = dataclasses.field(default_factory=dict[str, str])
 	docstringAIgenerated: str = '(AI generated docstring)'
 	docstringIndent: str = docstringIndentHARDCODED
+	docstringIndentation: str = docstringIndentationHARDCODED
 	docstringTabSize: int = docstringTabSizeHARDCODED
 	docstringWidth: int = docstringWidthHARDCODED
 	identifiers: dict[str, str] = dataclasses.field(default_factory=dict[str, str])
@@ -102,11 +104,13 @@ Attributes
 astSuperClasses : dict[str, str]
     Mapping of AST node names to their superclass names.
 docstringAIgenerated : str = "(AI generated docstring)"
-    The authorship marker of a manufactured docstring that AI wrote.
+    The authorship marker of a manufactured docstring that AI wrote. An empty `str` omits the marker.
 docstringIndent : str = "    "
-    One level of indentation inside a manufactured docstring before `wrapDocstring` changes it to a tab.
+    One level of indentation inside a manufactured docstring before `wrapDocstring` changes it to `docstringIndentation`.
+docstringIndentation : str = "\\t"
+    One level of indentation inside a docstring in the written module.
 docstringTabSize : int = 4
-    The columns of one tab, which count against `docstringWidth`.
+    The columns of one level of indentation, which count against `docstringWidth`.
 docstringWidth : int = 102
     The longest line of a manufactured docstring, including its indentation.
 identifiers : dict[str, str]
