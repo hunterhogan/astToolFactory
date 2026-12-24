@@ -13,4 +13,5 @@ from __future__ import annotations
 from astToolFactory.datacenter._dataServer import (
 	getElementsBe as getElementsBe, getElementsDOT as getElementsDOT, getElementsGrab as getElementsGrab, getElementsMake as getElementsMake)
 from astToolFactory.datacenter._dataServerAnnex import (
-	getAttributesBe as getAttributesBe, getElementsTypeAlias as getElementsTypeAlias, getFieldTypesGrab as getFieldTypesGrab)
+	getAttributesBe as getAttributesBe, getElementsTypeAlias as getElementsTypeAlias, getFieldTypesDOT as getFieldTypesDOT,
+	getFieldTypesGrab as getFieldTypesGrab, getIdentifiersTypeAlias as getIdentifiersTypeAlias, getSuperclassesDOT as getSuperclassesDOT)

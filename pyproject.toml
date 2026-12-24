@@ -39,7 +39,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-testing = ["pytest", "pytest-cov", "pytest-xdist"]
+testing = ["hypothesis>=6.140.3", "pytest>=9.2", "pytest-cov>=7.0.0", "pytest-xdist>=3.8.0"]
 
 [build-system]
 requires = ["setuptools>=77.0.3"]
@@ -79,6 +79,7 @@ preset = "strict"
 python-platform = "all"
 site-packages-path = ["typings/"]  # https://github.com/pyrefly-org/pyrefly/issues/5939
 # === OK_EDIT: path-sync hunterhogan ===
+project-excludes = ["data/**", "development/**"]
 
 # === DO_NOT_EDIT: path-sync hunterhogan ===
 [tool.pyrefly.errors]
@@ -175,6 +176,7 @@ select = ["ALL"]
 extend-select = ["docstring-summary-without-terminal-punctuation", "undocumented-parameter", "undocumented-public-init"]
 task-tags = ["DEVELOPMENT", "NOTE", "SEMIOTICS", "TODO"]
 # === OK_EDIT: path-sync hunterhogan ===
+exclude = ["data/**", "development/**"]
 
 # === DO_NOT_EDIT: path-sync hunterhogan ===
 [tool.ruff.lint.flake8-comprehensions]
@@ -271,6 +273,9 @@ possibly-missing-attribute = "warn"  # Might annoy you: ty's docs say this rule 
 possibly-unresolved-reference = "warn"  # Might annoy you: ty's docs say this rule produces many false positives.
 truthiness-test-of-none-union = "warn"  # Might annoy you: flags `if value:` on `int | None` or `str | None` even when treating 0 or '' like None is deliberate.
 # === OK_EDIT: path-sync hunterhogan ===
+
+[tool.ty.src]
+exclude = ["data/**", "development/**"]
 
 [tool.updateCitation]
 filenameCitationDOTcff = "CITATION.cff"

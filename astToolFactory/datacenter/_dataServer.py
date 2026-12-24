@@ -7,6 +7,7 @@ This module provides a set of functions to interact with the data source, allowi
 from __future__ import annotations
 
 from astToolFactory.datacenter._dataStructures import _makeColumn_guardVersion, gatherObjects, getDataframe
+from itertools import chain
 from typing import TYPE_CHECKING
 import polars
 
@@ -38,7 +39,7 @@ def getElementsBe(_identifierToolClass: str, **keywordArguments: Any) -> list[tu
 	return dataframe.select(elementsTarget).rows()
 
 def getElementsDOT(_identifierToolClass: str, **keywordArguments: Any) -> list[tuple[str, bool, str, list[ast.expr], int, int]]:
-	listColumnsHARDCODED: list[str] = ['attribute', 'attributeType', 'versionMinorMinimumAttribute', 'TypeAlias_hasDOTIdentifier', 'type_ast_expr', 'TypeAlias_hasDOTSubcategory']
+	listColumnsHARDCODED: list[str] = ['attribute', 'attributeType', 'versionMinorMinimumAttribute', 'TypeAlias_hasDOTIdentifier', 'list4Union', 'hashable_list4Union', 'TypeAlias_hasDOTSubcategory']
 	listColumns: list[str] = listColumnsHARDCODED
 	del listColumnsHARDCODED
 
@@ -63,11 +64,18 @@ def getElementsDOT(_identifierToolClass: str, **keywordArguments: Any) -> list[t
 		.with_row_index('次Definition'))
 
 	boxOf次Member: polars.LazyFrame = (definitions.select('次Definition', '次Source', 'attribute', 'overloadDefinition', 'versionMinorMinimum')
-		.join(dataframe.lazy().with_row_index('次Member').select('attribute', '次Member', polars.col('versionMinorMinimum').alias('versionMinorCandidate'))
+		.join(dataframe.lazy().with_row_index('次Candidate')
+				.select('attribute', '次Candidate', polars.col('versionMinorMinimum').alias('versionMinorCandidate'), 'hashable_list4Union')
+				.explode('hashable_list4Union').with_row_index('次Member')
 			, on='attribute', how='inner', maintain_order='left_right')
 		.filter(polars.when('overloadDefinition')
-			.then(polars.col('次Member') == polars.col('次Source'))
+			.then(polars.col('次Candidate') == polars.col('次Source'))
 			.otherwise(polars.col('versionMinorCandidate') <= polars.col('versionMinorMinimum')))
+		.unique(subset=['次Definition', 'hashable_list4Union'], keep='first', maintain_order=True)
+		#=SIN= sort, `.to_lowercase()`: the union of an attribute lists its types case-insensitively, and each overload keeps the order of its own type.
+		.sort(polars.when(~polars.col('overloadDefinition'))
+			# https://github.com/python/cpython/issues/143661
+			.then(polars.col('hashable_list4Union').str.replace_all(r'\bstr\b', 'builtins.str').str.to_lowercase()), maintain_order=True)
 		.group_by('次Definition', maintain_order=True).agg(polars.col('次Member').alias('boxOf次Member')))
 
 	dataframeDefinitions: polars.DataFrame = (definitions.join(boxOf次Member, on='次Definition', how='left', maintain_order='left')
@@ -76,7 +84,8 @@ def getElementsDOT(_identifierToolClass: str, **keywordArguments: Any) -> list[t
 
 	elementsTarget: list[str] = ['identifierTypeOfNode', 'overloadDefinition', 'attribute', 'list_ast_expr', 'guardVersion', 'versionMinorMinimum']
 	return (dataframeDefinitions
-		.with_columns(gatherObjects(dataframe.get_column('type_ast_expr'), dataframeDefinitions.get_column('boxOf次Member')).alias('list_ast_expr'))
+		.with_columns(gatherObjects(polars.Series('list_ast_expr', chain.from_iterable(dataframe.get_column('list4Union')), dtype=polars.Object)
+			, dataframeDefinitions.get_column('boxOf次Member')))
 		.select(elementsTarget).rows())
 
 def getElementsGrab(_identifierToolClass: str, **keywordArguments: Any) -> list[tuple[str, list[ast.expr], str, int, int]]:

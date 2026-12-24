@@ -1,3 +1,12 @@
+"""How to construct an identifier.
+
+Use the actual column names, case sensitive.
+Convert punctuation to underscores:
+	`_` -> `,`
+	`,` -> `_`
+	`__` -> `=`
+	`=` -> `__`
+"""
 from __future__ import annotations
 
 from typing import NamedTuple, Protocol, runtime_checkable, TYPE_CHECKING, TypedDict, TypeVar
@@ -38,15 +47,6 @@ class asdlSumProtocol(Protocol):
 class asdlTypeProtocol(Protocol):
 	name: str
 	value: asdlProductProtocol | asdlSumProtocol
-
-"""# NOTE How to construct an identifier:
-	Use the actual column names, case sensitive.
-	Convert punctuation to underscores:
-		`_` -> `,`
-		`,` -> `_`
-		`__` -> `=`
-		`=` -> `__`
-"""
 
 class Column__attribute(NamedTuple):
 	"""Selector specification selecting rows where the `attribute` column matches a value.

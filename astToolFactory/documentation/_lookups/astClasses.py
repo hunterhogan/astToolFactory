@@ -17,18 +17,18 @@ for astClass in [
 ]:
 	identifierClass: str = str(astClass.__name__)
 	identifierDotClass: identifierDotAttribute = f"`ast.{identifierClass}`"
-	subclassList: list[str] = sorted(
+	boxOfSubclasses: list[str] = sorted(
 		[aSubclass.__name__ for aSubclass in astClass.__subclasses__() if issubclass(aSubclass, ast.AST)]
 		, key=lambda subclass: subclass.lower()
 	)
 
-	matchesClasses: list[identifierDotAttribute] = list(dict[identifierDotAttribute, None].fromkeys([identifierDotClass, *[f"`ast.{name}`" for name in subclassList]]))
+	matchesClasses: list[identifierDotAttribute] = list(dict[identifierDotAttribute, None].fromkeys([identifierDotClass, *[f"`ast.{name}`" for name in boxOfSubclasses]]))
 	parentClass: identifierDotAttribute = f"`ast.{raiseIfNone(raiseIfNone(astClass.__base__).__name__)}`"
 
 	dictionary_astClasses[identifierClass] = {
 		'identifierClass': identifierClass,
 		'identifierDotClass': identifierDotClass,
 		'matchesClasses': matchesClasses,
-		'subclasses': subclassList,
+		'subclasses': boxOfSubclasses,
 		'parentClass': parentClass,
 	}

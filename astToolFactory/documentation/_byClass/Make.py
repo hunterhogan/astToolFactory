@@ -8,8 +8,6 @@ from astToolkit import Make
 from Z0Z_tools.documentation import aDocument, Docstring, make1docstring
 import ast
 
-# NOTE "ClassDefIdentifier": {'attribute': "'attributeType' = 'defaultValue'"}
-
 listDocstring: list[Docstring] = []
 
 identifierToolClass: str = settingsManufacturing.identifiers['Make']

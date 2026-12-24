@@ -31,7 +31,7 @@ from astToolFactory.filesystem import writeDataframe
 from astToolkit import Be, DOT, IfThis, Make, NodeChanger, NodeTourist, Then
 from astToolkit.changeDef import makeDictionaryClassDef
 from astToolkit.filesystem import parsePathFilename2astModule
-from astToolkit.ohWow import pythonCode2ast_expr
+from astToolkit.ohWow import pythonCode2ast_expr, unjoinBinOP
 from functools import cache
 from hunterMakesPy import raiseIfNone
 from itertools import repeat
@@ -93,6 +93,11 @@ def _getTypeEndPosition(astClassDef: ast.ClassDef, typeEndPositionDefault: str) 
 			return typeEndPositionDefault
 		case _:
 			return None
+
+def _getUnionMembers(type_ast_expr: ast.expr) -> list[ast.expr]:
+	if Be.BinOp(type_ast_expr):
+		return unjoinBinOP(type_ast_expr, ast.BitOr)
+	return [type_ast_expr]
 
 def _isName_astClass(node: ast.AST) -> TypeIs[ast.Name]:
 	return Be.Name(node) and (node.id in vars(ast) and isinstance(getattr(ast, node.id), type) and issubclass(getattr(ast, node.id), ast.AST))
@@ -359,10 +364,6 @@ def _makeColumn_type_ast_expr(dataframe: polars.DataFrame) -> polars.DataFrame:
 		type string before parsing.
 	- Otherwise, it parses the type string as-is.
 
-	It also cleans up specific oddities, such as replacing the simple string
-	`'str'` with a fully qualified `builtins.str` to avoid conflicts with
-	Python's `ast.Str` (deprecated) or interpolation issues.
-
 	Parameters
 	----------
 	dataframe : polars.DataFrame
@@ -382,12 +383,17 @@ def _makeColumn_type_ast_expr(dataframe: polars.DataFrame) -> polars.DataFrame:
 	`_makeColumn_ast_arg` : The **Usage Step** that consumes these AST expressions.
 
 	"""
-	dataframeTypes: polars.DataFrame = dataframe.lazy().select(polars.when(polars.col('attribute') == 'str')
-		.then(polars.lit('builtins.str'))
-		.when(polars.col('list2Sequence')).then(polars.col('attributeType').str.replace_all('list', 'Sequence', literal=True))
+	dataframeTypes: polars.DataFrame = dataframe.lazy().select(polars.when(polars.col('list2Sequence'))
+		.then(polars.col('attributeType').str.replace_all('list', 'Sequence', literal=True))
 		.otherwise(polars.col('attributeType')).alias('attributeType')).collect()
 	return dataframe.lazy().with_columns(polars.Series('type_ast_expr',
 		map(pythonCode2ast_expr, dataframeTypes['attributeType']), dtype=polars.Object)).collect()
+
+def _makeColumns_list4Union(dataframe: polars.DataFrame) -> polars.DataFrame:
+	list4Union: list[list[ast.expr]] = list(map(_getUnionMembers, dataframe['type_ast_expr']))
+	return dataframe.lazy().with_columns(
+		polars.Series('list4Union', list4Union, dtype=polars.Object)
+		, polars.Series('hashable_list4Union', map(list, map(map, repeat(ast.unparse), list4Union)), dtype=polars.List(polars.String))).collect()
 
 def _makeColumnCall_keyword(dataframe: polars.DataFrame) -> polars.DataFrame:
 	"""Generate `ast.keyword` nodes for constructor calls; these are used in the call to `ast` not in `Make`.
@@ -768,6 +774,7 @@ def updateDataframe() -> None:
 		map(pythonCode2ast_expr, dataframe['attributeType']), dtype=polars.Object)).collect()
 	dataframe = _makeColumn_list2Sequence(dataframe)
 	dataframe = _makeColumn_type_ast_expr(dataframe)
+	dataframe = _makeColumns_list4Union(dataframe)
 	dataframe = _makeColumn_ast_arg(dataframe)
 	dataframe = dataframe.lazy().with_columns(polars.when(polars.col('attributeKind') == '_field')
 		.then(polars.lit('hasDOT') + polars.col('attribute')).otherwise(polars.lit('No')).alias('TypeAlias_hasDOTIdentifier')).collect()

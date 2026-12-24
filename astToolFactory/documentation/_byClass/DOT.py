@@ -5,11 +5,13 @@ from astToolFactory import settingsManufacturing
 from astToolFactory.documentation import docstrings
 from astToolFactory.documentation._beDRY import inflectEngine
 from astToolFactory.documentation._lookups import dictionary_astClasses
-from astToolkit import Be, DOT, IfThis, Make, NodeTourist, Then
+from astToolkit import Make
 from itertools import starmap
-from operator import itemgetter
+from typing import TYPE_CHECKING
 from Z0Z_tools.documentation import aDocument, Docstring, make1docstring
-import ast
+
+if TYPE_CHECKING:
+	import ast
 
 identifierToolClass: str = settingsManufacturing.identifiers['DOT']
 
@@ -23,39 +25,15 @@ docstrings[identifierToolClass][identifierToolClass] = Make.Expr(Make.Constant(m
 		"modifying node attributes.", AIgenerated=False)
 ), settingsManufacturing)))
 
-def _hasSubclasses(identifierClass: str) -> bool:
-	return bool(dictionary_astClasses[identifierClass]['subclasses'])
+def _describeFieldType(attributeType: str, boxOfClasses: list[str]) -> str:
+	return f"For {inflectEngine.join(list(map('`ast.{}`'.format, boxOfClasses)))}, the method returns `{attributeType}`."
 
 def _describeSubclasses(identifierClass: str) -> str:
-	return f"`ast.{identifierClass}` includes {inflectEngine.join(list(map('`ast.{}`'.format, dictionary_astClasses[identifierClass]['subclasses'])))}."
+	return f"The subclasses of `ast.{identifierClass}` are {inflectEngine.join(list(map('`ast.{}`'.format, dictionary_astClasses[identifierClass]['subclasses'])))}."
 
-def _describeReturns(ast_exprReturns: ast.expr, boxOf_ast_exprClass: list[ast.expr]) -> str:
-	return (f"For {inflectEngine.join(list(map('`{}`'.format, map(ast.unparse, boxOf_ast_exprClass))))}, the method returns "
-		f"`{ast.unparse(ast_exprReturns)}`.")
-
-def makeDocstringDOT(attribute: str, boxOfReturns: list[tuple[ast.expr, list[ast.expr]]], *, overloaded: bool) -> ast.Expr:
-	"""I use this function to make the docstring of the method of `DOT` for the field `attribute`.
-
-	The docstring says which classes have the field. If the method has overloads, because the field has more than one type,
-	the docstring of each overload and of the implementation also says which classes each `ast` class in the returned types
-	includes.
-
-	Parameters
-	----------
-	attribute : str
-		The field that the method reads.
-	boxOfReturns : list[tuple[ast.expr, list[ast.expr]]]
-		Each type that the method returns, paired with the classes whose field has that type. An overload has one pair.
-	overloaded : bool
-		Whether the method has overloads.
-	"""
-	boxOfParagraphs: list[str] = list(starmap(_describeReturns, boxOfReturns))
-	if overloaded:
-		boxOf_astAttribute: list[ast.Attribute] = []
-		NodeTourist(Be.Attribute.valueIs(IfThis.isNameIdentifier('ast')), Then.appendTo(boxOf_astAttribute)
-			).visit(Make.Tuple(list(map(itemgetter(0), boxOfReturns))))
-		boxOfParagraphs.extend(map(_describeSubclasses, filter(_hasSubclasses, dict.fromkeys(map(DOT.attr, boxOf_astAttribute)))))
+def makeDocstringDOT(attribute: str, boxOfFieldTypes: list[tuple[str, list[str]]], boxOfSuperclasses: list[str]) -> ast.Expr:
+	"""I use this function to make the docstring of the method of `DOT` for the field `attribute`."""
 	return Make.Expr(Make.Constant(make1docstring(Docstring(f"{identifierToolClass}.{attribute}"
-		, aDocument(f"Read the `{attribute}` field of an AST node.")
-		, aDocument('\n\n'.join(boxOfParagraphs))
+		, aDocument(f"Read the `{attribute}` field of an AST `class`.", AIgenerated=False)
+		, aDocument('\n\n'.join([*starmap(_describeFieldType, boxOfFieldTypes), *map(_describeSubclasses, boxOfSuperclasses)]), AIgenerated=False)
 	), settingsManufacturing)))

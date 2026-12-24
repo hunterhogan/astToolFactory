@@ -16,6 +16,27 @@ def getAttributesBe(**keywordArguments: Any) -> dict[tuple[str, int], list[str]]
 			.unique(subset=['ClassDefIdentifier', 'versionMinorMinimumClass'], keep='first', maintain_order=True)
 			.collect().iter_rows()}
 
+def getFieldTypesDOT(**keywordArguments: Any) -> dict[tuple[str, int], list[tuple[str, list[str]]]]:
+	fields: polars.LazyFrame = (getDataframe(**keywordArguments).lazy()
+		.filter(polars.col('attributeKind') == '_field')
+		#=SIN= sort, `.to_lowercase()`: the frame is stored in class order, and the docstrings of `DOT` list the types of a field in the order of its overloads.
+		.sort(polars.col('TypeAlias_hasDOTSubcategory').str.to_lowercase(), maintain_order=True)
+		.with_columns(polars.when('list2Sequence').then(polars.col('attributeType').str.replace_all('list', 'Sequence', literal=True))
+			.otherwise('attributeType')
+			# https://github.com/python/cpython/issues/143661
+			.str.replace_all(r'\bstr\b', 'builtins.str').alias('attributeType'))
+		.unpivot(on=['TypeAlias_hasDOTIdentifier', 'TypeAlias_hasDOTSubcategory']
+			, index=['attribute', 'attributeType', 'ClassDefIdentifier', 'versionMinorMinimumAttribute'], value_name='identifierTypeOfNode'))
+	versions: polars.LazyFrame = fields.select(
+		'attribute', polars.col('versionMinorMinimumAttribute').alias('versionMinorMinimum')).unique()
+
+	return (fields.join(versions, on='attribute', how='inner', maintain_order='left')
+		.filter(polars.col('versionMinorMinimumAttribute') <= polars.col('versionMinorMinimum'))
+		.group_by('identifierTypeOfNode', 'versionMinorMinimum', 'attributeType', maintain_order=True)
+		.agg(polars.col('ClassDefIdentifier').unique(maintain_order=True))
+		.collect()
+		.rows_by_key(key=['identifierTypeOfNode', 'versionMinorMinimum']))
+
 def getFieldTypesGrab(**keywordArguments: Any) -> dict[tuple[str, int], list[tuple[str, list[str]]]]:
 	fields: polars.LazyFrame = (getDataframe(**keywordArguments).lazy()
 		.filter(polars.col('attributeKind') == '_field')
@@ -32,6 +53,37 @@ def getFieldTypesGrab(**keywordArguments: Any) -> dict[tuple[str, int], list[tup
 		.sort('attributeType')
 		.collect()
 		.rows_by_key(key=['attribute', 'versionMinorMinimum']))
+
+def getIdentifiersTypeAlias(**keywordArguments: Any) -> list[str]:
+	return (getDataframe(**keywordArguments).lazy()
+		.filter(polars.col('attributeKind') == '_field')
+		.with_columns((polars.col('TypeAlias_hasDOTSubcategory').n_unique().over('attribute') > 1).alias('hasSubcategories'))
+		.filter(polars.col('versionMinorMinimumAttribute') <= settingsManufacturing.pythonMinimumVersionMinor)
+		.select(polars.concat_list('TypeAlias_hasDOTIdentifier'
+			, polars.when('hasSubcategories').then('TypeAlias_hasDOTSubcategory').otherwise('TypeAlias_hasDOTIdentifier')).alias('identifierTypeAlias'))
+		.explode('identifierTypeAlias')
+		.unique(maintain_order=True)
+		.collect().get_column('identifierTypeAlias').to_list())
+
+def getSuperclassesDOT(**keywordArguments: Any) -> dict[tuple[str, int], list[str]]:
+	fields: polars.LazyFrame = (getDataframe(**keywordArguments).lazy()
+		.filter(polars.col('attributeKind') == '_field')
+		#=SIN= sort, `.to_lowercase()`: the frame is stored in class order, and the docstrings of `DOT` list the superclasses in the order of the overloads.
+		.sort(polars.col('TypeAlias_hasDOTSubcategory').str.to_lowercase(), maintain_order=True)
+		.with_columns(polars.when(polars.col('attributeType').n_unique().over('attribute') > 1)
+			.then(polars.col('attributeType').str.extract_all(rf"\b(?:{'|'.join(settingsManufacturing.astSuperClasses)})\b"))
+			.otherwise(polars.lit([], dtype=polars.List(polars.String))).alias('superclass'))
+		.unpivot(on=['TypeAlias_hasDOTIdentifier', 'TypeAlias_hasDOTSubcategory']
+			, index=['attribute', 'superclass', 'versionMinorMinimumAttribute'], value_name='identifierTypeOfNode'))
+	versions: polars.LazyFrame = fields.select(
+		'attribute', polars.col('versionMinorMinimumAttribute').alias('versionMinorMinimum')).unique()
+
+	return {(identifierTypeOfNode, versionMinorMinimum): boxOfSuperclasses
+		for identifierTypeOfNode, versionMinorMinimum, boxOfSuperclasses in fields.join(versions, on='attribute', how='inner', maintain_order='left')
+			.filter(polars.col('versionMinorMinimumAttribute') <= polars.col('versionMinorMinimum'))
+			.group_by('identifierTypeOfNode', 'versionMinorMinimum', maintain_order=True)
+			.agg(polars.col('superclass').explode(keep_nulls=False).unique(maintain_order=True))
+			.collect().iter_rows()}
 
 def getElementsTypeAlias(**keywordArguments: Any) -> list[tuple[str, list[ast.expr], int, int]]:
 	"""Retrieve and refine TypeAlias definitions for code generation.

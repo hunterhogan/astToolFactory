@@ -5,18 +5,16 @@ from astToolFactory import (
 	astASTastAttribute, astAttribute_builtins_str, astName_overload, astName_staticmethod, GuardIfThen, keywordKeywordArguments4Call,
 	settingsManufacturing)
 from astToolFactory.datacenter import (
-	getElementsBe, getElementsDOT, getElementsGrab, getElementsMake, getElementsTypeAlias, getFieldTypesGrab)
+	getElementsBe, getElementsDOT, getElementsGrab, getElementsMake, getFieldTypesDOT, getFieldTypesGrab, getIdentifiersTypeAlias,
+	getSuperclassesDOT)
 from astToolFactory.documentation import docstrings, makeDocstringBe, makeDocstringDOT, makeDocstringGrab
 from astToolFactory.factory._filesystem import _writeClass
 from astToolFactory.factory._prefabricated import (
 	FunctionDef_boolopJoinMethod, FunctionDef_join_boolop, FunctionDef_join_operator, FunctionDef_operatorJoinMethod, FunctionDefBe_at,
 	FunctionDefGrab_andDoAllOf, FunctionDefGrab_index, ignoreAbstractClassWarning, keywordMake_Import_names, keywordMake_keyword_value,
 	list_argMake_Import, list_argMake_keyword, listOverloads_keyword, typeVariables)
-from astToolkit import Be, DOT, IfThis, Make, NodeChanger, Then
-from astToolkit.ohWow import unjoinBinOP
-from humpyToolz import compose
-from operator import itemgetter
-from typing import TYPE_CHECKING
+from astToolkit import IfThis, Make, NodeChanger, Then
+from typing import cast, TYPE_CHECKING
 import ast
 
 if TYPE_CHECKING:
@@ -47,9 +45,8 @@ def _makeImportTypes(**keywordArguments: Any) -> ast.ImportFrom:
 
 	The writer removes the imports that the generated module does not use.
 	"""
-	boxOfIdentifiers: dict[str, None] = dict.fromkeys(('ast_ConstantValue', *typeVariables, *map(itemgetter(0)
-		, filter(compose(settingsManufacturing.pythonMinimumVersionMinor.__ge__, itemgetter(3)), getElementsTypeAlias(**keywordArguments)))))
-	return Make.ImportFrom(f"{settingsManufacturing.identifierPackage}.{settingsManufacturing.identifiers['types']}", list(map(Make.alias, boxOfIdentifiers)))
+	return Make.ImportFrom(f"{settingsManufacturing.identifierPackage}.{settingsManufacturing.identifiers['types']}"
+		, list(map(Make.alias, ['ast_ConstantValue', *typeVariables, *getIdentifiersTypeAlias(**keywordArguments)])))
 
 def _makeNestedGuardVersions(ast_stmt: ast.stmt, guardVersion: int, versionMinorMinimum: int, dictionaryGuardVersion: dict[int, GuardIfThen]) -> list[ast.stmt]:
 	"""Construct version guard."""
@@ -154,12 +151,10 @@ def makeToolDOT(identifierToolClass: str, **keywordArguments: Any) -> None:
 		Make.Import('ast'),
 		Make.Import('builtins'),  # https://github.com/python/cpython/issues/143661
 	]
-	elementsTypeAlias: list[tuple[str, list[ast.expr], int, int]] = getElementsTypeAlias(**keywordArguments)
-	lookupTypeAlias: dict[tuple[str, int], list[ast.expr]] = dict(zip(map(itemgetter(0, 3), elementsTypeAlias), map(itemgetter(1), elementsTypeAlias), strict=True))
-	lookupReturnsOverload: dict[str, tuple[ast.expr, list[ast.expr]]] = {}
+	lookupFieldTypes: dict[tuple[str, int], list[tuple[str, list[str]]]] = getFieldTypesDOT(**keywordArguments)
+	lookupSuperclasses: dict[tuple[str, int], list[str]] = getSuperclassesDOT(**keywordArguments)
 
 	for identifierTypeOfNode, overloadDefinition, attribute, list_ast_expr, guardVersion, versionMinorMinimum in getElementsDOT(identifierToolClass, **keywordArguments):
-		boxOf_ast_exprMember: list[ast.expr] = lookupTypeAlias[identifierTypeOfNode, versionMinorMinimum]
 		if versionMinorMinimum > settingsManufacturing.pythonMinimumVersionMinor:
 			list4TypeCheckingBody.append(_makeSimpleGuardVersion([
 				Make.ImportFrom(f"{settingsManufacturing.identifierPackage}.{settingsManufacturing.identifiers['types']}", [Make.alias(identifierTypeOfNode)])
@@ -167,43 +162,16 @@ def makeToolDOT(identifierToolClass: str, **keywordArguments: Any) -> None:
 		decorator_list: list[ast.expr] = [astName_staticmethod]
 
 # python/cpython#143661
-		listOfNonIssues: list[ast.expr] = list_ast_expr.copy()
-		list_ast_expr.clear()
-		for shadowingIsNotAnIssue in listOfNonIssues:
-			NodeChanger(
-				IfThis.isNameIdentifier('str')
-				, doThat=Then.replaceWith(astAttribute_builtins_str)
-			).visit(shadowingIsNotAnIssue)
-# TODO Investigate if `NodeChanger` will NOT replace a node if the "match" is the _entire_ node.
-			if ast.unparse(shadowingIsNotAnIssue) == 'str':
-				shadowingIsNotAnIssue: ast.expr = astAttribute_builtins_str
+		#=SIN= cast: `NodeChanger.visit` is typed to return any `ast.AST`, but it returns an `ast.expr` for each `ast.expr` here.
+		list_ast_expr[:] = map(
+			NodeChanger[ast.AST, ast.expr](IfThis.isNameIdentifier('str'), Then.replaceWith(astAttribute_builtins_str)).visit, list_ast_expr)
 
-			list_ast_expr.append(shadowingIsNotAnIssue)
-		del listOfNonIssues
-
+		body: list[ast.stmt] = [makeDocstringDOT(attribute, lookupFieldTypes[identifierTypeOfNode, versionMinorMinimum]
+			, lookupSuperclasses[identifierTypeOfNode, versionMinorMinimum])]
 		if overloadDefinition:
 			decorator_list.append(astName_overload)
-			lookupReturnsOverload[identifierTypeOfNode] = (list_ast_expr[0], boxOf_ast_exprMember)
-			body: list[ast.stmt] = [makeDocstringDOT(attribute, [lookupReturnsOverload[identifierTypeOfNode]], overloaded=True)]
 		else:
-			boxOfReturnsOverload: list[tuple[ast.expr, list[ast.expr]]] = list(map(lookupReturnsOverload.__getitem__
-				, map(DOT.id, filter(Be.Name, boxOf_ast_exprMember))))
-			body = [makeDocstringDOT(attribute, boxOfReturnsOverload or [(Make.BitOr.join(list_ast_expr), boxOf_ast_exprMember)]
-				, overloaded=bool(boxOfReturnsOverload))
-				, Make.Return(Make.Attribute(Make.Name("node"), attribute))]
-			workbench: list[ast.expr] = list_ast_expr.copy()
-			list_ast_expr.clear()
-			caseInsensitiveSort: list[str] = []
-			while workbench:
-				ast_expr: ast.expr = workbench.pop()
-				if isinstance(ast_expr, ast.BinOp):
-					workbench.extend(unjoinBinOP(ast_expr, ast.BitOr))
-				else:
-					checkMe: str = str(ast.unparse(ast_expr)).lower()
-					if checkMe not in caseInsensitiveSort:
-						index: int = len([item for item in caseInsensitiveSort if item <= checkMe])
-						caseInsensitiveSort.insert(index, checkMe)
-						list_ast_expr.insert(index, ast_expr)
+			body.append(Make.Return(Make.Attribute(Make.Name("node"), attribute)))
 
 		ast_stmt: ast.stmt = Make.FunctionDef(attribute
 				, Make.arguments(list_arg=[Make.arg("node", annotation=Make.Name(identifierTypeOfNode))])
@@ -309,7 +277,6 @@ def makeToolMake(identifierToolClass: str, **keywordArguments: Any) -> None:
 		Make.ImportFrom('collections.abc', [Make.alias('Iterable'), Make.alias('Sequence')])
 		, Make.ImportFrom('hunterMakesPy', [Make.alias('identifierDotAttribute')])
 		, Make.ImportFrom('typing', [Make.alias('Any'), Make.alias('Unpack')])
-		, Make.Import("builtins")  # https://github.com/python/cpython/issues/143661
 		, Make.ImportFrom(f"{settingsManufacturing.identifierPackage}.{settingsManufacturing.identifiers['types']}", [Make.alias('ast_ConstantValue'), Make.alias('ast_attributes')])
 	]
 

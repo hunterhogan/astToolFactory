@@ -126,6 +126,8 @@ _columns: list[str] = [
 	'attributeType_ast_expr',  # updateDataframe: parse attributeType.
 	'list2Sequence',  # _makeColumn_list2Sequence: identify covariant list types using astSuperClasses.
 	'type_ast_expr',  # _makeColumn_type_ast_expr: parse attribute types after applying list2Sequence.
+	'list4Union',  # _makeColumns_list4Union: separate the members of the union in type_ast_expr.
+	'hashable_list4Union',  # _makeColumns_list4Union: the text of each member of list4Union.
 	'ast_arg',  # _makeColumn_ast_arg: construct arguments from attributeRename and type_ast_expr.
 	'TypeAlias_hasDOTIdentifier',  # updateDataframe: construct identifiers for _field rows.
 	'TypeAlias_hasDOTSubcategory',  # _makeColumnTypeAlias_hasDOTSubcategory: combine the alias identifier and attributeType.
