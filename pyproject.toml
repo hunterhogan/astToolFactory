@@ -23,9 +23,9 @@ urls = { Donate = "https://www.patreon.com/integrated", Homepage = "https://gith
 dependencies = [
   "PyGithub>=2.10.0",
   "Z0Z_tools>=5.0.0",
-  "astToolkit==0.17.1",
+  "astToolkit==0.17.2",
   "humpyToolz>=0.2.0",
-  "hunterMakesPy>=0.12.1",
+  "hunterMakesPy>=0.13.0",
   "inflect>=7.6.0",
   "ipykernel>=7.4.0",
   "polars>=2.0.0",
