@@ -1,4 +1,4 @@
-"""A warehouse for docstrings added to manufactured ast tools, and the tools that make and lay out a docstring for any package."""
+"""A warehouse for docstrings added to manufactured ast tools."""
 
 # isort: split
 from __future__ import annotations
