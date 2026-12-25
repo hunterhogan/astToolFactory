@@ -26,19 +26,18 @@ Functions
 from __future__ import annotations
 
 from astToolFactory import settingsManufacturing, settingsPackage
-from astToolkit import Be, Grab, NodeChanger
 from astToolkit.filesystem import write_astModule
 from hunterMakesPy.kitFilesystem import writeStringToHere
 from pathlib import PurePosixPath
 from polars import selectors
 from typing import TYPE_CHECKING
-from Z0Z_tools.documentation import wrapDocstring
-import ast
+from Z0Z_tools.documentation import wrapDocstrings
 import pickle
 import polars
 
 if TYPE_CHECKING:
 	from pathlib import Path
+	import ast
 
 def readDataframe(pathFilename: Path) -> polars.DataFrame:
 	"""Read a datacenter dataframe from Parquet.
@@ -74,9 +73,6 @@ def writeDataframe(dataframe: polars.DataFrame, pathFilename: Path) -> None:
 	"""
 	dataframe.with_columns(selectors.object().map_elements(pickle.dumps, return_dtype=polars.Binary)).write_parquet(pathFilename)
 
-def _wrapDocstring(astConstant: ast.Constant) -> ast.Constant:
-	return wrapDocstring(astConstant, settingsManufacturing)
-
 def writeModuleToHere(astModule: ast.Module, pathFilename: Path) -> Path:
 	"""Write an AST module as formatted Python source to `pathFilename`.
 
@@ -94,10 +90,8 @@ def writeModuleToHere(astModule: ast.Module, pathFilename: Path) -> Path:
 	pathFilename : Path
 		Path to the written Python file.
 	"""
-	ast.fix_missing_locations(astModule)
-	astModule: ast.Module = ast.parse(ast.unparse(astModule), type_comments=True)
-	NodeChanger(Be.Expr.valueIs(Be.Constant), Grab.valueAttribute(_wrapDocstring)).visit(astModule)
-	return write_astModule(astModule, pathFilename)
+	pathFilename = write_astModule(astModule, pathFilename)
+	return writeStringToHere(wrapDocstrings(pathFilename.read_text(encoding='utf-8'), settingsManufacturing), pathFilename)
 
 def writeModule(astModule: ast.Module, identifierModule: str) -> None:
 	"""Write an AST module as formatted Python source.

@@ -247,7 +247,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.BinOp"
     , Returns={"binaryOperation": aDocument(f"An `ast.BinOp` ({diminutive2etymology['BinOp']}) object representing a two-operand arithmetic, "
             "bitwise, or other binary operation.", "ast.BinOp")}
     , sections={"See Also": aDocument("`Make.Add.join`\n"
-            "    Build a series of additions.")}
+            "\tBuild a series of additions.")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.boolop"
@@ -267,9 +267,9 @@ listDocstring.append(Docstring(f"{identifierToolClass}.BoolOp"
         , "**keywordArguments": attributes}
     , Returns={"booleanOperation": aDocument("The expression combining all operands in order.", "ast.BoolOp")}
     , sections={"See Also": aDocument("`Make.And.join`\n"
-            "    Join expressions with `and`.\n"
+            "\tJoin expressions with `and`.\n"
             "`Make.Or.join`\n"
-            "    Join expressions with `or`.")}
+            "\tJoin expressions with `or`.")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.Break"
@@ -306,20 +306,20 @@ listDocstring.append(Docstring(f"{identifierToolClass}.ClassDef"
         , "type_params": type_params
         , "**keywordArguments": attributes}
     , Returns={"classDefinition": aDocument(f"An `ast.ClassDef` ({diminutive2etymology['ClassDef']}) object representing a complete class declaration.", "ast.ClassDef")}
-    , sections={"Examples": aDocument("    ```python\n"
-            "    from astToolkit import Make\n"
+    , sections={"Examples": aDocument("\t```python\n"
+            "\tfrom astToolkit import Make\n"
             "\n"
-            "    # Creates AST equivalent to: class Vehicle: pass\n"
-            "    simpleClass = Make.ClassDef('Vehicle', body=[Make.Pass()])\n"
+            "\t# Creates AST equivalent to: class Vehicle: pass\n"
+            "\tsimpleClass = Make.ClassDef('Vehicle', body=[Make.Pass()])\n"
             "\n"
-            "    # Creates AST equivalent to: class Bicycle(Vehicle, metaclass=ABCMeta): pass\n"
-            "    inheritedClass = Make.ClassDef(\n"
-            "        'Bicycle',\n"
-            "        bases=[Make.Name('Vehicle')],\n"
-            "        list_keyword=[Make.keyword('metaclass', Make.Name('ABCMeta'))],\n"
-            "        body=[Make.Pass()]\n"
-            "    )\n"
-            "    ```")}
+            "\t# Creates AST equivalent to: class Bicycle(Vehicle, metaclass=ABCMeta): pass\n"
+            "\tinheritedClass = Make.ClassDef(\n"
+            "\t\t'Bicycle',\n"
+            "\t\tbases=[Make.Name('Vehicle')],\n"
+            "\t\tlist_keyword=[Make.keyword('metaclass', Make.Name('ABCMeta'))],\n"
+            "\t\tbody=[Make.Pass()]\n"
+            "\t)\n"
+            "\t```")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.cmpop"
@@ -340,23 +340,23 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Compare"
         , "comparators": aDocument("Operands following `left`, in source order. For `a < b <= c`, supply `[b, c]`.", "Sequence[ast.expr]")
         , "**keywordArguments": attributes}
     , Returns={"comparison": aDocument("An `ast.Compare` object representing a comparison or chained comparison expression.", "ast.Compare")}
-    , sections={"Examples": aDocument("    ```python\n"
-            "    from astToolkit import Make\n"
+    , sections={"Examples": aDocument("\t```python\n"
+            "\tfrom astToolkit import Make\n"
             "\n"
-            "    # Creates AST equivalent to: `temperature == 72`\n"
-            "    temperatureCheck = Make.Compare(\n"
-            "        left=Make.Name('temperature'),\n"
-            "        ops=[Make.Eq()],\n"
-            "        comparators=[Make.Constant(72)]\n"
-            "    )\n"
+            "\t# Creates AST equivalent to: `temperature == 72`\n"
+            "\ttemperatureCheck = Make.Compare(\n"
+            "\t\tleft=Make.Name('temperature'),\n"
+            "\t\tops=[Make.Eq()],\n"
+            "\t\tcomparators=[Make.Constant(72)]\n"
+            "\t)\n"
             "\n"
-            "    # Creates AST equivalent to: `0 <= inventory < 100`\n"
-            "    inventoryRange = Make.Compare(\n"
-            "        left=Make.Constant(0),\n"
-            "        ops=[Make.LtE(), Make.Lt()],\n"
-            "        comparators=[Make.Name('inventory'), Make.Constant(100)]\n"
-            "    )\n"
-            "    ```")}
+            "\t# Creates AST equivalent to: `0 <= inventory < 100`\n"
+            "\tinventoryRange = Make.Compare(\n"
+            "\t\tleft=Make.Constant(0),\n"
+            "\t\tops=[Make.LtE(), Make.Lt()],\n"
+            "\t\tcomparators=[Make.Name('inventory'), Make.Constant(100)]\n"
+            "\t)\n"
+            "\t```")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.comprehension"
@@ -429,23 +429,23 @@ listDocstring.append(Docstring(f"{identifierToolClass}.DictComp"
         , "**keywordArguments": attributes}
     , Returns={"dictionaryComprehension": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a dictionary comprehension expression.", "ast.DictComp")}
     , sections={"See Also": aDocument("`Make.comprehension`\n"
-            "    Create one `for` clause and its filters.")
-        , "Examples": aDocument("    ```python\n"
-            "    from astToolkit import Make\n"
+            "\tCreate one `for` clause and its filters.")
+        , "Examples": aDocument("\t```python\n"
+            "\tfrom astToolkit import Make\n"
             "\n"
-            "    # Creates AST equivalent to: `{recipe: difficulty for recipe in cookbook}`\n"
-            "    recipeDifficulty = Make.DictComp(\n"
-            "        key=Make.Name('recipe'),\n"
-            "        value=Make.Name('difficulty'),\n"
-            "        generators=[Make.comprehension(\n"
-            "            target=Make.Name('recipe', Make.Store()),\n"
-            "            iter=Make.Name('cookbook'),\n"
-            "            ifs=[]\n"
-            "        )]\n"
-            "    )\n"
-            "    ```")
+            "\t# Creates AST equivalent to: `{recipe: difficulty for recipe in cookbook}`\n"
+            "\trecipeDifficulty = Make.DictComp(\n"
+            "\t\tkey=Make.Name('recipe'),\n"
+            "\t\tvalue=Make.Name('difficulty'),\n"
+            "\t\tgenerators=[Make.comprehension(\n"
+            "\t\t\ttarget=Make.Name('recipe', Make.Store()),\n"
+            "\t\t\titer=Make.Name('cookbook'),\n"
+            "\t\t\tifs=[]\n"
+            "\t\t)]\n"
+            "\t)\n"
+            "\t```")
         , "References": aDocument("[1] Unpacking in comprehensions\n"
-            "    https://docs.python.org/3.15/reference/expressions.html#unpacking-in-comprehensions")}
+            "\thttps://docs.python.org/3.15/reference/expressions.html#unpacking-in-comprehensions")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.Eq"
@@ -484,7 +484,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.expr"
     , Parameters={"**keywordArguments": attributes}
     , Returns={"expression": aDocument("An instance of the common base class for expressions.", "ast.expr")}
     , sections={"See Also": aDocument("`Make.Expr`\n"
-            "    Use an expression as a statement.")}
+            "\tUse an expression as a statement.")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.Expr"
@@ -547,23 +547,23 @@ listDocstring.append(Docstring(f"{identifierToolClass}.FunctionDef"
         , "type_comment": type_comment
         , "**keywordArguments": attributesTypeComment}
     , Returns={"functionDefinition": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a complete function definition with metadata.", "ast.FunctionDef")}
-    , sections={"Examples": aDocument("    ```python\n"
-            "    from astToolkit import Make\n"
+    , sections={"Examples": aDocument("\t```python\n"
+            "\tfrom astToolkit import Make\n"
             "\n"
-            "    # Creates AST equivalent to: def cook(): pass\n"
-            "    simpleFunction = Make.FunctionDef('cook', body=[Make.Pass()])\n"
+            "\t# Creates AST equivalent to: def cook(): pass\n"
+            "\tsimpleFunction = Make.FunctionDef('cook', body=[Make.Pass()])\n"
             "\n"
-            "    # Define bake with an annotated signature and a default temperature.\n"
-            "    typedFunction = Make.FunctionDef(\n"
-            "        'bake',\n"
-            "        Make.arguments(\n"
-            "            list_arg=[Make.arg('recipe', Make.Name('str')), Make.arg('temperature', Make.Name('int'))],\n"
-            "            defaults=[Make.Constant(350)]\n"
-            "        ),\n"
-            "        [Make.Return(Make.Constant(True))],\n"
-            "        returns=Make.Name('bool')\n"
-            "    )\n"
-            "    ```")}
+            "\t# Define bake with an annotated signature and a default temperature.\n"
+            "\ttypedFunction = Make.FunctionDef(\n"
+            "\t\t'bake',\n"
+            "\t\tMake.arguments(\n"
+            "\t\t\tlist_arg=[Make.arg('recipe', Make.Name('str')), Make.arg('temperature', Make.Name('int'))],\n"
+            "\t\t\tdefaults=[Make.Constant(350)]\n"
+            "\t\t),\n"
+            "\t\t[Make.Return(Make.Constant(True))],\n"
+            "\t\treturns=Make.Name('bool')\n"
+            "\t)\n"
+            "\t```")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.FunctionType"
@@ -622,37 +622,37 @@ listDocstring.append(Docstring(f"{identifierToolClass}.If"
             f"`ast.If.orelse` ({diminutive2etymology['orelse']}).", "Sequence[ast.stmt] = []")
         , "**keywordArguments": attributes}
     , Returns={"conditionalStatement": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a conditional branching statement.", "ast.If")}
-    , sections={"Examples": aDocument("    ```python\n"
-            "    from astToolkit import Make\n"
+    , sections={"Examples": aDocument("\t```python\n"
+            "\tfrom astToolkit import Make\n"
             "\n"
-            "    # Creates AST for: if userLoggedIn:\n"
-            "    #                     showDashboard()\n"
-            "    simpleIf = Make.If(\n"
-            "        Make.Name('userLoggedIn'),\n"
-            "        [Make.Expr(Make.Call(Make.Name('showDashboard')))]\n"
-            "    )\n"
+            "\t# Creates AST for: if userLoggedIn:\n"
+            "\t#                     showDashboard()\n"
+            "\tsimpleIf = Make.If(\n"
+            "\t\tMake.Name('userLoggedIn'),\n"
+            "\t\t[Make.Expr(Make.Call(Make.Name('showDashboard')))]\n"
+            "\t)\n"
             "\n"
-            "    # Creates AST for: if temperature > 100:\n"
-            "    #                     activateCooling()\n"
-            "    #                 else:\n"
-            "    #                     maintainTemperature()\n"
-            "    ifElse = Make.If(\n"
-            "        Make.Compare(Make.Name('temperature'), [Make.Gt()], [Make.Constant(100)]),\n"
-            "        [Make.Expr(Make.Call(Make.Name('activateCooling')))],\n"
-            "        [Make.Expr(Make.Call(Make.Name('maintainTemperature')))]\n"
-            "    )\n"
+            "\t# Creates AST for: if temperature > 100:\n"
+            "\t#                     activateCooling()\n"
+            "\t#                 else:\n"
+            "\t#                     maintainTemperature()\n"
+            "\tifElse = Make.If(\n"
+            "\t\tMake.Compare(Make.Name('temperature'), [Make.Gt()], [Make.Constant(100)]),\n"
+            "\t\t[Make.Expr(Make.Call(Make.Name('activateCooling')))],\n"
+            "\t\t[Make.Expr(Make.Call(Make.Name('maintainTemperature')))]\n"
+            "\t)\n"
             "\n"
-            "    # Creates AST for nested if-elif-else chains\n"
-            "    ifElifElse = Make.If(\n"
-            "        Make.Compare(Make.Name('score'), [Make.GtE()], [Make.Constant(90)]),\n"
-            "        [Make.Assign([Make.Name('grade', Make.Store())], Make.Constant('A'))],\n"
-            "        [Make.If(\n"
-            "            Make.Compare(Make.Name('score'), [Make.GtE()], [Make.Constant(80)]),\n"
-            "            [Make.Assign([Make.Name('grade', Make.Store())], Make.Constant('B'))],\n"
-            "            [Make.Assign([Make.Name('grade', Make.Store())], Make.Constant('C'))]\n"
-            "        )]\n"
-            "    )\n"
-            "    ```")}
+            "\t# Creates AST for nested if-elif-else chains\n"
+            "\tifElifElse = Make.If(\n"
+            "\t\tMake.Compare(Make.Name('score'), [Make.GtE()], [Make.Constant(90)]),\n"
+            "\t\t[Make.Assign([Make.Name('grade', Make.Store())], Make.Constant('A'))],\n"
+            "\t\t[Make.If(\n"
+            "\t\t\tMake.Compare(Make.Name('score'), [Make.GtE()], [Make.Constant(80)]),\n"
+            "\t\t\t[Make.Assign([Make.Name('grade', Make.Store())], Make.Constant('B'))],\n"
+            "\t\t\t[Make.Assign([Make.Name('grade', Make.Store())], Make.Constant('C'))]\n"
+            "\t\t)]\n"
+            "\t)\n"
+            "\t```")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.IfExp"
@@ -667,23 +667,23 @@ listDocstring.append(Docstring(f"{identifierToolClass}.IfExp"
             f"{diminutive2etymology['orelse']}).", "ast.expr")
         , "**keywordArguments": attributes}
     , Returns={"conditionalExpression": aDocument("The conditional expression with both alternatives.", "ast.IfExp")}
-    , sections={"Examples": aDocument("    ```python\n"
-            "    from astToolkit import Make\n"
+    , sections={"Examples": aDocument("\t```python\n"
+            "\tfrom astToolkit import Make\n"
             "\n"
-            "    # To create the `ast.AST` representation of `maxVolume if amplified else defaultVolume`:\n"
-            "    Make.IfExp(\n"
-            "        test = Make.Name('amplified'),\n"
-            "        body = Make.Name('maxVolume'),\n"
-            "        orElse = Make.Name('defaultVolume')\n"
-            "    )\n"
+            "\t# To create the `ast.AST` representation of `maxVolume if amplified else defaultVolume`:\n"
+            "\tMake.IfExp(\n"
+            "\t\ttest = Make.Name('amplified'),\n"
+            "\t\tbody = Make.Name('maxVolume'),\n"
+            "\t\torElse = Make.Name('defaultVolume')\n"
+            "\t)\n"
             "\n"
-            "    # To create the `ast.AST` representation of `\"sunny\" if weather > 70 else \"cloudy\"`:\n"
-            "    Make.IfExp(\n"
-            "        test = Make.Compare(Make.Name('weather'), [ Make.Gt() ], [ Make.Constant(70) ]),\n"
-            "        body = Make.Constant(\"sunny\"),\n"
-            "        orElse = Make.Constant(\"cloudy\")\n"
-            "    )\n"
-            "    ```")}
+            "\t# To create the `ast.AST` representation of `\"sunny\" if weather > 70 else \"cloudy\"`:\n"
+            "\tMake.IfExp(\n"
+            "\t\ttest = Make.Compare(Make.Name('weather'), [ Make.Gt() ], [ Make.Constant(70) ]),\n"
+            "\t\tbody = Make.Constant(\"sunny\"),\n"
+            "\t\torElse = Make.Constant(\"cloudy\")\n"
+            "\t)\n"
+            "\t```")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.Import"
@@ -701,24 +701,24 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Import"
     , Returns={"importStatement": aDocument("An `ast.Import` object with one `ast.alias` object representing a single `import` statement with a "
             "single module name.", "ast.Import")}
     , sections={"See Also": aDocument("`Make.ImportFrom`\n"
-            "    Import names from a module.")
-        , "Examples": aDocument("    ```python\n"
-            "    from astToolkit import Make\n"
+            "\tImport names from a module.")
+        , "Examples": aDocument("\t```python\n"
+            "\tfrom astToolkit import Make\n"
             "\n"
-            "    # To represent: `import os`\n"
-            "    Make.Import(dotModule = 'os')\n"
+            "\t# To represent: `import os`\n"
+            "\tMake.Import(dotModule = 'os')\n"
             "\n"
-            "    # To represent: `import re as regex`\n"
-            "    Make.Import(dotModule = 're', asName = 'regex')\n"
+            "\t# To represent: `import re as regex`\n"
+            "\tMake.Import(dotModule = 're', asName = 'regex')\n"
             "\n"
-            "    # To represent: `import collections.abc`\n"
-            "    Make.Import(dotModule = 'collections.abc')\n"
+            "\t# To represent: `import collections.abc`\n"
+            "\tMake.Import(dotModule = 'collections.abc')\n"
             "\n"
-            "    # To represent: `import scipy.signal.windows as SciPy`\n"
-            "    Make.Import(dotModule = 'scipy.signal.windows', asName = 'SciPy')\n"
-            "    ```")
+            "\t# To represent: `import scipy.signal.windows as SciPy`\n"
+            "\tMake.Import(dotModule = 'scipy.signal.windows', asName = 'SciPy')\n"
+            "\t```")
         , "References": aDocument("[1] Lazy imports.\n"
-            "    https://docs.python.org/3.15/reference/simple_stmts.html#lazy-imports")}
+            "\thttps://docs.python.org/3.15/reference/simple_stmts.html#lazy-imports")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.ImportFrom"
@@ -737,9 +737,9 @@ listDocstring.append(Docstring(f"{identifierToolClass}.ImportFrom"
         , "**keywordArguments": attributes}
     , Returns={"fromImportStatement": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a selective module import statement.", "ast.ImportFrom")}
     , sections={"See Also": aDocument("`Make.Import`\n"
-            "    Import a module by its absolute name.")
+            "\tImport a module by its absolute name.")
         , "References": aDocument("[1] Lazy imports.\n"
-            "    https://docs.python.org/3.15/reference/simple_stmts.html#lazy-imports")}
+            "\thttps://docs.python.org/3.15/reference/simple_stmts.html#lazy-imports")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.In"
@@ -772,7 +772,7 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Interpolation"
         , "**keywordArguments": attributes}
     , Returns={"interpolation": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing an interpolation component of a template string.", "ast.Interpolation")}
     , sections={"References": aDocument("[1] `ast.Interpolation`.\n"
-            "    https://docs.python.org/3.15/library/ast.html#ast.Interpolation")}
+            "\thttps://docs.python.org/3.15/library/ast.html#ast.Interpolation")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.Invert"
@@ -790,14 +790,14 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Is"
         "\n"
         "What's the difference between equality and identity? The work of Jane Austen 'is Equal to' the work of Franz Kafka. The work of Mark Twain 'is Equal to' the work of Samuel Clemens. And Mark Twain 'Is identical to' Samuel Clemens because they are the same person.", AIgenerated=False)
     , Returns={"identityOperator": aDocument("The `is` operator for use in `ast.Compare`.", "ast.Is", AIgenerated=False)}
-    , sections={"Examples": aDocument("    ```python\n"
-            "    from astToolkit import Make\n"
+    , sections={"Examples": aDocument("\t```python\n"
+            "\tfrom astToolkit import Make\n"
             "\n"
-            "    # Equivalent to valueAttributes is None.\n"
-            "    Make.Compare(\n"
-            "        left=Make.Name('valueAttributes'), ops=[Make.Is()], comparators=[Make.Constant(None)]\n"
-            "    )\n"
-            "    ```", AIgenerated=False)}
+            "\t# Equivalent to valueAttributes is None.\n"
+            "\tMake.Compare(\n"
+            "\t\tleft=Make.Name('valueAttributes'), ops=[Make.Is()], comparators=[Make.Constant(None)]\n"
+            "\t)\n"
+            "\t```", AIgenerated=False)}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.IsNot"
@@ -807,14 +807,14 @@ listDocstring.append(Docstring(f"{identifierToolClass}.IsNot"
         "different objects. For example, `chicken is not None` checks whether `chicken` refers to an object "
         "other than the `None` singleton.")
     , Returns={"identityNegationOperator": aDocument("The identity comparison operator for use in `ast.Compare`.", "ast.IsNot")}
-    , sections={"Examples": aDocument("    ```python\n"
-            "    from astToolkit import Make\n"
+    , sections={"Examples": aDocument("\t```python\n"
+            "\tfrom astToolkit import Make\n"
             "\n"
-            "    # Equivalent to chicken is not None.\n"
-            "    Make.Compare(\n"
-            "        left=Make.Name('chicken'), ops=[Make.IsNot()], comparators=[Make.Constant(None)]\n"
-            "    )\n"
-            "    ```")}
+            "\t# Equivalent to chicken is not None.\n"
+            "\tMake.Compare(\n"
+            "\t\tleft=Make.Name('chicken'), ops=[Make.IsNot()], comparators=[Make.Constant(None)]\n"
+            "\t)\n"
+            "\t```")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.JoinedStr"
@@ -836,18 +836,18 @@ listDocstring.append(Docstring(f"{identifierToolClass}.keyword"
         , "**keywordArguments": attributes}
     , Returns={"keywordArgument": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a named argument in function calls.", "ast.keyword")}
     , sections={"Examples": aDocument("Creates AST equivalent to temperature=350.\n"
-            "    ```python\n"
-            "    from astToolkit import Make\n"
+            "\t```python\n"
+            "\tfrom astToolkit import Make\n"
             "\n"
-            "    namedArgument = Make.keyword('temperature', Make.Constant(350))\n"
-            "    ```\n"
+            "\tnamedArgument = Make.keyword('temperature', Make.Constant(350))\n"
+            "\t```\n"
             "\n"
             "Creates AST equivalent to **settings (keyword arguments unpacking).\n"
-            "    ```python\n"
-            "    from astToolkit import Make\n"
+            "\t```python\n"
+            "\tfrom astToolkit import Make\n"
             "\n"
-            "    unpackedArguments = Make.keyword(value=Make.Name('settings'))\n"
-            "    ```")}
+            "\tunpackedArguments = Make.keyword(value=Make.Name('settings'))\n"
+            "\t```")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.Lambda"
@@ -1019,21 +1019,21 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Module"
             f"`ast.TypeIgnore` ({diminutive2etymology['TypeIgnore']}) directives for `# type: ignore` comments.", "list[ast.TypeIgnore] = []")}
     , Returns={"moduleDefinition": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a complete Python module structure.", "ast.Module")}
     , sections={"Examples": aDocument("Creates AST equivalent to x = 42.\n"
-            "    ```python\n"
-            "    from astToolkit import Make\n"
+            "\t```python\n"
+            "\tfrom astToolkit import Make\n"
             "\n"
-            "    simpleModule = Make.Module([Make.Assign([Make.Name('x', Make.Store())], Make.Constant(42))])\n"
-            "    ```\n"
+            "\tsimpleModule = Make.Module([Make.Assign([Make.Name('x', Make.Store())], Make.Constant(42))])\n"
+            "\t```\n"
             "\n"
             "Creates AST equivalent to module with function and assignment\n"
-            "    ```python\n"
-            "    from astToolkit import Make\n"
+            "\t```python\n"
+            "\tfrom astToolkit import Make\n"
             "\n"
-            "    moduleWithFunction = Make.Module([\n"
-            "        Make.FunctionDef('calculate', body=[Make.Return(Make.Constant(100))]),\n"
-            "        Make.Assign([Make.Name('result', Make.Store())], Make.Call(Make.Name('calculate'), []))\n"
-            "    ])\n"
-            "    ```")}
+            "\tmoduleWithFunction = Make.Module([\n"
+            "\t\tMake.FunctionDef('calculate', body=[Make.Return(Make.Constant(100))]),\n"
+            "\t\tMake.Assign([Make.Name('result', Make.Store())], Make.Call(Make.Name('calculate'), []))\n"
+            "\t])\n"
+            "\t```")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.Name"
@@ -1056,19 +1056,19 @@ listDocstring.append(Docstring(f"{identifierToolClass}.NamedExpr"
             f"(`ast.expr`, {diminutive2etymology['expr']}).", "ast.expr")
         , "**keywordArguments": attributes}
     , Returns={"namedExpression": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing an assignment expression with the walrus operator.", "ast.NamedExpr")}
-    , sections={"Examples": aDocument("    ```python\n"
-            "    from astToolkit import Make\n"
+    , sections={"Examples": aDocument("\t```python\n"
+            "\tfrom astToolkit import Make\n"
             "\n"
-            "    # Creates AST equivalent to: `(inventory := len(warehouse)) > 10`\n"
-            "    inventoryCheck = Make.Compare(\n"
-            "        left=Make.NamedExpr(\n"
-            "            target=Make.Name('inventory', Make.Store()),\n"
-            "            value=Make.Call(Make.Name('len'), [Make.Name('warehouse')])\n"
-            "        ),\n"
-            "        ops=[Make.Gt()],\n"
-            "        comparators=[Make.Constant(10)]\n"
-            "    )\n"
-            "    ```")}
+            "\t# Creates AST equivalent to: `(inventory := len(warehouse)) > 10`\n"
+            "\tinventoryCheck = Make.Compare(\n"
+            "\t\tleft=Make.NamedExpr(\n"
+            "\t\t\ttarget=Make.Name('inventory', Make.Store()),\n"
+            "\t\t\tvalue=Make.Call(Make.Name('len'), [Make.Name('warehouse')])\n"
+            "\t\t),\n"
+            "\t\tops=[Make.Gt()],\n"
+            "\t\tcomparators=[Make.Constant(10)]\n"
+            "\t)\n"
+            "\t```")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.Nonlocal"
@@ -1195,20 +1195,20 @@ listDocstring.append(Docstring(f"{identifierToolClass}.Starred"
         , "context": context
         , "**keywordArguments": attributes}
     , Returns={"starredExpression": aDocument(f"`AST` ({diminutive2etymology['AST']}) object representing a starred expression for unpacking operations.", "ast.Starred")}
-    , sections={"Examples": aDocument("    ```python\n"
-            "    from astToolkit import Make\n"
+    , sections={"Examples": aDocument("\t```python\n"
+            "\tfrom astToolkit import Make\n"
             "\n"
-            "    # Call cook(*ingredients).\n"
-            "    cookCall = Make.Call(Make.Name('cook'), [Make.Starred(Make.Name('ingredients'))])\n"
+            "\t# Call cook(*ingredients).\n"
+            "\tcookCall = Make.Call(Make.Name('cook'), [Make.Starred(Make.Name('ingredients'))])\n"
             "\n"
-            "    # Assign first, *remaining = groceries.\n"
-            "    targets = Make.Tuple(\n"
-            "        [Make.Name('first', Make.Store()),\n"
-            "         Make.Starred(Make.Name('remaining', Make.Store()), Make.Store())],\n"
-            "        Make.Store(),\n"
-            "    )\n"
-            "    unpackGroceries = Make.Assign([targets], Make.Name('groceries'))\n"
-            "    ```")}
+            "\t# Assign first, *remaining = groceries.\n"
+            "\ttargets = Make.Tuple(\n"
+            "\t\t[Make.Name('first', Make.Store()),\n"
+            "\t\t Make.Starred(Make.Name('remaining', Make.Store()), Make.Store())],\n"
+            "\t\tMake.Store(),\n"
+            "\t)\n"
+            "\tunpackGroceries = Make.Assign([targets], Make.Name('groceries'))\n"
+            "\t```")}
 ))
 
 listDocstring.append(Docstring(f"{identifierToolClass}.stmt"
@@ -1522,17 +1522,17 @@ data = Docstring('join_boolop'
     , {'joinedExpression': aDocument(f"One `ast.BoolOp` ({diminutive2etymology['BoolOp']}) for two or more operands, "
         "the original operand for a single input, or an empty string literal for an empty input.",
         'ast.expr', AIgenerated=False)}
-    , {'Examples': aDocument("""    ```python
-    import ast
-    from astToolkit import Make
+    , {'Examples': aDocument("""	```python
+	import ast
+	from astToolkit import Make
 
-    # Both expressions represent Lions and tigers and bears.
-    ast.BoolOp(
-        op=ast.And(),
-        values=[Make.Name('Lions'), Make.Name('tigers'), Make.Name('bears')],
-    )
-    Make.And.join([Make.Name('Lions'), Make.Name('tigers'), Make.Name('bears')])
-    ```""", AIgenerated=False)}
+	# Both expressions represent Lions and tigers and bears.
+	ast.BoolOp(
+		op=ast.And(),
+		values=[Make.Name('Lions'), Make.Name('tigers'), Make.Name('bears')],
+	)
+	Make.And.join([Make.Name('Lions'), Make.Name('tigers'), Make.Name('bears')])
+	```""", AIgenerated=False)}
 )
 docstrings[identifierToolClass]['join_boolop'] = Make.Expr(
     Make.Constant(make1docstring(data, settingsManufacturing)))
@@ -1566,18 +1566,18 @@ data = Docstring('join_operator'
     , {'joinedExpression': aDocument(f"Nested `ast.BinOp` ({diminutive2etymology['BinOp']}) operations for two or "
         "more operands, the original operand for a single input, or an empty string literal for an empty input.",
         'ast.expr', AIgenerated=False)}
-    , {'Examples': aDocument("""    ```python
-    import ast
-    from astToolkit import Make
+    , {'Examples': aDocument("""	```python
+	import ast
+	from astToolkit import Make
 
-    # Both expressions represent (Crosby | Stills) | Nash.
-    ast.BinOp(
-        left=ast.BinOp(left=Make.Name('Crosby'), op=ast.BitOr(), right=Make.Name('Stills')),
-        op=ast.BitOr(),
-        right=Make.Name('Nash'),
-    )
-    Make.BitOr.join([Make.Name('Crosby'), Make.Name('Stills'), Make.Name('Nash')])
-    ```""", AIgenerated=False)}
+	# Both expressions represent (Crosby | Stills) | Nash.
+	ast.BinOp(
+		left=ast.BinOp(left=Make.Name('Crosby'), op=ast.BitOr(), right=Make.Name('Stills')),
+		op=ast.BitOr(),
+		right=Make.Name('Nash'),
+	)
+	Make.BitOr.join([Make.Name('Crosby'), Make.Name('Stills'), Make.Name('Nash')])
+	```""", AIgenerated=False)}
 )
 docstrings[identifierToolClass]['join_operator'] = Make.Expr(
     Make.Constant(make1docstring(data, settingsManufacturing)))

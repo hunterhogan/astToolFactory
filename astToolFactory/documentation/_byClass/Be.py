@@ -39,24 +39,24 @@ docstrings[identifierToolClass][identifierToolClass] = Make.Expr(Make.Constant(m
 	, {'typeIs': aDocument("`TypeIs` enabling both runtime validation and static type narrowing", 'TypeIs', AIgenerated=False)}
 	, {'Examples': aDocument("Type-safe node processing with automatic type narrowing:\n"
 		"\n"
-		"    ```python\n"
-		f"    if {identifierToolClass}.FunctionDef(node):\n"
-		"        functionName = node.name  # Type-safe access to name attribute\n"
-		"        parameterCount = len(node.args.args)\n"
-		"    ```\n"
+		"\t```python\n"
+		f"\tif {identifierToolClass}.FunctionDef(node):\n"
+		"\t\tfunctionName = node.name  # Type-safe access to name attribute\n"
+		"\t\tparameterCount = len(node.args.args)\n"
+		"\t```\n"
 		"\n"
 		"Using type guards in visitor patterns:\n"
 		"\n"
-		"    ```python\n"
-		f"    NodeTourist({identifierToolClass}.Return, Then.extractIt(DOT.value)).visit(functionNode)\n"
-		"    ```\n"
+		"\t```python\n"
+		f"\tNodeTourist({identifierToolClass}.Return, Then.extractIt(DOT.value)).visit(functionNode)\n"
+		"\t```\n"
 		"\n"
 		"Type-safe access to attributes of specific node types:\n"
 		"\n"
-		"    ```python\n"
-		f"    if {identifierToolClass}.Call(node) and {identifierToolClass}.Name(node.func):\n"
-		"        callableName = node.func.id  # Type-safe access to function name\n"
-		"    ```", AIgenerated=False)}
+		"\t```python\n"
+		f"\tif {identifierToolClass}.Call(node) and {identifierToolClass}.Name(node.func):\n"
+		"\t\tcallableName = node.func.id  # Type-safe access to function name\n"
+		"\t```", AIgenerated=False)}
 ), settingsManufacturing)))
 
 def _describeField(attribute: str, annotation: ast.expr, _versionMinorMinimum: int) -> str:
