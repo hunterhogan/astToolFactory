@@ -96,10 +96,9 @@ astSuperClasses : dict[str, str]
     Mapping of AST node names to their superclass names.
 docstringAIgenerated : str = "(AI generated docstring)"
     The authorship marker of a manufactured docstring that AI wrote. An empty `str` omits the marker.
-docstringIndent : str = "    "
-    One level of indentation inside a manufactured docstring before `wrapDocstring` changes it to `docstringIndentation`.
 docstringIndentation : str = "\\t"
-    One level of indentation inside a docstring in the written module.
+    One level of indentation in the text from `make1docstring` and in the docstrings of the written
+    module.
 docstringTabSize : int = 4
     The columns of one level of indentation, which count against `docstringWidth`.
 docstringWidth : int = 102
