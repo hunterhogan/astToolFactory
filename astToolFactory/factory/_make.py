@@ -6,9 +6,8 @@ from astToolFactory.datacenter import getElementsTypeAlias
 from astToolFactory.documentation import docstringWarning
 from astToolFactory.factory._prefabricated import listHandmade_astTypes
 from astToolFactory.factory._tools import _makeNestedGuardVersions
-from astToolFactory.filesystem import writeModule
 from astToolkit import Be, DOT, IfThis, Make, NodeTourist
-from astToolkit.filesystem import parsePathFilename2astModule
+from astToolkit.filesystem import parsePathFilename2astModule, write_astModule
 from hunterMakesPy import raiseIfNone
 from typing import TYPE_CHECKING
 import typeshed_client
@@ -59,4 +58,4 @@ def make_astTypes(identifierModule: str, **keywordArguments: Any) -> None:
 		, *filter(Be.ClassDef, parsePathFilename2astModule(settingsManufacturing.pathFilenamePreTransformed).body)
 		, *list4ModuleBody])
 
-	writeModule(astModule, identifierModule)
+	write_astModule(astModule, settingsManufacturing.pathPackage / (identifierModule + settingsManufacturing.fileExtension), settings=settingsManufacturing)

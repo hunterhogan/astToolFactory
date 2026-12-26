@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from astToolFactory import settingsManufacturing
 from astToolFactory.documentation import docstrings, docstringWarning
-from astToolFactory.filesystem import writeModuleToHere
 from astToolkit import Be, DOT, Grab, IfThis, Make, NodeChanger, NodeTourist, Then
 from astToolkit.changeDef import extractClassDef, extractFunctionDef
 from astToolkit.filesystem import parseLogicalPath2astModule, write_astModule
@@ -67,7 +66,7 @@ def makeToolDump(identifierModule: str = '_tool_dump') -> None:
 		))).visit(astFunctionDef)
 
 	astModule.body = [Make.ImportFrom('__future__', [Make.alias('annotations')]), Make.Import('ast'), Make.Import('sys'), astFunctionDef]
-	write_astModule(astModule, settingsManufacturing.pathPackage / (identifierModule + settingsManufacturing.fileExtension))
+	write_astModule(astModule, settingsManufacturing.pathPackage / (identifierModule + settingsManufacturing.fileExtension), settings=settingsManufacturing)
 
 def make_ast_attributes(astModuleStub: ast.Module, annotationsUnpack: Mapping[str, ast.expr]) -> None:
 	"""Transform typeshed's `_Attributes` into the `ast_attributes` classes and write them to `pathFilenamePreTransformed`.
@@ -117,9 +116,9 @@ def make_ast_attributes(astModuleStub: ast.Module, annotationsUnpack: Mapping[st
 
 	Grab.bodyAttribute([docstrings[settingsManufacturing.identifiers['types']][settingsManufacturing.identifiers['ast_attributes']]].__add__)(astClassDef)
 
-	writeModuleToHere(Make.Module([docstringWarning
+	write_astModule(Make.Module([docstringWarning
 			, Make.ImportFrom('__future__', [Make.alias('annotations')])
 			, Make.ImportFrom('typing_extensions', [Make.alias('TypedDict')])
 			, astClassDef
 			, astClassDef_type_comment])
-		, settingsManufacturing.pathFilenamePreTransformed)
+		, settingsManufacturing.pathFilenamePreTransformed, settings=settingsManufacturing)

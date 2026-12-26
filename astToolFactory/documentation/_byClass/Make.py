@@ -5,7 +5,7 @@ from astToolFactory import settingsManufacturing
 from astToolFactory.documentation import docstrings
 from astToolFactory.documentation._lookups import diminutive2etymology, lookupPythonDelimiters, lookupPythonKeywords, lookupPythonOperators
 from astToolkit import Make
-from Z0Z_tools.documentation import aDocument, Docstring, make1docstring
+from Z0Z_tools import aDocument, Docstring, make1docstring
 import ast
 
 listDocstring: list[Docstring] = []

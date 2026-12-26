@@ -6,7 +6,7 @@ from astToolFactory.documentation import docstrings
 from astToolFactory.documentation._beDRY import inflectEngine
 from astToolFactory.documentation._lookups import dictionary_astClasses, diminutive2etymology
 from astToolkit import Make
-from Z0Z_tools.documentation import aDocument, Docstring, make1docstring
+from Z0Z_tools import aDocument, Docstring, make1docstring
 
 """NOTE docstring contents
 bound

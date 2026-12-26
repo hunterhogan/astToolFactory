@@ -1,7 +1,7 @@
 # path-sync copy -n hunterhogan
 [project]
 name = "astToolFactory"
-version = "2026.12"
+version = "2026.12.1"
 description = "Meta-programming meta-toolkit for meta-masochists."
 readme = "README.md"
 requires-python = ">=3.15"
@@ -22,10 +22,10 @@ classifiers = [
 urls = { Donate = "https://www.patreon.com/integrated", Homepage = "https://github.com/hunterhogan/astToolFactory", Repository = "https://github.com/hunterhogan/astToolFactory.git" }
 dependencies = [
   "PyGithub>=2.10.0",
-  "Z0Z_tools>=5.1.0",
-  "astToolkit==0.17.3",
+  "Z0Z_tools>=6.0.0",
+  "astToolkit==0.18.0",
   "humpyToolz>=0.2.0",
-  "hunterMakesPy>=0.13.0",
+  "hunterMakesPy>=0.14.0",
   "inflect>=7.6.0",
   "ipykernel>=7.4.0",
   "polars>=2.0.0",
@@ -73,7 +73,6 @@ use_parentheses = true
 # === DO_NOT_EDIT: path-sync hunterhogan ===
 [tool.pyrefly]
 enabled-ignores = ["pyrefly"]
-# ignore-errors-in-generated-code = true
 infer-with-first-use = false
 preset = "strict"
 python-platform = "all"
@@ -269,9 +268,9 @@ python-platform = "all"
 blanket-ignore-comment = "error"
 missing-override-decorator = "error"
 missing-type-argument = "error"
-possibly-missing-attribute = "warn"  # Might annoy you: ty's docs say this rule produces many false positives.
-possibly-unresolved-reference = "warn"  # Might annoy you: ty's docs say this rule produces many false positives.
-truthiness-test-of-none-union = "warn"  # Might annoy you: flags `if value:` on `int | None` or `str | None` even when treating 0 or '' like None is deliberate.
+possibly-missing-attribute = "warn"
+possibly-unresolved-reference = "warn"
+truthiness-test-of-none-union = "warn"
 # === OK_EDIT: path-sync hunterhogan ===
 
 [tool.ty.src]

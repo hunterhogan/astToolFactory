@@ -7,7 +7,7 @@ from astToolFactory.documentation import docstrings
 from astToolFactory.documentation._beDRY import inflectEngine
 from astToolkit import Make
 from itertools import starmap
-from Z0Z_tools.documentation import aDocument, Docstring, make1docstring
+from Z0Z_tools import aDocument, Docstring, make1docstring
 import ast
 
 identifierToolClass: str = settingsManufacturing.identifiers['Grab']

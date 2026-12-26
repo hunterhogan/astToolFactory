@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+from astToolFactory import settingsManufacturing
 from astToolFactory.documentation import docstringWarning
-from astToolFactory.filesystem import writeModule
 from astToolkit import Make
+from astToolkit.filesystem import write_astModule
 lazy import ast
 
 def _writeClass(identifierClass: str, list4ClassDefBody: list[ast.stmt], list4ModuleBody: list[ast.stmt], identifierModulePrefix: str | None = '_tool') -> None:
@@ -20,12 +21,13 @@ def _writeClass(identifierClass: str, list4ClassDefBody: list[ast.stmt], list4Mo
 			Prefix for the module identifier.
 	"""
 	identifierModule: str = (identifierModulePrefix or "") + identifierClass
-	return writeModule(
+	write_astModule(
 		Make.Module([
 			docstringWarning,
 			Make.ImportFrom('__future__', [Make.alias('annotations')]),
 			*list4ModuleBody,
 			Make.ClassDef(identifierClass, body=list4ClassDefBody),
 		])
-		, identifierModule
+		, settingsManufacturing.pathPackage / (identifierModule + settingsManufacturing.fileExtension)
+		, settings=settingsManufacturing
 	)

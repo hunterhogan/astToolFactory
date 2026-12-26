@@ -25,19 +25,15 @@ Functions
 
 from __future__ import annotations
 
-from astToolFactory import settingsManufacturing, settingsPackage
-from astToolkit.filesystem import write_astModule
-from hunterMakesPy.kitFilesystem import writeStringToHere
+from astToolFactory import settingsPackage
 from pathlib import PurePosixPath
 from polars import selectors
 from typing import TYPE_CHECKING
-from Z0Z_tools.documentation import wrapDocstrings
 import pickle
 import polars
 
 if TYPE_CHECKING:
 	from pathlib import Path
-	import ast
 
 def readDataframe(pathFilename: Path) -> polars.DataFrame:
 	"""Read a datacenter dataframe from Parquet.
@@ -72,51 +68,6 @@ def writeDataframe(dataframe: polars.DataFrame, pathFilename: Path) -> None:
 		Path to the Parquet file to write.
 	"""
 	dataframe.with_columns(selectors.object().map_elements(pickle.dumps, return_dtype=polars.Binary)).write_parquet(pathFilename)
-
-def writeModuleToHere(astModule: ast.Module, pathFilename: Path) -> Path:
-	"""Write an AST module as formatted Python source to `pathFilename`.
-
-	(AI generated docstring)
-
-	Parameters
-	----------
-	astModule : ast.Module
-		The AST module to write. The writer fills in any missing source locations on this AST.
-	pathFilename : Path
-		Path to the Python file to write.
-
-	Returns
-	-------
-	pathFilename : Path
-		Path to the written Python file.
-	"""
-	pathFilename = write_astModule(astModule, pathFilename)
-	return writeStringToHere(wrapDocstrings(pathFilename.read_text(encoding='utf-8'), settingsManufacturing), pathFilename)
-
-def writeModule(astModule: ast.Module, identifierModule: str) -> None:
-	"""Write an AST module as formatted Python source.
-
-	(AI generated docstring)
-
-	Parameters
-	----------
-	astModule : ast.Module
-		The AST module to write. The writer fills in any missing source locations on this AST.
-	identifierModule : str
-		The filename stem. The writer appends `settingsManufacturing.fileExtension` and writes
-		the file in `settingsManufacturing.pathPackage`.
-
-	Suppression Comments
-	--------------------
-	`ast.unparse` omits comments, so the writer puts each suppression at the top of the file, where it applies
-	to the whole module.
-	"""
-	pathFilename: Path = writeModuleToHere(astModule, settingsManufacturing.pathPackage / (identifierModule + settingsManufacturing.fileExtension))
-
-	if "Make" in identifierModule:
-		writeStringToHere("#ruff: file-ignore[bad-staticmethod-parameter, boolean-annotated-positional-parameter, builtin-parameter-shadowing]\n"
-			"#=SIN= `cast` in `Make.keyword`: Python forbids a required `value` after the optional first parameter, and both overloads require `value`.\n"
-			+ pathFilename.read_text(encoding='utf-8'), pathFilename)
 
 #======== CPython ASDL ========
 filename_asdlData: str = 'Python.asdl'

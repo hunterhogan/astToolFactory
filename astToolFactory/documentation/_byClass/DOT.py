@@ -8,7 +8,7 @@ from astToolFactory.documentation._lookups import dictionary_astClasses
 from astToolkit import Make
 from itertools import starmap
 from typing import TYPE_CHECKING
-from Z0Z_tools.documentation import aDocument, Docstring, make1docstring
+from Z0Z_tools import aDocument, Docstring, make1docstring
 
 if TYPE_CHECKING:
 	import ast

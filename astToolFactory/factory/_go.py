@@ -1,11 +1,12 @@
 """Manufacture all tools and write the generated modules."""
 from __future__ import annotations
 
+from astToolFactory import settingsManufacturing
 from astToolFactory.factory._make import make_astTypes
 from astToolFactory.factory._prefabricated import astModule_theSSOT
 from astToolFactory.factory._tools import makeToolBe, makeToolDOT, makeToolGrab, makeToolMake
 from astToolFactory.factory._transform import makeToolDump
-from astToolFactory.filesystem import writeModule
+from astToolkit.filesystem import write_astModule
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -19,7 +20,7 @@ def write_theSSOT(identifierModule: str) -> None:
 	identifierModule : str
 		The logical identifier of the SSOT module.
 	"""
-	writeModule(astModule_theSSOT, identifierModule)
+	write_astModule(astModule_theSSOT, settingsManufacturing.pathPackage / (identifierModule + settingsManufacturing.fileExtension), settings=settingsManufacturing)
 
 def manufactureTools(settings: ManufacturedPackageSettings) -> None:
 	"""Manufacture all tools and write generated modules.

@@ -10,7 +10,7 @@ from astToolFactory import dictionary_astSuperClasses, dictionaryIdentifiers, no
 from copy import deepcopy
 from hunterMakesPy import PackageSettings
 from pathlib import Path
-from Z0Z_tools.documentation import DocstringSettings
+from Z0Z_tools import DocstringSettings
 import dataclasses
 
 #======== HARDCODED values. TODO: eliminate ======================
