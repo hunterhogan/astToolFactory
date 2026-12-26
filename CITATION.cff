@@ -21,16 +21,16 @@ authors:
   email: HunterHogan@pm.me
 cff-version: 1.2.0
 commit: 82678b90b4b151ae273dcdd364ec9b538374eb66
-date-released: '2026-12-26'
+date-released: '2026-12-23'
 identifiers:
 - type: url
-  value: https://github.com/hunterhogan/astToolFactory/releases/tag/2026.12.1
-  description: The URL for astToolFactory 2026.12.1.
+  value: https://github.com/hunterhogan/astToolFactory/releases/tag/2026.12
+  description: The URL for astToolFactory 2026.12.
 license: CC-BY-NC-4.0
 message: Cite this software with the metadata in this file.
 repository: https://github.com/hunterhogan/astToolFactory.git
 repository-code: 
-  https://github.com/hunterhogan/astToolFactory/releases/tag/2026.12.1
+  https://github.com/hunterhogan/astToolFactory/releases/tag/2026.12
 title: astToolFactory
 url: https://github.com/hunterhogan/astToolFactory
-version: 2026.12.1
+version: '2026.12'
