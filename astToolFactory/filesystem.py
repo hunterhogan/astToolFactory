@@ -1,4 +1,4 @@
-"""Store the datacenter dataframe, write generated Python modules, and locate the CPython ASDL files.
+"""Store and read the datacenter dataframe, and locate the CPython ASDL files.
 
 (AI generated docstring)
 
@@ -9,10 +9,6 @@ Functions
         Read a Parquet file and restore its pickled Python objects.
     writeDataframe
         Store a dataframe with Python objects in Parquet.
-    writeModuleToHere
-        Write an AST module as formatted Python source to any path.
-    writeModule
-        Write a generated AST module as formatted Python source.
     getPath_asdl
         The directory of `Python.asdl` and `asdl.py` from one Python version.
     getPathFilename_asdlData
