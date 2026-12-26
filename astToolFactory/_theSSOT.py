@@ -66,7 +66,6 @@ versionMinorTypeshed_astMinimumSupported: int = versionMinorTypeshed_astMinimumS
 
 settings_astToolkit = ManufacturedPackageSettings(
 	astSuperClasses=dictionary_astSuperClasses,
-	docstringIndent='\t',
 	identifierPackage=PackageToManufactureIdentifier,
 	identifiers=dictionaryIdentifiers,
 	pathFilenameDataframeAST=pathFilenameDataframeAST,
