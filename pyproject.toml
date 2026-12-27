@@ -279,7 +279,6 @@ exclude = ["data/**", "development/**"]
 [tool.updateCitation]
 filenameCitationDOTcff = "CITATION.cff"
 pathFilenameCitationSSOT = "citations/CITATION.cff"
-addPyPIrelease = false
 
 [tool.wheelTest]
 filesExcluded = ["astToolFactory/datacenter/dataframeViewer.ipynb", "astToolFactory/datacenter/probeInterpreter.cmd"]
